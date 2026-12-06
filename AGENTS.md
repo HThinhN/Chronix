@@ -1,0 +1,42 @@
+# Chronix Development Guide
+
+## Project and scope
+
+- Chronix is a personal study tracker that runs locally. The MVP covers profiles, Archive, study Tickets, weekly Challenge activity, Storage, and basic reports.
+- `backend/` contains Java 21, Spring Boot, Spring Data JPA, and the Maven Wrapper. PostgreSQL stores the data.
+- `frontend/` contains React, TypeScript, and Vite. `README.md` explains local setup.
+- Use proposal v0.5 and later owner-approved decisions as the requirements baseline. The Word proposal is in the parent workspace and may be unavailable in a standalone clone. The core rules below apply in either setup. Ask the owner about any missing decision that affects behavior.
+
+## Working with the project owner
+
+- Reply in Vietnamese by default, even when the request is in English. Keep explanations short and use a simple example when a rule is hard to understand.
+- Write code, identifiers, code comments, and repository documentation in English by default.
+- Keep changes focused on the current task. Reuse existing code and conventions. If a requirement needs to change, raise it with the owner before implementing the new behavior.
+
+## Git and pull requests
+
+- Use `dev` as the base for new work. Follow the existing ticket branch naming when a ticket is available, for example `TECHR-17`.
+- Open a pull request from the task branch into `dev`. Promote `dev` into `main` through a separate pull request.
+- Never push directly to `main` or `dev`. Merge through a pull request after the required approvals and checks. Respect the rules GitHub shows for the target branch.
+- Commit, push, open pull requests, or merge only when the owner authorizes the action. Keep unrelated changes out of the task.
+
+## Product rules
+
+- A profile starts `ACTIVE`. Deleting a profile permanently removes its data. A `DEAD` profile can only view its history, and starting again requires a new profile.
+- The user completes Archive manually. Archive hours count toward Storage only after completion. Later edits recalculate the Archive contribution without counting it twice.
+- Each profile has one Challenge after Archive. The Challenge lasts until the profile becomes `DEAD`. The user creates and closes each week manually. A week is either open or closed.
+- Dates are user-entered records. Keep the agreed flexibility, including end dates earlier than start dates and dates outside a related record's range. Calendar dates never close weeks or charge Storage.
+- Storage equals eligible Archive hours plus Challenge hours minus 10 hours for each closed week. Ticket changes affect the balance immediately when eligible, including edits to closed weeks while the profile is `ACTIVE`.
+- Closing a week charges 10 hours exactly once, including when a request is repeated. Close the week, record the charge, and update the profile in one database transaction. A result of zero stays `ACTIVE`. A negative result is kept and changes the profile to `DEAD` only when closing a week. An edit that makes Storage negative does not itself change the status.
+- Keep hour calculations exact using `BigDecimal` in Java and `NUMERIC` in PostgreSQL. Display dates and times in the Vietnam time zone (`Asia/Ho_Chi_Minh`).
+
+## Local commands and verification
+
+| Directory | Run locally | Check changes |
+| --- | --- | --- |
+| `backend/` | `./mvnw.cmd spring-boot:run` | `./mvnw.cmd test` |
+| `frontend/` | `npm.cmd ci` then `npm.cmd run dev` | `npm.cmd run lint` and `npm.cmd run build` |
+
+- The commands are for Windows PowerShell. Use the PostgreSQL settings in `README.md` for backend startup and tests that load the database.
+- For database changes, use versioned migrations and preserve existing data. Check the affected user flow. For weekly charge changes, verify the zero balance, negative balance, and repeated close cases.
+- Keep credentials in local environment variables. Never commit real passwords, tokens, or local secret files. Report which checks ran and flag anything still unverified.
