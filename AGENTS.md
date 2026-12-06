@@ -10,6 +10,7 @@
 ## Working with the project owner
 
 - Reply in Vietnamese by default, even when the request is in English. Keep explanations short and use a simple example when a rule is hard to understand.
+- In step-by-step replies, briefly explain what each step does or why it is needed. For example, explain that adding Flyway lets the backend create and update the database schema using versioned SQL scripts.
 - Write code, identifiers, code comments, and repository documentation in English by default.
 - Keep changes focused on the current task. Reuse existing code and conventions. If a requirement needs to change, raise it with the owner before implementing the new behavior.
 
