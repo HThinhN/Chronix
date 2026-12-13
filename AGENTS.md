@@ -14,6 +14,14 @@
 - Write code, identifiers, code comments, and repository documentation in English by default.
 - Keep changes focused on the current task. Reuse existing code and conventions. If a requirement needs to change, raise it with the owner before implementing the new behavior.
 
+## Reporting substantial tasks
+
+For each substantial task, such as a feature, project phase, or major document revision, include the following in the final response, even if progress updates were already shared.
+
+- **What changed** — Summarize the outcome, key changes, and relevant files or deliverables. Identify any assumptions, mock data, or unfinished work that affects the result.
+- **How to verify** — Give short, numbered steps the owner can repeat. Include the starting URL, file, or working directory, any required setup, and the exact actions or commands. Pair each action with its expected result. Include a relevant error case when applicable.
+- **Checks performed** — Run the checks available to you and report actual results separately from expected results. State what passed, failed, or remains unverified and why.
+
 ## Git and pull requests
 
 - Use `dev` as the base for new work. Follow the existing ticket branch naming when a ticket is available, for example `TECHR-17`.
@@ -23,7 +31,7 @@
 
 ## Product rules
 
-- A profile starts `ACTIVE`. Deleting a profile permanently removes its data. A `DEAD` profile can only view its history, and starting again requires a new profile.
+- Only one profile can be `ACTIVE` at a time. Deletion changes it to `DELETED` and preserves history. Both `DEAD` and `DELETED` profiles can log in to view history only. Their names remain reserved.
 - The user completes Archive manually. Archive hours count toward Storage only after completion. Later edits recalculate the Archive contribution without counting it twice.
 - Each profile has one Challenge after Archive. The Challenge lasts until the profile becomes `DEAD`. The user creates and closes each week manually. A week is either open or closed.
 - Dates are user-entered records. Keep the agreed flexibility, including end dates earlier than start dates and dates outside a related record's range. Calendar dates never close weeks or charge Storage.

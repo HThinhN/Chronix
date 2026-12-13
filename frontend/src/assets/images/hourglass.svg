@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 230" fill="none">
+  <defs>
+    <linearGradient id="glass">
+      <stop stop-color="#70deff"/><stop offset=".08" stop-color="#19395c"/><stop offset=".22" stop-color="#c7edff" stop-opacity=".6"/>
+      <stop offset=".42" stop-color="#234668" stop-opacity=".3"/><stop offset=".7" stop-color="#f8daaf" stop-opacity=".25"/>
+      <stop offset=".9" stop-color="#b4f6ff" stop-opacity=".7"/><stop offset="1" stop-color="#22567d"/>
+    </linearGradient>
+    <linearGradient id="metal"><stop stop-color="#00edff"/><stop offset=".22" stop-color="#cefaff"/><stop offset=".55" stop-color="#3975ce"/><stop offset="1" stop-color="#ffe2b3"/></linearGradient>
+    <linearGradient id="ring" x2="0" y2="1"><stop stop-color="#3158a6" stop-opacity=".15"/><stop offset=".76" stop-color="#166190"/><stop offset="1" stop-color="#00ffff"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#12ffff" stop-opacity=".65"/><stop offset="1" stop-color="#00efff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sand"><stop stop-color="#fffbe4"/><stop offset="1" stop-color="#ffbf67"/></radialGradient>
+  </defs>
+  <circle cx="171" cy="115" r="98" stroke="#287da6" stroke-opacity=".48"/>
+  <circle cx="171" cy="115" r="108" stroke="url(#ring)" stroke-width="9" stroke-dasharray="124 555" transform="rotate(155 171 115)"/>
+  <circle cx="171" cy="115" r="111" stroke="url(#metal)" stroke-width="6" stroke-dasharray="47 175 28 448" transform="rotate(62 171 115)"/>
+  <path d="M10 70C27 9 311 111 286 166" stroke="url(#ring)" stroke-width="7"/>
+  <ellipse cx="171" cy="165" rx="113" ry="59" fill="url(#light)"/>
+  <path d="M117 46Q171 29 225 46C224 58 181 99 181 108S226 159 226 171C226 191 116 191 116 171C116 159 161 118 161 108S118 58 117 46Z" fill="url(#glass)" stroke="#c5edff" stroke-width="1.5"/>
+  <ellipse cx="171" cy="46" rx="54" ry="10" stroke="url(#metal)" stroke-width="3" fill="#113369" fill-opacity=".5"/>
+  <ellipse cx="171" cy="170" rx="54" ry="11" fill="url(#light)" stroke="#7cffff"/>
+  <path d="M152 89H190L172 106L171 160L170 106ZM137 173L171 157L205 173Q171 180 137 173" fill="url(#sand)"/>
+  <path d="M125 54L164 106M122 166L159 119M182 117L219 168" stroke="white" stroke-opacity=".75"/>
+  <path d="M10 70C-9 127 264 217 286 166" stroke="url(#ring)" stroke-width="4"/>
+  <path d="M48 116Q98 152 192 171" stroke="#60ffff" stroke-width="2"/>
+  <circle cx="171" cy="17" r="2.5" fill="cyan"/>
+</svg>

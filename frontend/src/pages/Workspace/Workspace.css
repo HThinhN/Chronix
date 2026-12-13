@@ -1,0 +1,244 @@
+.workspace {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 20% 65%, #004bb744, transparent 50%);
+  font-size: clamp(15px, 1.4vw, 24px);
+}
+
+.workspace .header {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(110deg, #103249cc, #10182fcc, #162344cc);
+  border-bottom: 1px solid #66bbff22;
+  padding-block: .4em;
+  gap: 1em;
+}
+
+.workspace .header-brand { gap: .55em; }
+.workspace .header-brand-name { font-size: 1.52em; }
+.workspace .chronix-logo { width: 3.4em; }
+.workspace nav {
+  display: flex;
+  justify-content: space-evenly;
+  flex: 1;
+  border-left: 1px solid #78a5cf60;
+}
+
+.workspace nav button, .workspace-panel button {
+  background: none;
+  color: white;
+  padding: .4em 1em;
+  border: 1px solid transparent;
+  border-radius: .6em;
+}
+
+.workspace nav button:is(:hover, [aria-current]), .workspace-panel button {
+  background: linear-gradient(#003446, #01586466);
+  border-color: #00edf9;
+  box-shadow: inset 0 -5px 16px #00ffff25;
+}
+
+.workspace button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+.workspace main {
+  padding: 1.8vw 1.2vw;
+  display: grid;
+  gap: 1.2vw;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.workspace .week-preview {
+  max-width: 1880px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+}
+
+.workspace-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 2vw;
+  border-radius: 1em;
+  border: 1px solid #3986af;
+  background:
+    radial-gradient(ellipse at 100% 0%, #00cdff35, transparent 26%),
+    radial-gradient(ellipse at 0% 100%, #6438d636, transparent 35%),
+    linear-gradient(135deg, #112b49, #061731 58%, #0a3044);
+  box-shadow: inset 0 0 35px #00ddff0d;
+}
+
+.workspace-panel h1, .workspace-panel h2, .workspace-panel h3,
+.workspace-panel p, .workspace-panel dl, .workspace-panel dd { margin: 0; }
+.workspace-panel h1 { font-size: 1.5em; }
+.workspace-panel h1::before {
+  content: '';
+  display: inline-block;
+  width: .28em;
+  height: 1em;
+  transform: skew(-26deg);
+  background: cyan;
+  box-shadow: var(--glow-primary);
+  margin-inline: .25em .65em;
+}
+.workspace-panel small:not(.identity small) {
+  font-size: .5em;
+  color: cyan;
+  border: 1px solid teal;
+  background: #00edff12;
+  padding: .25em .75em;
+  border-radius: 2em;
+  vertical-align: middle;
+}
+
+.workspace-panel h2 { font-size: 1.32em; }
+.workspace-panel h3 { padding-top: 1em; border-top: 1px solid #a5dfff44; }
+.workspace-panel p { font-size: .87em; color: #d1e1f4; }
+.workspace-panel .identity b { white-space: normal; overflow-wrap: anywhere; max-width: none; }
+.workspace-panel .identity img { width: 4em; }
+.workspace-panel .identity { min-width: 0; }
+.workspace-panel .identity > span { min-width: 0; }
+
+.study-dates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8em;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.study-dates li, .workspace-panel dl div {
+  display: flex;
+  align-items: center;
+  padding: .8em;
+  border: 1px solid #a0ccea4d;
+  border-radius: .65em;
+  background: linear-gradient(140deg, #90b7e138, #87c4ff0e);
+}
+
+
+.calendar, .balance h2 svg {
+  width: 1.35em;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  fill: none;
+  stroke-linecap: round;
+}
+.week-range, .dates-title, .balance h2 { display: flex; align-items: center; gap: .7em; }
+.workspace-panel .week-range { margin: -.6em 0 .35em 2.2em; font-size: 1em; }
+.dates-title svg, .balance h2 svg { color: #74ffff; }
+.dates-title::after { content: ''; flex: 1; height: 1px; background: #98cbec77; }
+.study-dates { grid-auto-rows: 1fr; }
+.study-dates li {
+  position: relative;
+  overflow: hidden;
+  gap: .8em;
+  min-height: 5.6em;
+  align-items: flex-start;
+  padding: .8em;
+  background: repeating-linear-gradient(132deg, transparent 0 6px, #abcaff12 7px 8px) top right / 20% 30% no-repeat,
+    linear-gradient(140deg, #90b7e138, #87c4ff0e);
+}
+.study-dates b { font-size: 1.18em; font-weight: 600; }
+.study-dates span { display: block; font-size: .9em; margin-top: .55em; }
+.study-dates i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.9em;
+  aspect-ratio: 1;
+  color: #61f6ff;
+  border-radius: .6em;
+  background: linear-gradient(135deg, #ffffff15, transparent);
+  box-shadow: inset 0 0 1.4em color-mix(in srgb, currentColor 32%, transparent);
+}
+.study-dates .calendar { width: 1.75em; filter: drop-shadow(0 2px 2px #071327); }
+.study-dates li:is(:nth-child(2), :nth-child(6)) i { color: #d795ff; }
+.study-dates li:is(:nth-child(3), :nth-child(4)) i { color: #ffe1a4; }
+.study-dates li[aria-current] {
+  background: linear-gradient(135deg, #05505c, #00313f);
+  border-color: cyan;
+  box-shadow: inset 0 0 0 2px cyan, 0 0 14px #00ffff55;
+}
+.study-dates li[aria-current]::after {
+  content: '\2713';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 2.3em;
+  height: 2.3em;
+  text-align: right;
+  padding-right: .3em;
+  font-weight: bold;
+  color: #001631;
+  background: cyan;
+  clip-path: polygon(0 0,100% 0,100% 100%);
+}
+.study-dates .add-slot { padding: 0; border: 1px dashed #ccedff; }
+.add-slot button {
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.add-slot span { color: #9dfaff; font-size: 2em; line-height: 1; margin: 0 0 .15em; }
+.workspace-panel .week-action {
+  margin-top: auto;
+  background: linear-gradient(178deg, #00fffa, #00c6d4);
+  color: #00142d;
+  font-weight: 700;
+  font-size: 1.15em;
+  padding: .6em;
+}
+.balance-total img { width: 56%; margin-left: -3%; }
+.balance-total > div { white-space: nowrap; }
+.balance { gap: .8em; }
+.balance p { font-size: .78em; }
+.balance-total {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  font-size: .78em;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.balance-total b { display: block; font-size: 3.4em; letter-spacing: 0; text-transform: none; }
+@media (min-width: 1051px) {
+  .balance-total > div { align-self: flex-end; padding-bottom: .6em; }
+}
+.workspace-panel dl { display: grid; gap: .5em; }
+.workspace-panel dl div { justify-content: space-between; font-size: .94em; padding: .62em .8em; }
+.workspace-panel dd { color: cyan; font-weight: 600; }
+.balance dl div:nth-child(2) dd { color: #ffd98c; }
+
+@media (max-width: 1050px) {
+  .workspace .week-preview { grid-template-columns: minmax(0, 1fr); }
+  .balance-total img { max-width: 260px; margin: 0; }
+}
+
+@media (max-width: 850px) {
+  .workspace .header { flex-wrap: wrap; padding: 10px 12px; gap: 10px; }
+  .workspace .header-brand-name { font-size: 1.18em; }
+  .workspace .chronix-logo { width: 2.4em; }
+  .workspace nav { order: 3; flex-basis: 100%; border: none; justify-content: space-between; }
+  .workspace nav button { font-size: clamp(12px, 3.4vw, 16px); padding: .55em .3em; }
+  .workspace main { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
+  .workspace-panel { padding: 16px; }
+}
+
+@media (max-width: 600px) {
+  .study-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .study-dates li:not(.add-slot) { padding: .55em; gap: .5em; }
+  .study-dates i { font-size: .7em; }
+  .study-dates li { font-size: clamp(12px, 3.4vw, 15px); }
+  .balance-total img { width: 48%; }
+  .workspace-panel h1 { font-size: 1.2em; }
+  .balance-total b { font-size: 2.45em; }
+}
+
+.balance :is(h3, dt) { display: flex; align-items: center; gap: .65em; }
+.balance :is(h3, dt) svg { width: 1.2em; flex: none; fill: none; stroke: #dbeaff; stroke-width: 1.6; }
+.balance h3 svg { stroke-width: 4; }
+.balance dd { white-space: nowrap; }
