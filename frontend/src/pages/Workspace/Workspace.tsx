@@ -1,3 +1,6 @@
+import ArchivePage from '../Archive/ArchivePage'
+import { Calendar } from '../../components/study/StudyDays'
+import type { Archive } from '../../types/study'
 import { formatHours } from '../../utils/formatHours'
 import hourglass from '../../assets/images/hourglass.svg'
 import { useState } from 'react'
@@ -16,15 +19,6 @@ const dates = [
   ['10 Dec', 2, 3], ['11 Dec', 2, 2.5], ['12 Dec', 1, 0.5],
 ] as const
 
-function Calendar() {
-  return (
-    <svg className="calendar" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2" y="5" width="20" height="17" rx="2" />
-      <path d="M7 2V7M17 2V7M2 10H22" />
-    </svg>
-  )
-}
-
 function WeekPreview() {
   return (
     <>
@@ -35,7 +29,7 @@ function WeekPreview() {
         {dates.map(([date, count, hours]) => (
           <li key={date} aria-current={date === '11 Dec' ? 'date' : undefined}>
             <i><Calendar /></i>
-            <div><b>{date}</b><span>{count} ticket{count > 1 ? 's' : ''} · {hours.toFixed(1)} h</span></div>
+            <div><b>{date}</b><span>{count} ticket{count > 1 ? 's' : ''} &bull; {hours.toFixed(1)} h</span></div>
           </li>
         ))}
         <li className="add-slot">
@@ -57,39 +51,45 @@ function BalancePreview({ minutes }: { minutes: number }) {
         Storage
       </h2>
       <div className="balance-total">
-        <img src={hourglass} alt="" />
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={hourglass + '#still'} />
+          <img src={hourglass} alt="" />
+        </picture>
         <div><b>{formatHours(minutes)}</b>Current balance</div>
       </div>
       <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V13M12 20V8M20 20V3" /></svg>Weekly summary</h3>
       <dl>
         <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9L12 4L23 9L12 14ZM5 11V17L12 20L19 17V11" /></svg>Learning time</dt><dd>11.5 h</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17" /></svg>Week fee</dt><dd>−10.0 h</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 5V12H18" /></svg>Balance after closing</dt><dd>11.5 h</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17" /></svg>Week fee</dt><dd>-10.0 h</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 5V12H18" /></svg>Balance after closing</dt><dd>{formatHours(minutes - 600)}</dd></div>
       </dl>
-      <p>ⓘ Fee applies only when the week is closed.</p>
+      <p>&#9432; Fee applies only when the week is closed.</p>
       <button className="week-action" disabled>Close week &nbsp; &rarr;</button>
     </section>
   )
 }
 
-export default function Workspace({ profile, openProfile, onDelete, onLogout }: {
+export default function Workspace({ profile, onArchive, openProfile, onDelete, onLogout }: {
+  onArchive: (archive: Archive) => void
   openProfile: boolean
   onDelete: () => void
   profile: ProfileSummary
   onLogout: () => void
 }) {
   const demo = profile.id === demoProfile.id
-  const home = demo ? 'Challenge' : 'Statistics'
+  const home = demo ? 'Challenge' : profile.archive?.completed && profile.status === 'ACTIVE' ? 'Challenge' : 'Archive'
   const [section, setSection] = useState<Section>(openProfile ? 'Profile' : home)
   const [previous, setPrevious] = useState<Section>(home)
+  const locked = !profile.archive?.completed
+  const balance = Math.round((profile.balanceMinutes ?? 0) * 100 / 60)
   const showWeek = demo && section === 'Challenge'
   return (
     <div className="workspace">
       <Header>
         <nav aria-label="Study">
           {sections.map(item => (
-            <button key={item} aria-current={(section === 'Profile' ? previous : section) === item ? 'page' : undefined}
-              onClick={() => setSection(item)}>{item}</button>
+            <button disabled={item === 'Challenge' && locked} key={item} aria-current={(section === 'Profile' ? previous : section) === item ? 'page' : undefined}
+              onClick={() => setSection(item)}>{item === 'Challenge' && locked && <span aria-hidden="true"><svg className="nav-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2" /><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3" /></svg></span>}{item}</button>
           ))}
         </nav>
         <ProfileMenu profile={profile} onLogout={onLogout} onProfile={() => {
@@ -99,6 +99,10 @@ export default function Workspace({ profile, openProfile, onDelete, onLogout }: 
       </Header>
       {section === 'Profile' ? (
         <Profile profile={profile} onBack={() => setSection(previous)} onDelete={onDelete} />
+      ) : section === 'Archive' ? (
+        <ArchivePage archive={profile.archive} editable={profile.status === 'ACTIVE'} update={onArchive}
+          balance={balance}
+          goToChallenge={() => setSection('Challenge')} />
       ) : (
         <main className={showWeek ? 'week-preview' : ''}>
           {showWeek ? (
@@ -111,12 +115,18 @@ export default function Workspace({ profile, openProfile, onDelete, onLogout }: 
               <h1>{section}</h1>
               <Identity profile={profile} />
               {profile.status !== 'ACTIVE' && <p>View history only</p>}
-              {section === 'Statistics' ? (
+              {section === 'Challenge' ? <>
+                <p>Challenge unlocked. Week creation will be available in Phase 3.</p>
+                <dl><div><dt>Current balance</dt><dd>{formatHours(profile.balanceMinutes ?? 0)}</dd></div></dl>
+                <button onClick={() => setSection('Archive')}>Back to Archive</button>
+              </> : section === 'Storage' ? (
+                <dl><div><dt>Current balance</dt><dd>{formatHours(profile.balanceMinutes ?? 0)}</dd></div></dl>
+              ) : (
                 <dl>
                   <div><dt>Active days</dt><dd>{profile.activeDays}</dd></div>
                   <div><dt>Total learning time</dt><dd>{formatHours(profile.learningMinutes)}</dd></div>
                 </dl>
-              ) : <p>No {section.toLowerCase()} data available in this preview.</p>}
+              )}
             </section>
           )}
           {demo && (showWeek || section === 'Storage') && profile.balanceMinutes != null && (

@@ -191,6 +191,7 @@
   font-size: 1.15em;
   padding: .6em;
 }
+.balance-total picture { display: contents; }
 .balance-total img { width: 56%; margin-left: -3%; }
 .balance-total > div { white-space: nowrap; }
 .balance { gap: .8em; }
