@@ -1,0 +1,33 @@
+:root {
+  /* Background colors */
+  --color-background: #020b25;
+  --color-surface: #0a2145;
+
+  /* Brand colors */
+  --color-primary: #00f0ff;
+  --color-primary-hover: #00cedb;
+  --color-secondary: #007bff;
+  --color-accent: #8b35ff;
+
+  /* Text colors */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #cbd5e1;
+
+  /* Status colors */
+  --color-success: #22c55e;
+  --color-warning: #fbbf24;
+  --color-danger: #ef4444;
+  --color-disabled: #64748b;
+
+  /* Typography */
+  --font-family: 'Segoe UI', Arial, sans-serif;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  /* Glow effects */
+  --glow-primary: 0 0 20px rgba(0, 240, 255, 0.4);
+  --glow-accent: 0 0 20px rgba(139, 53, 255, 0.4);
+}
