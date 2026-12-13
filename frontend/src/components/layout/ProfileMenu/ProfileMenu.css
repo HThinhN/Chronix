@@ -45,11 +45,11 @@
   margin-top: .3em;
   font-size: .7em;
   font-weight: 600;
-  color: #dceaff;
+  color: var(--profile-deleted);
 }
 
-.identity .ACTIVE { color: #00fff0; }
-.identity .DEAD { color: #ff878e; }
+.identity .ACTIVE { color: var(--profile-active); }
+.identity .DEAD { color: var(--profile-dead); }
 .identity small::before {
   content: '';
   width: .85em;

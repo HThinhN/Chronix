@@ -16,7 +16,7 @@
   box-shadow: inset 0 0 2em #168ad323, 0 0 3em #1956bf33;
 }
 
-.profile-card :is(header, footer, button, dl div, dt) {
+.profile-card :where(header, footer, button, dl div, dt) {
   display: flex;
   align-items: center;
   justify-content: space-between;

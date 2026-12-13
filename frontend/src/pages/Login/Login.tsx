@@ -1,14 +1,15 @@
+import { formatHours } from '../../utils/formatHours'
 import Button from '../../components/common/Button/Button'
 import type { ProfileSummary } from '../../types/profile'
 import './Login.css'
 
 interface LoginProps {
-  active: ProfileSummary | null
+  canRegister: boolean
   onRegister: () => void
-  history: ProfileSummary[]
-  selectedId: string | null
+  profiles: ProfileSummary[]
+  selected: ProfileSummary
   onSelect: (id: string) => void
-  onLogin: (profile: ProfileSummary) => void
+  onLogin: () => void
 }
 
 function Statistics({ profiles, selected }: {
@@ -42,7 +43,7 @@ function Statistics({ profiles, selected }: {
                 </div>
               </th>
               <td>{profile.activeDays}</td>
-              <td>{(profile.learningMinutes / 60).toFixed(1)} h</td>
+              <td>{formatHours(profile.learningMinutes)}</td>
               <td><span className={`profile-status ${profile.status}`}>{profile.status}</span></td>
             </tr>
           ))}
@@ -59,9 +60,7 @@ function Statistics({ profiles, selected }: {
   )
 }
 
-export default function Login({ active, onRegister, history, selectedId, onSelect, onLogin }: LoginProps) {
-  const profiles = active ? [active, ...history] : history
-  const selected = profiles.find(profile => profile.id === selectedId) ?? profiles[0]
+export default function Login({ canRegister, onRegister, profiles, selected, onSelect, onLogin }: LoginProps) {
 
   return (
     <main className="login-page">
@@ -70,7 +69,7 @@ export default function Login({ active, onRegister, history, selectedId, onSelec
         <img className="login-avatar" src={selected.avatar} alt={selected.name} />
         <form onSubmit={event => {
           event.preventDefault()
-          onLogin(selected)
+          onLogin()
         }}>
           <div className="login-picker">
             <label htmlFor="login-profile">Select profile</label>
@@ -82,7 +81,7 @@ export default function Login({ active, onRegister, history, selectedId, onSelec
             </select>
           </div>
           <Button type="submit">Login</Button>
-          <Button disabled={!!active} onClick={onRegister}>Create profile</Button>
+          <Button disabled={!canRegister} onClick={onRegister}>Create profile</Button>
           <p className="login-hint"><span aria-hidden="true">ⓘ</span> Only one active profile is allowed.</p>
         </form>
       </section>

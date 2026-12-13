@@ -201,9 +201,9 @@
   box-shadow: inset 0 0 12px color-mix(in srgb, currentColor 35%, transparent);
 }
 
-.profile-status.ACTIVE { color: #00ffff; }
-.profile-status.DEAD, .login-notice strong { color: #ff969a; }
-.profile-status.DELETED { color: #e2ebf7; }
+.profile-status.ACTIVE { color: var(--profile-active); }
+.profile-status.DEAD, .login-notice strong { color: var(--profile-dead); }
+.profile-status.DELETED { color: var(--profile-deleted); }
 .login-notice {
   margin-top: 1.3em;
   border-top: 1px solid #73cfff55;

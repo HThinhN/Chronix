@@ -1,3 +1,4 @@
+import { formatHours } from '../../utils/formatHours'
 import { useRef } from 'react'
 import { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
 import type { ProfileSummary } from '../../types/profile'
@@ -23,10 +24,10 @@ export default function Profile({ profile, onBack, onDelete }: {
   const deleted = profile.status === 'DELETED'
   const rows = [
     ['Active days', profile.activeDays, calendar],
-    ['Total learning time', (profile.learningMinutes / 60).toFixed(1) + ' h', layers],
+    ['Total learning time', formatHours(profile.learningMinutes), layers],
     [deleted ? 'Deleted on' : active ? 'Current week' : 'Last week',
       deleted ? profile.deletedOn : profile.week, calendar],
-    ['Storage balance', profile.balanceMinutes == null ? null : (profile.balanceMinutes / 60).toFixed(1) + ' h', layers],
+    ['Storage balance', profile.balanceMinutes == null ? null : formatHours(profile.balanceMinutes), layers],
   ] as const
 
   return (

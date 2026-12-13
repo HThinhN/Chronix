@@ -31,7 +31,7 @@ For each substantial task, such as a feature, project phase, or major document r
 
 ## Product rules
 
-- A profile starts `ACTIVE`. Deleting a profile permanently removes its data. A `DEAD` profile can only view its history, and starting again requires a new profile.
+- Only one profile can be `ACTIVE` at a time. Deletion changes it to `DELETED` and preserves history. Both `DEAD` and `DELETED` profiles can log in to view history only. Their names remain reserved.
 - The user completes Archive manually. Archive hours count toward Storage only after completion. Later edits recalculate the Archive contribution without counting it twice.
 - Each profile has one Challenge after Archive. The Challenge lasts until the profile becomes `DEAD`. The user creates and closes each week manually. A week is either open or closed.
 - Dates are user-entered records. Keep the agreed flexibility, including end dates earlier than start dates and dates outside a related record's range. Calendar dates never close weeks or charge Storage.

@@ -14,6 +14,9 @@
   --color-text-secondary: #cbd5e1;
 
   /* Status colors */
+  --profile-active: #00fff0;
+  --profile-dead: #ff969a;
+  --profile-deleted: #dceaff;
   --color-success: #22c55e;
   --color-warning: #fbbf24;
   --color-danger: #ef4444;

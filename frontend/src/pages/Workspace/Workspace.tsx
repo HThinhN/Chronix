@@ -1,3 +1,4 @@
+import { formatHours } from '../../utils/formatHours'
 import hourglass from '../../assets/images/hourglass.svg'
 import { useState } from 'react'
 import Profile from '../Profile/Profile'
@@ -27,7 +28,7 @@ function Calendar() {
 function WeekPreview() {
   return (
     <>
-      <h1>Challenge / Week 03 <small>OPEN</small></h1>
+      <h1>Challenge / {demoProfile.week} <small>OPEN</small></h1>
       <p className="week-range"><Calendar />07 Dec &ndash; 13 Dec 2026</p>
       <h2 className="dates-title"><Calendar />Learning dates</h2>
       <ul className="study-dates">
@@ -46,7 +47,7 @@ function WeekPreview() {
   )
 }
 
-function BalancePreview() {
+function BalancePreview({ minutes }: { minutes: number }) {
   return (
     <section className="workspace-panel balance">
       <h2>
@@ -57,7 +58,7 @@ function BalancePreview() {
       </h2>
       <div className="balance-total">
         <img src={hourglass} alt="" />
-        <div><b>21.5 h</b>Current balance</div>
+        <div><b>{formatHours(minutes)}</b>Current balance</div>
       </div>
       <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V13M12 20V8M20 20V3" /></svg>Weekly summary</h3>
       <dl>
@@ -101,7 +102,10 @@ export default function Workspace({ profile, openProfile, onDelete, onLogout }: 
       ) : (
         <main className={showWeek ? 'week-preview' : ''}>
           {showWeek ? (
-            <section className="workspace-panel"><WeekPreview /></section>
+            <section className="workspace-panel">
+              {profile.status !== 'ACTIVE' && <p>View history only</p>}
+              <WeekPreview />
+            </section>
           ) : section === 'Storage' && demo ? null : (
             <section className="workspace-panel">
               <h1>{section}</h1>
@@ -110,12 +114,14 @@ export default function Workspace({ profile, openProfile, onDelete, onLogout }: 
               {section === 'Statistics' ? (
                 <dl>
                   <div><dt>Active days</dt><dd>{profile.activeDays}</dd></div>
-                  <div><dt>Total learning time</dt><dd>{(profile.learningMinutes / 60).toFixed(1)} h</dd></div>
+                  <div><dt>Total learning time</dt><dd>{formatHours(profile.learningMinutes)}</dd></div>
                 </dl>
               ) : <p>No {section.toLowerCase()} data available in this preview.</p>}
             </section>
           )}
-          {(showWeek || (demo && section === 'Storage')) && <BalancePreview />}
+          {demo && (showWeek || section === 'Storage') && profile.balanceMinutes != null && (
+            <BalancePreview minutes={profile.balanceMinutes} />
+          )}
         </main>
       )}
     </div>
