@@ -10,10 +10,11 @@ export function Calendar() {
 
 function summary(day: StudyDay) {
   const count = day.tickets.length
-  return count + (count === 1 ? ' ticket' : ' tickets') + ' • ' + hours(total([day]))
+  return <>{count} {count === 1 ? 'ticket' : 'tickets'} &bull; <strong>{hours(total([day]))}</strong></>
 }
 
-export default function StudyDays({ days, day, editable, select, open, save }: {
+export default function StudyDays({ days, day, editable, select, open, save, rangeYear }: {
+  rangeYear?: string
   days: StudyDay[]
   day?: StudyDay
   editable: boolean
@@ -23,10 +24,14 @@ export default function StudyDays({ days, day, editable, select, open, save }: {
 }) {
   if (!day) return <>
     <h2 className="dates-title"><Calendar />Learning dates</h2>
-    <ul className="study-dates records">
+    <ul className="study-dates records day-list">
       {days.map(item => <li key={item.date}>
         <button className="day-card" onClick={() => select(item.date)}>
-          <i><Calendar /></i><div><b>{dateLabel(item.date)}</b><span>{summary(item)}</span></div>
+          <i><Calendar /></i>
+          <div>
+            <b>{dateLabel(item.date, item.date.slice(0, 4) !== rangeYear)}</b>
+            <span>{summary(item)}</span>
+          </div>
         </button>
       </li>)}
       {editable && <li className="add-slot"><button onClick={() => open({ kind: 'date' })}>

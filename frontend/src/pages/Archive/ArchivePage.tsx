@@ -19,6 +19,8 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
   const day = archive?.days.find(item => item.date === selected)
   const units = total(archive?.days ?? [])
   const completed = archive?.completed
+  const startYear = archive?.start.slice(0, 4)
+  const sameYear = startYear === archive?.end.slice(0, 4)
   function save(days: StudyDay[], date?: string) {
     if (!archive || !editable) return
     update({ ...archive, days })
@@ -33,10 +35,11 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
       {!editable && <p>View history only</p>}
       {archive ? <>
         {!day && <div className="record-tools">
-          <p className="week-range"><Calendar />{dateLabel(archive.start, archive.start.slice(0, 4) !== archive.end.slice(0, 4))} – {dateLabel(archive.end)}</p>
+          <p className="week-range"><Calendar />{dateLabel(archive.start, !sameYear)} – {dateLabel(archive.end)}</p>
           {editable && <button onClick={() => open({ kind: 'range', start: archive.start, end: archive.end, create: false })}>Edit range</button>}
         </div>}
-        <StudyDays days={archive.days} day={day} editable={editable} select={select} open={open} save={save} />
+        <StudyDays days={archive.days} day={day} editable={editable} select={select} open={open} save={save}
+          rangeYear={sameYear ? startYear : undefined} />
       </> : <>
         <h2 className="dates-title"><Calendar />Learning dates</h2>
         {editable ? <button className="week-action" onClick={() => open(create)}>Create Archive</button> : <p>No Archive available.</p>}
@@ -56,12 +59,18 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
         </picture>
         <div><b>{hours(base + (completed ? units : 0))}</b>Current balance</div>
       </div>
-      <h3>Archive summary</h3>
+      <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V13M12 20V8M20 20V3" /></svg>Archive summary</h3>
       <dl>
-        <div><dt>Learning time</dt><dd>{hours(units)}</dd></div>
-        <div><dt>{completed ? 'Archive contribution' : 'Storage after completion'}</dt><dd>{hours(units)}</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9L12 4L23 9L12 14ZM5 11V17L12 20L19 17V11" /></svg>Learning time</dt><dd>{hours(units)}</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17" /></svg>{completed ? 'Archive contribution' : 'Storage after completion'}</dt><dd>{hours(completed ? units : base + units)}</dd></div>
       </dl>
-      {!completed && <div><strong>Challenge locked</strong><p>Complete Archive to unlock Challenge.</p></div>}
+      {!completed && <div className="archive-lock">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="12" rx="2" />
+          <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3" />
+        </svg>
+        <div><strong>Challenge locked</strong><p>Complete Archive to unlock Challenge.</p></div>
+      </div>}
       {completed ? <button className="week-action" onClick={goToChallenge}>View Challenge →</button>
         : editable && <button className="week-action" disabled={!archive} onClick={() => archive && open({
           kind: 'confirm', title: 'Complete Archive',
