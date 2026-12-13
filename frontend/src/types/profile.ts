@@ -1,3 +1,5 @@
+import type { Archive } from './study'
+
 export interface Profile {
   id: string
   name: string
@@ -6,6 +8,7 @@ export interface Profile {
 }
 
 export interface ProfileSummary extends Profile {
+  archive?: Archive
   week?: string
   balanceMinutes?: number
   deletedOn?: string

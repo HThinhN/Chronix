@@ -1,3 +1,5 @@
+import { hours } from '../types/study'
+
 export function formatHours(minutes: number) {
-  return (minutes / 60).toFixed(1) + ' h'
+  return hours(Math.round(minutes * 100 / 60))
 }

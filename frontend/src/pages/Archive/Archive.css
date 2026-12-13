@@ -1,0 +1,118 @@
+.workspace nav button:disabled, .archive button:disabled { opacity: .52; background: #ffffff12; }
+.archive button:enabled:hover { border-color: cyan; filter: brightness(1.18); }
+.archive .week-range { margin: 0; }
+.record-tools, .entry header, .entry footer, .tickets footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6em;
+}
+.record-tools { flex-wrap: wrap; }
+.record-tools button { font-size: .85em; }
+.record-tools > :first-child { margin-right: auto; }
+.archive .records {
+  grid-auto-rows: auto;
+  overflow-y: auto;
+  max-height: max(17em, 44vh);
+  scrollbar-color: #00e1ef #082345;
+  padding: 3px;
+}
+.archive .records li { min-width: 0; padding: 0; }
+.archive .day-card {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  font-size: .92em;
+  padding: .68em;
+  text-align: left;
+  width: 100%;
+  height: 100%;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.day-card > div { overflow-wrap: anywhere; }
+.day-card b { font-size: 1em; }
+.archive .tickets { grid-auto-rows: max-content; }
+.archive .tickets li:not(.add-slot) {
+  flex-direction: column;
+  align-items: center;
+  padding: 1.2em .6em .5em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse at top, #005562, #03192e 65%);
+  border-color: #00bbce;
+}
+.tickets svg { flex: none; width: 3em; height: 2em; stroke: cyan; fill: none; stroke-width: 1.6; }
+.tickets strong { color: cyan; border: 1px solid; padding: .3em 1em; border-radius: .4em; }
+.tickets footer { margin-top: auto; width: 100%; border-top: 1px solid #417591; }
+.tickets footer button { background: none; border-color: transparent; box-shadow: none; padding: .55em; font-size: .85em; }
+.empty-day { text-align: center; margin: auto; }
+.empty-day svg { color: cyan; width: 5em; }
+.archive .balance strong { color: #ffe2a0; }
+.archive .balance-total > div { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.archive .balance-total b { font-size: clamp(28px, 3.4vw, 64px); }
+.archive .balance dd { white-space: normal; overflow-wrap: anywhere; }
+.entry {
+  width: min(28em, 94vw);
+  max-width: 96vw;
+  padding: clamp(16px, 2.6vw, 44px);
+  color: white;
+  color-scheme: dark;
+  border: 1px solid cyan;
+  border-radius: 1.2em;
+  background: radial-gradient(ellipse at top right, #06516b, transparent 40%),
+    radial-gradient(ellipse at bottom right, #035466, transparent 28%), linear-gradient(145deg,#183658,#071529 60%,#192044);
+  box-shadow: 0 0 32px #00ffff30;
+  overflow-wrap: anywhere;
+}
+.entry::backdrop { background: #010816a8; }
+.entry form { display: grid; gap: 1em; grid-template-columns: minmax(0,1fr); }
+.entry header button { padding: .2em .55em; font-size: 1.25em; }
+.entry label { font-weight: 600; }
+.entry input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: .45em;
+  border: 1px solid #7eaad2;
+  background: #29486777;
+  border-radius: .55em;
+  padding: .7em;
+  color: white;
+  font-weight: normal;
+}
+.entry input:focus { outline: 2px solid cyan; }
+.entry [role=alert] { color: #ffacac; font-size: .88em; }
+.entry footer { margin-top: .6em; align-items: stretch; }
+.entry footer button { flex: 1; margin: 0; padding: .7em .25em; font-size: 1em; }
+.entry .secondary { border-color: #6988ac; background: #26405c66; }
+@media (max-width: 480px) {
+  .archive .records { grid-template-columns: 1fr; }
+  .entry footer { font-size: .91em; }
+}
+
+
+.nav-lock {
+  width: 1em;
+  vertical-align: -.12em;
+  margin-right: .3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.archive .record-tools .week-range { margin: 0 auto 0 0; }
+.date-field { position: relative; display: block; }
+.date-field .calendar, .date-field span {
+  position: absolute;
+  left: .85em;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #67faff;
+  pointer-events: none;
+}
+.date-field input { padding-left: 2.9em; }
+.date-field input:not(:focus) { color: transparent; }
+.date-field span { left: 3em; color: white; font-weight: normal; }
+.date-field input:focus + span { display: none; }
+.date-field input::-webkit-calendar-picker-indicator { cursor: pointer; }

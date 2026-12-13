@@ -1,0 +1,76 @@
+import { useState } from 'react'
+import hourglass from '../../assets/images/hourglass.svg'
+import StudyDays, { Calendar } from '../../components/study/StudyDays'
+import EntryDialog, { type Entry } from '../../components/study/EntryDialog'
+import { dateLabel, hours, total, type Archive, type StudyDay } from '../../types/study'
+import './Archive.css'
+
+const create: Entry = { kind: 'range', start: '', end: '', create: true }
+
+export default function ArchivePage({ archive, editable, update, goToChallenge, base }: {
+  archive?: Archive
+  editable: boolean
+  update: (next: Archive) => void
+  goToChallenge: () => void
+  base: number
+}) {
+  const [selected, select] = useState<string>()
+  const [entry, open] = useState<Entry | null>(!archive && editable ? create : null)
+  const day = archive?.days.find(item => item.date === selected)
+  const units = total(archive?.days ?? [])
+  const completed = archive?.completed
+  function save(days: StudyDay[], date?: string) {
+    if (!archive || !editable) return
+    update({ ...archive, days })
+    select(date)
+    open(null)
+  }
+
+  return <main className="week-preview archive">
+    <section className="workspace-panel">
+      <h1>Archive{day && ' / ' + dateLabel(day.date, false)} {archive &&
+        <small>{completed ? 'COMPLETED' : 'IN PROGRESS'}</small>}</h1>
+      {!editable && <p>View history only</p>}
+      {archive ? <>
+        {!day && <div className="record-tools">
+          <p className="week-range"><Calendar />{dateLabel(archive.start, archive.start.slice(0, 4) !== archive.end.slice(0, 4))} – {dateLabel(archive.end)}</p>
+          {editable && <button onClick={() => open({ kind: 'range', start: archive.start, end: archive.end, create: false })}>Edit range</button>}
+        </div>}
+        <StudyDays days={archive.days} day={day} editable={editable} select={select} open={open} save={save} />
+      </> : <>
+        <h2 className="dates-title"><Calendar />Learning dates</h2>
+        {editable ? <button className="week-action" onClick={() => open(create)}>Create Archive</button> : <p>No Archive available.</p>}
+      </>}
+      {editable && entry && <EntryDialog entry={entry} days={archive?.days ?? []} close={() => open(null)}
+        saveDays={save} saveRange={(start, end) => {
+          update({ days: [], completed: false, ...archive, start, end })
+          open(null)
+        }} />}
+    </section>
+    <section className="workspace-panel balance">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 7L12 1L23 7L12 13ZM6 10L1 12L12 18L23 12L18 10M6 15L1 17L12 23L23 17L18 15" /></svg>Storage</h2>
+      <div className="balance-total">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={hourglass + '#still'} />
+          <img src={hourglass} alt="" />
+        </picture>
+        <div><b>{hours(base + (completed ? units : 0))}</b>Current balance</div>
+      </div>
+      <h3>Archive summary</h3>
+      <dl>
+        <div><dt>Learning time</dt><dd>{hours(units)}</dd></div>
+        <div><dt>{completed ? 'Archive contribution' : 'Storage after completion'}</dt><dd>{hours(units)}</dd></div>
+      </dl>
+      {!completed && <div><strong>Challenge locked</strong><p>Complete Archive to unlock Challenge.</p></div>}
+      {completed ? <button className="week-action" onClick={goToChallenge}>View Challenge →</button>
+        : editable && <button className="week-action" disabled={!archive} onClick={() => archive && open({
+          kind: 'confirm', title: 'Complete Archive',
+          message: 'Add ' + hours(units) + ' to Storage and unlock Challenge?',
+          accept: () => {
+            update({ ...archive, completed: true })
+            goToChallenge()
+          },
+        })}>Complete Archive</button>}
+    </section>
+  </main>
+}
