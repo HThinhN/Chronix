@@ -18,7 +18,7 @@ export type Entry =
   | { kind: 'delete-date', day: StudyDay }
   | { kind: 'date', day?: StudyDay }
   | { kind: 'ticket', day: StudyDay, ticket?: Ticket }
-  | { kind: 'confirm', title: string, message: string, accept: () => void }
+  | { kind: 'complete-archive', accept: () => void }
 
 export default function EntryDialog({ entry, days, close, saveDays, saveRange, affectsStorage }: {
   affectsStorage: boolean
@@ -91,9 +91,9 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
     : entry.kind === 'date' ? (entry.day ? 'Edit date' : 'Add date')
     : entry.kind === 'delete-ticket' ? 'Delete ticket'
     : entry.kind === 'delete-date' ? 'Delete date'
-    : entry.kind === 'ticket' ? (ticket ? 'Edit ticket' : 'Add ticket') : entry.title
+    : entry.kind === 'ticket' ? (ticket ? 'Edit ticket' : 'Add ticket') : 'Complete Archive'
   const deleting = entry.kind === 'delete-date' || entry.kind === 'delete-ticket'
-  const confirm = entry.kind === 'confirm' || deleting
+  const confirm = entry.kind === 'complete-archive' || deleting
 
   useEffect(() => {
     const dialog = ref.current!
@@ -105,7 +105,7 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (invalid) return
-    if (entry.kind === 'confirm') return entry.accept()
+    if (entry.kind === 'complete-archive') return entry.accept()
     if (entry.kind === 'delete-ticket') {
       const tickets = entry.day.tickets.filter(item => item.id !== entry.ticket.id)
       return saveDays(days.map(day => day === entry.day ? { ...day, tickets } : day), entry.day.date)
@@ -126,9 +126,10 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
   }
 
   return (
-    <dialog ref={ref} className="entry" data-kind={entry.kind} aria-labelledby="entry-title" onCancel={close}>
+    <dialog ref={ref} className="entry" data-kind={entry.kind} data-confirm={confirm || undefined} aria-labelledby="entry-title" onCancel={close}>
       <form onSubmit={submit} noValidate>
         <header>
+          {entry.kind === 'complete-archive' && <TicketIcon action="add" />}
           {deleting && <TicketIcon action="delete" />}
           <h1 id="entry-title">
             {entry.kind === 'ticket' && <TicketIcon action={ticket ? 'edit' : 'add'} />}
@@ -158,7 +159,9 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
               + (seconds % 60 ? ' ' + seconds % 60 + ' s' : '')
             : 'Example: 1.5 h = 1 h 30 min'}</p>}
         </>}
-        {entry.kind === 'confirm' && <p>{entry.message}</p>}
+        {entry.kind === 'complete-archive' && <p>
+          Add <strong>{hours(total(days))}</strong> to Storage and unlock Challenge?
+        </p>}
         {deleting && <div>
           {entry.kind === 'delete-ticket'
             ? <p>Delete <strong>{entry.ticket.name} ({hours(entry.ticket.hundredths)})</strong>?</p>

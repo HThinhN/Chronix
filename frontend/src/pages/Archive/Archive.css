@@ -101,11 +101,11 @@
 .empty-day { text-align: center; margin: auto; display: grid; justify-items: center; gap: .7em; }
 .empty-day svg { color: #6cffff; width: 9em; filter: drop-shadow(0 0 .45em #00cedd); }
 .empty-day .week-action { width: min(100%, 12em); margin-top: .4em; }
-.entry[data-kind^="delete-"] { text-align: center; }
-.entry[data-kind^="delete-"] header { flex-direction: column; }
-.entry[data-kind^="delete-"] header button { position: absolute; right: .7em; top: .7em; }
-.entry[data-kind^="delete-"] h1::before { display: none; }
-.entry[data-kind^="delete-"] svg {
+.entry[data-confirm] { text-align: center; }
+.entry[data-confirm] header { flex-direction: column; }
+.entry[data-confirm] header button { position: absolute; right: .7em; top: .7em; }
+.entry[data-confirm] h1::before { display: none; }
+.entry[data-confirm] svg {
   width: 4em;
   padding: .8em;
   stroke: cyan;
@@ -116,7 +116,13 @@
   border-radius: 1em;
   box-shadow: inset 0 0 1em #00e5f655;
 }
-.entry[data-kind^="delete-"] p + p { margin-top: .45em; }
+.entry[data-confirm] p + p { margin-top: .45em; }
+.entry[data-kind="complete-archive"] svg {
+  border-radius: 50%;
+  box-shadow: 0 0 1.5em #00edff40, inset 0 0 1em #00edff45;
+}
+.entry[data-kind="complete-archive"] p { color: white; font-size: 1em; }
+.entry[data-kind="complete-archive"] strong { color: cyan; }
 .entry[data-kind^="delete-"] .week-action {
   background: linear-gradient(#e32850, #ae092e);
   border-color: #ff8195;

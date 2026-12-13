@@ -7,12 +7,12 @@ import './Archive.css'
 
 const create: Entry = { kind: 'range', start: '', end: '', create: true }
 
-export default function ArchivePage({ archive, editable, update, goToChallenge, base }: {
+export default function ArchivePage({ archive, editable, update, goToChallenge, balance }: {
   archive?: Archive
   editable: boolean
   update: (next: Archive) => void
   goToChallenge: () => void
-  base: number
+  balance: number
 }) {
   const [selected, select] = useState<string>()
   const [entry, open] = useState<Entry | null>(!archive && editable ? create : null)
@@ -57,12 +57,12 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
           <source media="(prefers-reduced-motion: reduce)" srcSet={hourglass + '#still'} />
           <img src={hourglass} alt="" />
         </picture>
-        <div><b>{hours(base + (completed ? units : 0))}</b>Current balance</div>
+        <div><b>{hours(balance)}</b>Current balance</div>
       </div>
       <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V13M12 20V8M20 20V3" /></svg>Archive summary</h3>
       <dl>
         <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9L12 4L23 9L12 14ZM5 11V17L12 20L19 17V11" /></svg>Learning time</dt><dd>{hours(units)}</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17" /></svg>{completed ? 'Archive contribution' : 'Storage after completion'}</dt><dd>{hours(completed ? units : base + units)}</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17" /></svg>{completed ? 'Archive contribution' : 'Storage after completion'}</dt><dd>{hours(completed ? units : balance + units)}</dd></div>
       </dl>
       {!completed && <div className="archive-lock">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -73,8 +73,7 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
       </div>}
       {completed ? <button className="week-action" onClick={goToChallenge}>View Challenge →</button>
         : editable && <button className="week-action" disabled={!archive} onClick={() => archive && open({
-          kind: 'confirm', title: 'Complete Archive',
-          message: 'Add ' + hours(units) + ' to Storage and unlock Challenge?',
+          kind: 'complete-archive',
           accept: () => {
             update({ ...archive, completed: true })
             goToChallenge()

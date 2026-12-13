@@ -23,7 +23,8 @@ export function parseHours(input: string) {
   return Number.isSafeInteger(units) && units > 0 ? units : null
 }
 
-export function hours(units: number) {
+export function hours(units: number): string {
+  if (units < 0) return '-' + hours(-units)
   return Math.floor(units / 100) + '.' + String(units % 100).padStart(2, '0').replace(/0$/, '') + ' h'
 }
 

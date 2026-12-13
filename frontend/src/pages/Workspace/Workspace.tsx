@@ -1,6 +1,6 @@
 import ArchivePage from '../Archive/ArchivePage'
 import { Calendar } from '../../components/study/StudyDays'
-import { total, type Archive } from '../../types/study'
+import type { Archive } from '../../types/study'
 import { formatHours } from '../../utils/formatHours'
 import hourglass from '../../assets/images/hourglass.svg'
 import { useState } from 'react'
@@ -101,7 +101,7 @@ export default function Workspace({ profile, onArchive, openProfile, onDelete, o
         <Profile profile={profile} onBack={() => setSection(previous)} onDelete={onDelete} />
       ) : section === 'Archive' ? (
         <ArchivePage archive={profile.archive} editable={profile.status === 'ACTIVE'} update={onArchive}
-          base={balance - (profile.archive?.completed ? total(profile.archive.days) : 0)}
+          balance={balance}
           goToChallenge={() => setSection('Challenge')} />
       ) : (
         <main className={showWeek ? 'week-preview' : ''}>
@@ -117,6 +117,7 @@ export default function Workspace({ profile, onArchive, openProfile, onDelete, o
               {profile.status !== 'ACTIVE' && <p>View history only</p>}
               {section === 'Challenge' ? <>
                 <p>Challenge unlocked. Week creation will be available in Phase 3.</p>
+                <dl><div><dt>Current balance</dt><dd>{formatHours(profile.balanceMinutes ?? 0)}</dd></div></dl>
                 <button onClick={() => setSection('Archive')}>Back to Archive</button>
               </> : section === 'Storage' ? (
                 <dl><div><dt>Current balance</dt><dd>{formatHours(profile.balanceMinutes ?? 0)}</dd></div></dl>
