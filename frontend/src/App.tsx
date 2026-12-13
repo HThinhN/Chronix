@@ -1,5 +1,6 @@
 import { sampleArchive, total, type Archive } from './types/study'
 import { useState } from 'react'
+import { readProfiles } from './utils/readProfiles'
 import Header from './components/layout/Header/Header'
 import FirstLaunch from './pages/FirstLaunch/FirstLaunch'
 import Register from './pages/Register/Register'
@@ -16,13 +17,13 @@ const archiveDemo = demo === 'archive' || demo === 'create-archive'
 const hasDemo = archiveDemo || demo === 'menu' || demo === 'login' || demo === 'profile'
 const key = 'chronix.v2.' + (archiveDemo ? demo : hasDemo ? 'preview' : 'local')
 
-function loadProfiles(): ProfileSummary[] {
+function loadProfiles(): ProfileSummary[] | null {
   try {
-    const saved = localStorage.getItem(key)
-    if (saved) return JSON.parse(saved)
+    const saved = readProfiles(key)
+    if (saved) return saved
   } catch {
-    // Keep the preview usable when the browser blocks local storage.
-    console.warn('Could not load local profiles.')
+    // Never replace unreadable history with a fresh set of profiles.
+    return null
   }
   function withHistory(profile: ProfileSummary) {
     const archive = sampleArchive(true)
@@ -50,9 +51,26 @@ function summary(profile: ProfileSummary) {
 }
 
 function App() {
-  const [records, setRecords] = useState(loadProfiles)
+  const [initial, retry] = useState(loadProfiles)
+  if (!initial) return <div className="app workspace">
+    <Header />
+    <main>
+      <section className="workspace-panel" role="alert">
+        <h1>Unable to load profiles</h1>
+        <p>Your saved data has not been changed. Check browser storage access and try again.</p>
+        <button onClick={() => retry(loadProfiles())}>Try again</button>
+      </section>
+    </main>
+  </div>
+  return <ProfileSession initial={initial} />
+}
+
+function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
+  const [records, setRecords] = useState(initial)
   const profiles = records.map(summary)
-  const [selectedId, setSelectedId] = useState<string | null>(hasDemo || records.length > previousProfiles.length ? records[0].id : null)
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    records.find(profile => profile.status === 'ACTIVE')?.id ??
+    records.find(profile => !previousProfiles.some(mock => mock.id === profile.id))?.id ?? null)
   const [screen, setScreen] = useState<Screen>(!selectedId ? 'welcome'
     : demo === 'profile' ? 'profile' : archiveDemo || demo === 'menu' ? 'workspace' : 'login')
   const selected = profiles.find(profile => profile.id === selectedId)
