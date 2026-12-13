@@ -14,6 +14,14 @@
 - Write code, identifiers, code comments, and repository documentation in English by default.
 - Keep changes focused on the current task. Reuse existing code and conventions. If a requirement needs to change, raise it with the owner before implementing the new behavior.
 
+## Reporting substantial tasks
+
+For each substantial task, such as a feature, project phase, or major document revision, include the following in the final response, even if progress updates were already shared.
+
+- **What changed** — Summarize the outcome, key changes, and relevant files or deliverables. Identify any assumptions, mock data, or unfinished work that affects the result.
+- **How to verify** — Give short, numbered steps the owner can repeat. Include the starting URL, file, or working directory, any required setup, and the exact actions or commands. Pair each action with its expected result. Include a relevant error case when applicable.
+- **Checks performed** — Run the checks available to you and report actual results separately from expected results. State what passed, failed, or remains unverified and why.
+
 ## Git and pull requests
 
 - Use `dev` as the base for new work. Follow the existing ticket branch naming when a ticket is available, for example `TECHR-17`.
