@@ -157,7 +157,36 @@
   font-weight: normal;
 }
 .entry input:focus { outline: 2px solid cyan; }
-.entry [role=alert] { color: #ffacac; font-size: .88em; }
+.entry input[aria-invalid="true"] {
+  border-color: #ff6971;
+  outline: 1px solid #ff6971;
+  box-shadow: 0 0 .6em #ff43553d;
+}
+.entry [role=alert] {
+  display: flex;
+  align-items: baseline;
+  gap: .5em;
+  margin-top: .4em;
+  color: #ff9096;
+  font-size: .82em;
+  font-weight: 500;
+}
+.entry [role=alert] span::before { content: '!'; }
+.entry [role=alert] span {
+  flex: none;
+  width: 1.2em;
+  line-height: 1.1;
+  text-align: center;
+  border: 1px solid;
+  border-radius: 50%;
+}
+.archive .entry .week-action:disabled {
+  background: #465569;
+  color: #ced5df;
+  border-color: #637284;
+  opacity: 1;
+  box-shadow: none;
+}
 .entry footer { margin-top: .6em; align-items: stretch; }
 .entry footer button { flex: 1; margin: 0; padding: .7em .25em; font-size: 1em; }
 .entry .secondary { border-color: #6988ac; background: #26405c66; }

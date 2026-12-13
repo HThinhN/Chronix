@@ -4,16 +4,12 @@ import { dateLabel, hours, parseHours, total, type StudyDay, type Ticket } from 
 import TicketIcon from './TicketIcon'
 import { Calendar } from './StudyDays'
 
-function DateField({ label, name, initial = '' }: { label: string, name: string, initial?: string }) {
-  const [value, setValue] = useState(initial)
-  return <label>{label}
-    <span className="date-field">
-      <Calendar />
-      <input type="date" name={name} value={value} onChange={event => setValue(event.target.value)}
-        aria-label={label} required />
-      <span aria-hidden="true">{value ? dateLabel(value) : 'Select date'}</span>
-    </span>
-  </label>
+type Field = 'start' | 'end' | 'date' | 'name' | 'hours'
+
+function FieldError({ field, message }: { field: Field, message?: string }) {
+  return message && <span id={field + '-error'} role="alert">
+    <span aria-hidden="true" />{message}
+  </span>
 }
 
 export type Entry =
@@ -33,10 +29,63 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
   saveRange: (start: string, end: string) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const [error, setError] = useState('')
   const ticket = entry.kind === 'ticket' ? entry.ticket : undefined
-  const [duration, setDuration] = useState(ticket ? String(ticket.hundredths / 100) : '')
-  const units = parseHours(duration)
+  const [values, setValues] = useState({
+    start: entry.kind === 'range' ? entry.start : '',
+    end: entry.kind === 'range' ? entry.end : '',
+    date: entry.kind === 'date' ? entry.day?.date ?? '' : '',
+    name: ticket?.name ?? '',
+    hours: ticket ? String(ticket.hundredths / 100) : '',
+  })
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
+  const units = parseHours(values.hours)
+  const errors: Partial<Record<Field, string>> = {}
+  if (entry.kind === 'range') {
+    if (!values.start) errors.start = 'Choose a start date.'
+    if (!values.end) errors.end = 'Choose an end date.'
+  } else if (entry.kind === 'date') {
+    if (!values.date) errors.date = 'Choose a learning date.'
+    else if (days.some(d => d !== entry.day && d.date === values.date)) errors.date = 'This date already exists.'
+  } else if (entry.kind === 'ticket') {
+    if (!values.name.trim()) errors.name = 'Ticket name is required.'
+    if (!values.hours.trim()) errors.hours = 'Learning time is required.'
+    else if (!units) {
+      errors.hours = /^-/.test(values.hours.trim()) || /^0+([.,]0+)?$/.test(values.hours.trim())
+        ? 'Enter a positive number of hours.'
+        : 'Use a positive number with up to two decimal places.'
+    } else if (!Number.isSafeInteger(total(days) - (ticket?.hundredths ?? 0) + units)) {
+      errors.hours = 'Total hours are too large.'
+    }
+  }
+  const invalid = Object.keys(errors).length > 0
+
+  function fieldProps(field: Field) {
+    const showError = touched[field] && !!errors[field]
+    return {
+      name: field, value: values[field], required: true,
+      'aria-invalid': !!showError,
+      'aria-describedby': showError ? field + '-error' : undefined,
+      onBlur: () => setTouched(previous => ({ ...previous, [field]: true })),
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+        const value = event.target.value
+        setValues(previous => ({ ...previous, [field]: value }))
+        setTouched(previous => field === 'hours'
+          ? { ...previous, name: true, hours: true } : { ...previous, [field]: true })
+      },
+    }
+  }
+
+  function dateField(field: 'start' | 'end' | 'date', label: string) {
+    return <label>{label}
+      <span className="date-field">
+        <Calendar />
+        <input type="date" {...fieldProps(field)} aria-label={label} />
+        <span aria-hidden="true">{values[field] ? dateLabel(values[field]) : 'Select date'}</span>
+      </span>
+      <FieldError field={field} message={touched[field] ? errors[field] : undefined} />
+    </label>
+  }
+
   const seconds = units ? (units % 100) * 36 : 0
   const title = entry.kind === 'range' ? (entry.create ? 'Create Archive' : 'Edit Archive')
     : entry.kind === 'date' ? (entry.day ? 'Edit date' : 'Add date')
@@ -55,40 +104,30 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const read = (key: string) => String(data.get(key) ?? '').trim()
+    if (invalid) return
     if (entry.kind === 'confirm') return entry.accept()
     if (entry.kind === 'delete-ticket') {
       const tickets = entry.day.tickets.filter(item => item.id !== entry.ticket.id)
       return saveDays(days.map(day => day === entry.day ? { ...day, tickets } : day), entry.day.date)
     }
     if (entry.kind === 'delete-date') return saveDays(days.filter(day => day.date !== entry.day.date))
-    if (entry.kind === 'range') {
-      if (!read('start') || !read('end')) return setError('Choose both dates.')
-      return saveRange(read('start'), read('end'))
-    }
+    if (entry.kind === 'range') return saveRange(values.start, values.end)
     if (entry.kind === 'date') {
-      const date = read('date')
-      if (!date) return setError('Choose a learning date.')
-      if (days.some(d => d !== entry.day && d.date === date)) return setError('This date already exists.')
+      const { date } = values
       const updated = [...days.filter(d => d !== entry.day), { date, tickets: entry.day?.tickets ?? [] }]
       return saveDays(updated.sort((a, b) => a.date.localeCompare(b.date)), date)
     }
-    const name = read('name')
-    const hundredths = parseHours(read('hours'))
-    if (!name) return setError('Enter a ticket name.')
-    if (!hundredths) return setError('Enter positive hours with up to two decimal places.')
-    const item = { id: ticket?.id ?? crypto.randomUUID(), name, hundredths }
+    if (!units) return
+    const item = { id: ticket?.id ?? crypto.randomUUID(), name: values.name.trim(), hundredths: units }
     const current = entry.day.tickets
     const tickets = ticket ? current.map(t => t === ticket ? item : t) : [...current, item]
     const next = days.map(d => d === entry.day ? { ...d, tickets } : d)
-    if (!Number.isSafeInteger(total(next))) return setError('Total hours are too large.')
     saveDays(next, entry.day.date)
   }
 
   return (
     <dialog ref={ref} className="entry" data-kind={entry.kind} aria-labelledby="entry-title" onCancel={close}>
-      <form onSubmit={submit} noValidate onInput={() => setError('')}>
+      <form onSubmit={submit} noValidate>
         <header>
           {deleting && <TicketIcon action="delete" />}
           <h1 id="entry-title">
@@ -97,23 +136,27 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
           </h1>
           <button type="button" aria-label="Close" onClick={close}>×</button></header>
         {entry.kind === 'range' && <>
-          <DateField label="Start Date" name="start" initial={entry.start} />
-          <DateField label="End Date" name="end" initial={entry.end} />
+          {dateField('start', 'Start Date')}
+          {dateField('end', 'End Date')}
           <p>Choose the date range for your learning history.</p>
         </>}
         {entry.kind === 'date' && <>
-          <DateField label="Learning date" name="date" initial={entry.day?.date} />
+          {dateField('date', 'Learning date')}
           <p>{entry.day ? 'All tickets will move to the new date.' : 'Choose a date to organize learning tickets.'}</p>
         </>}
         {entry.kind === 'ticket' && <>
           <p>{dateLabel(entry.day.date)}</p>
-          <label>Ticket name<input name="name" defaultValue={ticket?.name} required /></label>
-          <label>Learning time (hours)<input name="hours" inputMode="decimal" placeholder="1.5"
-            value={duration} onChange={event => setDuration(event.target.value)} required /></label>
-          <p aria-live="polite">{units
+          <label>Ticket name<input {...fieldProps('name')} aria-label="Ticket name" />
+            <FieldError field="name" message={touched.name ? errors.name : undefined} />
+          </label>
+          <label>Learning time (hours)
+            <input {...fieldProps('hours')} aria-label="Learning time (hours)" inputMode="decimal" placeholder="1.5" />
+            <FieldError field="hours" message={touched.hours ? errors.hours : undefined} />
+          </label>
+          {!(touched.hours && errors.hours) && <p aria-live="polite">{units
             ? hours(units) + ' = ' + Math.floor(units / 100) + ' h ' + Math.floor(seconds / 60) + ' min'
               + (seconds % 60 ? ' ' + seconds % 60 + ' s' : '')
-            : 'Example: 1.5 h = 1 h 30 min'}</p>
+            : 'Example: 1.5 h = 1 h 30 min'}</p>}
         </>}
         {entry.kind === 'confirm' && <p>{entry.message}</p>}
         {deleting && <div>
@@ -126,10 +169,9 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
             : 'Your current Storage balance will not change.'}</p>}
           <p>This cannot be undone.</p>
         </div>}
-        {error && <strong role="alert">{error}</strong>}
         <footer>
           {!confirm && <button type="button" className="secondary" onClick={close}>Cancel</button>}
-          <button type="submit" className="week-action">{confirm ? 'Yes'
+          <button type="submit" disabled={invalid} className="week-action">{confirm ? 'Yes'
             : entry.kind === 'ticket' ? (ticket ? 'Save changes' : 'Save ticket')
             : entry.kind === 'date' ? (entry.day ? 'Save date' : 'Create date')
             : entry.create ? 'Create Archive' : 'Save changes'}</button>
