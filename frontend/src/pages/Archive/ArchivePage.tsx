@@ -45,7 +45,7 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
         {editable ? <button className="week-action" onClick={() => open(create)}>Create Archive</button> : <p>No Archive available.</p>}
       </>}
       {editable && entry && <EntryDialog entry={entry} days={archive?.days ?? []} close={() => open(null)}
-        saveDays={save} saveRange={(start, end) => {
+        affectsStorage={!!completed} saveDays={save} saveRange={(start, end) => {
           update({ days: [], completed: false, ...archive, start, end })
           open(null)
         }} />}
