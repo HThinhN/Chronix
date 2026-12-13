@@ -38,7 +38,7 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
           <p className="week-range"><Calendar />{dateLabel(archive.start, !sameYear)} – {dateLabel(archive.end)}</p>
           {editable && <button onClick={() => open({ kind: 'range', start: archive.start, end: archive.end, create: false })}>Edit range</button>}
         </div>}
-        <StudyDays days={archive.days} day={day} editable={editable} select={select} open={open} save={save}
+        <StudyDays days={archive.days} day={day} editable={editable} select={select} open={open}
           rangeYear={sameYear ? startYear : undefined} />
       </> : <>
         <h2 className="dates-title"><Calendar />Learning dates</h2>

@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react'
+import TicketIcon from './TicketIcon'
 import { dateLabel, hours, total, type StudyDay } from '../../types/study'
 import type { Entry } from './EntryDialog'
 
@@ -13,15 +15,27 @@ function summary(day: StudyDay) {
   return <>{count} {count === 1 ? 'ticket' : 'tickets'} &bull; <strong>{hours(total([day]))}</strong></>
 }
 
-export default function StudyDays({ days, day, editable, select, open, save, rangeYear }: {
+export default function StudyDays({ days, day, editable, select, open, rangeYear }: {
   rangeYear?: string
   days: StudyDay[]
   day?: StudyDay
   editable: boolean
   select: (date?: string) => void
   open: (entry: Entry) => void
-  save: (days: StudyDay[], date?: string) => void
 }) {
+  const list = useRef<HTMLUListElement>(null)
+  const previousCount = useRef(0)
+  const count = day?.tickets.length ?? 0
+  useLayoutEffect(() => {
+    const grid = list.current
+    if (grid && previousCount.current > 0 && count > previousCount.current) {
+      const newest = grid.children[count - 1]
+      const offset = newest.getBoundingClientRect().bottom - grid.getBoundingClientRect().bottom
+      if (offset > 0) grid.scrollTop += offset + 3
+    }
+    previousCount.current = count
+  }, [count])
+
   if (!day) return <>
     <h2 className="dates-title"><Calendar />Learning dates</h2>
     <ul className="study-dates records day-list">
@@ -67,23 +81,23 @@ export default function StudyDays({ days, day, editable, select, open, save, ran
         <p>Add a ticket to record your learning time.</p>
         <button className="week-action" onClick={add}>+ Add ticket</button>
       </>}
-    </div> : <ul className="study-dates records tickets">
+    </div> : <ul ref={list} className="study-dates records tickets">
       {day.tickets.map(ticket => <li key={ticket.id}>
         <svg viewBox="0 0 36 24" aria-hidden="true">
           <path d="M2 2H34V8A4 4 0 0 0 34 16V22H2V16A4 4 0 0 0 2 8ZM25 2V6M25 9V14M25 17V22" />
         </svg>
         <b>{ticket.name}</b><strong>{hours(ticket.hundredths)}</strong>
         {editable && <footer>
-          <button onClick={() => open({ kind: 'ticket', day, ticket })}>Edit</button>
-          <button onClick={() => open({
-            kind: 'confirm', title: 'Delete ticket', message: 'Delete “' + ticket.name + '” (' + hours(ticket.hundredths) + ')?',
-            accept: () => save(days.map(d => d === day
-              ? { ...d, tickets: d.tickets.filter(t => t !== ticket) } : d), day.date),
-          })}>Delete</button>
+          <button onClick={() => open({ kind: 'ticket', day, ticket })}>
+            <TicketIcon action="edit" />Edit
+          </button>
+          <button onClick={() => open({ kind: 'delete-ticket', day, ticket })}>
+            <TicketIcon action="delete" />Delete
+          </button>
         </footer>}
       </li>)}
       {editable && <li className="add-slot"><button onClick={add}>
-        <span aria-hidden="true">+</span>Add ticket</button></li>}
+        <TicketIcon action="add" /><span><span aria-hidden="true">+</span> Add ticket</span></button></li>}
     </ul>}
     {editable && day.tickets.length > 0 && <button className="week-action" onClick={add}>+ Add ticket</button>}
   </>

@@ -31,6 +31,17 @@ async function test() {
             && card.scrollHeight <= card.clientHeight + 1
         }))
         assert(intact, 'Clipped ticket or collapsed icon at width ' + width)
+        const centered = await page.locator('.tickets footer').evaluateAll(rows => rows.every(row => {
+          const { left, width } = row.getBoundingClientRect()
+          return [...row.querySelectorAll('button')].every((button, index) => {
+            const content = document.createRange()
+            content.selectNodeContents(button)
+            const bounds = content.getBoundingClientRect()
+            const target = left + width * (index === 0 ? 0.25 : 0.75)
+            return Math.abs(bounds.left + bounds.width / 2 - target) < 1
+          })
+        }))
+        assert(centered, 'Off-center ticket actions at width ' + width)
       }
     }
     await page.goto(url + '?demo=create-archive')
@@ -72,11 +83,13 @@ async function test() {
       await page.getByRole('alert').waitFor()
     }
     await fill('hours', '0,75')
+    await page.getByText('0.75 h = 0 h 45 min').waitFor()
     await click('Save ticket')
     await balance('0.75 h')
     await click('Edit')
+    assert.equal(await page.locator('input[name=name]').inputValue(), 'SQL')
     await fill('hours', '1.25')
-    await click('Save ticket')
+    await click('Save changes')
     await balance('1.25 h')
     await click('Edit date')
     await fill('date', '2026-12-26')
@@ -86,13 +99,29 @@ async function test() {
       await fill('name', 'SQL')
       await fill('hours', '0.25')
       await click('Save ticket')
+      if (i === 6) {
+        assert(await page.locator('.tickets').evaluate(el => el.scrollTop > 0))
+      }
       if ([3, 4, 6].includes(i + 2)) await layout()
     }
     await layout()
     assert(await page.locator('.tickets').evaluate(el => el.scrollHeight > el.clientHeight))
     await balance('3.0 h')
+    const cards = page.locator('.tickets li:not(.add-slot)')
+    await button('Edit').nth(1).click()
+    await fill('name', 'SQL review')
+    await click('Save changes')
+    assert.equal(await cards.nth(1).locator('b').innerText(), 'SQL review')
+    assert.equal(await cards.first().locator('b').innerText(), 'SQL')
+    await button('Delete').first().click()
+    await page.getByText('SQL (1.25 h)').waitFor()
+    assert(await button('No').evaluate(el => el === document.activeElement))
+    await click('No')
+    assert.equal(await cards.count(), 8)
+    await balance('3.0 h')
     await button('Delete').first().click()
     await click('Yes')
+    assert.equal(await cards.first().locator('b').innerText(), 'SQL review')
     await balance('1.75 h')
     await click('\u2190 Learning dates')
     await click('Add date')
