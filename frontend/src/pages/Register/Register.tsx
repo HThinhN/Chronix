@@ -3,7 +3,7 @@ import Button from '../../components/common/Button/Button'
 import Input from '../../components/common/Input/Input'
 import { previousProfiles } from '../../mocks/profiles'
 import type { Profile } from '../../types/profile'
-import { avatars } from './avatars'
+import { avatars } from '../../assets/avatars'
 import './Register.css'
 
 interface RegisterProps {

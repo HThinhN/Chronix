@@ -2,26 +2,27 @@ import { useState } from 'react'
 import Header from './components/layout/Header/Header'
 import FirstLaunch from './pages/FirstLaunch/FirstLaunch'
 import Register from './pages/Register/Register'
-import type { Profile } from './types/profile'
+import Login from './pages/Login/Login'
+import { demoProfile, previousProfiles } from './mocks/profiles'
+import type { ProfileSummary } from './types/profile'
 import './App.css'
 
 function App() {
   const [registering, setRegistering] = useState(false)
-  const [profile, setProfile] = useState<Profile | null>(null)
+  const [active, setActive] = useState<ProfileSummary | null>(() =>
+    new URLSearchParams(window.location.search).get('demo') === 'login' ? demoProfile : null
+  )
 
   return (
     <div className="app">
       <Header />
-      {profile ? (
-        <main className="register">
-          <section className="register-card registration-success" role="status">
-            <img className="avatar-preview" src={profile.avatar} alt="" />
-            <h1>Profile created</h1>
-            <p>{profile.name} · {profile.status}</p>
-          </section>
-        </main>
+      {active ? (
+        <Login active={active} history={previousProfiles} />
       ) : registering ? (
-        <Register onCancel={() => setRegistering(false)} onCreate={setProfile} />
+        <Register
+          onCancel={() => setRegistering(false)}
+          onCreate={profile => setActive({ ...profile, activeDays: 0, learningMinutes: 0 })}
+        />
       ) : (
         <FirstLaunch onCreateProfile={() => setRegistering(true)} />
       )}

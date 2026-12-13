@@ -4,3 +4,8 @@ export interface Profile {
   avatar: string
   status: 'ACTIVE' | 'DEAD' | 'DELETED'
 }
+
+export interface ProfileSummary extends Profile {
+  activeDays: number
+  learningMinutes: number
+}
