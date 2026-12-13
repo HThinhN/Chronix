@@ -62,7 +62,7 @@
   box-shadow: 0 0 42px #001127, 0 0 14px #00cdff36;
 }
 
-.login-controls form, .login-session {
+.login-controls form {
   display: grid;
   gap: clamp(10px, 2.3vh, 20px);
   text-align: center;
@@ -137,8 +137,6 @@
 }
 
 .login-hint span { margin-right: .32em; }
-.login-session { min-width: 0; overflow-wrap: anywhere; }
-.login-session h2 { justify-content: center; margin-bottom: .25em; }
 
 .statistics {
   padding: var(--space) 1.5vw;

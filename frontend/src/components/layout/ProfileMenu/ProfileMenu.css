@@ -1,0 +1,106 @@
+.account {
+  position: relative;
+  border-left: 1px solid #78a5cf6b;
+  padding-left: clamp(12px, 3vw, 65px);
+}
+
+.account button {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: white;
+  padding: 0;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: .85em;
+  text-align: left;
+  font-size: clamp(16px, 1.5vw, 25px);
+}
+
+.identity img {
+  width: 2.55em;
+  border-radius: 50%;
+  border: 1px solid #83dfff;
+}
+
+.identity b {
+  display: block;
+  max-width: 8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.identity small {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  margin-top: .3em;
+  font-size: .7em;
+  font-weight: 600;
+  color: #dceaff;
+}
+
+.identity .ACTIVE { color: #00fff0; }
+.identity .DEAD { color: #ff878e; }
+.identity small::before {
+  content: '';
+  width: .85em;
+  height: .85em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.account-actions {
+  position: absolute;
+  right: -2.6vw;
+  top: calc(100% + 6px);
+  width: clamp(220px, 20vw, 340px);
+  padding: .4em;
+  border-radius: 16px;
+  border: 2px solid var(--color-primary);
+  background: linear-gradient(120deg, #0d2744, #021728 75%, #063449);
+  box-shadow: 0 16px 36px #0009, 0 0 14px #00ebff30;
+  font-size: clamp(16px, 1.5vw, 24px);
+}
+
+.account-actions .identity {
+  padding: .35em .8em .8em;
+  border-bottom: 1px solid #94c4d678;
+  margin: 0 .25em .35em;
+}
+
+.account-actions .identity b { max-width: 6.6em; }
+.account-actions button { padding: .48em .85em; width: 100%; font-weight: 600; }
+.account-actions svg {
+  width: 1.4em;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.account-actions button:is(:hover, :focus-visible) {
+  background: #03e0f31c;
+  border-color: #00f5ff40;
+  box-shadow: inset 0 0 18px #00e0ff22;
+}
+
+.account-trigger:hover img, .account-trigger[aria-expanded="true"] img {
+  box-shadow: var(--glow-primary);
+}
+
+@media (max-width: 850px) {
+  .account-actions { right: 0; }
+  .account-trigger .identity { font-size: 14px; gap: 6px; }
+  .account-trigger b { max-width: 22vw; }
+  .account { padding-left: 6px; }
+}

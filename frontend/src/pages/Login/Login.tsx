@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import Button from '../../components/common/Button/Button'
 import type { ProfileSummary } from '../../types/profile'
 import './Login.css'
@@ -6,6 +5,9 @@ import './Login.css'
 interface LoginProps {
   active: ProfileSummary
   history: ProfileSummary[]
+  selectedId: string | null
+  onSelect: (id: string) => void
+  onLogin: (profile: ProfileSummary) => void
 }
 
 function Statistics({ profiles, selected }: {
@@ -56,45 +58,32 @@ function Statistics({ profiles, selected }: {
   )
 }
 
-export default function Login({ active, history }: LoginProps) {
+export default function Login({ active, history, selectedId, onSelect, onLogin }: LoginProps) {
   const profiles = [active, ...history]
-  const [selectedId, setSelectedId] = useState(active.id)
-  const [signedIn, setSignedIn] = useState(false)
   const selected = profiles.find(profile => profile.id === selectedId) ?? active
 
   return (
     <main className="login-page">
       <section className="login-panel login-controls" aria-labelledby="login-title">
-        <h1 id="login-title">{signedIn ? 'Logged in' : 'Log in'}</h1>
+        <h1 id="login-title">Log in</h1>
         <img className="login-avatar" src={selected.avatar} alt={selected.name} />
-        {signedIn ? (
-          <div className="login-session">
-            <div role="status">
-              <h2>{selected.name}</h2>
-              <span className={`profile-status ${selected.status}`}>{selected.status}</span>
-              {selected.status !== 'ACTIVE' && <p>View history only</p>}
-            </div>
-            <Button onClick={() => setSignedIn(false)}>Log out</Button>
+        <form onSubmit={event => {
+          event.preventDefault()
+          onLogin(selected)
+        }}>
+          <div className="login-picker">
+            <label htmlFor="login-profile">Select profile</label>
+            <select id="login-profile" value={selected.id}
+              onChange={event => onSelect(event.target.value)}>
+              {profiles.map(profile => (
+                <option key={profile.id} value={profile.id}>{profile.name}</option>
+              ))}
+            </select>
           </div>
-        ) : (
-          <form onSubmit={event => {
-            event.preventDefault()
-            setSignedIn(true)
-          }}>
-            <div className="login-picker">
-              <label htmlFor="login-profile">Select profile</label>
-              <select id="login-profile" value={selected.id}
-                onChange={event => setSelectedId(event.target.value)}>
-                {profiles.map(profile => (
-                  <option key={profile.id} value={profile.id}>{profile.name}</option>
-                ))}
-              </select>
-            </div>
-            <Button type="submit">Login</Button>
-            <Button disabled>Create profile</Button>
-            <p className="login-hint"><span aria-hidden="true">ⓘ</span> Only one active profile is allowed.</p>
-          </form>
-        )}
+          <Button type="submit">Login</Button>
+          <Button disabled>Create profile</Button>
+          <p className="login-hint"><span aria-hidden="true">ⓘ</span> Only one active profile is allowed.</p>
+        </form>
       </section>
       <Statistics profiles={profiles} selected={selected} />
     </main>
