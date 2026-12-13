@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Profile from '../Profile/Profile'
 import Header from '../../components/layout/Header/Header'
 import ProfileMenu, { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
 import { demoProfile } from '../../mocks/profiles'
@@ -57,20 +58,23 @@ function BalancePreview() {
   )
 }
 
-export default function Workspace({ profile, onLogout }: {
+export default function Workspace({ profile, openProfile, onDelete, onLogout }: {
+  openProfile: boolean
+  onDelete: () => void
   profile: ProfileSummary
   onLogout: () => void
 }) {
   const demo = profile.id === demoProfile.id
-  const [section, setSection] = useState<Section>(demo ? 'Challenge' : 'Statistics')
-  const [previous, setPrevious] = useState<Section>(section)
+  const home = demo ? 'Challenge' : 'Statistics'
+  const [section, setSection] = useState<Section>(openProfile ? 'Profile' : home)
+  const [previous, setPrevious] = useState<Section>(home)
   const showWeek = demo && section === 'Challenge'
   return (
     <div className="workspace">
       <Header>
         <nav aria-label="Study">
           {sections.map(item => (
-            <button key={item} aria-current={section === item ? 'page' : undefined}
+            <button key={item} aria-current={(section === 'Profile' ? previous : section) === item ? 'page' : undefined}
               onClick={() => setSection(item)}>{item}</button>
           ))}
         </nav>
@@ -79,25 +83,28 @@ export default function Workspace({ profile, onLogout }: {
           setSection('Profile')
         }} />
       </Header>
-      <main className={showWeek ? 'week-preview' : ''}>
-        {showWeek ? (
-          <section className="workspace-panel"><WeekPreview /></section>
-        ) : section === 'Storage' && demo ? null : (
-          <section className="workspace-panel">
-            <h1>{section}</h1>
-            <Identity profile={profile} />
-            {profile.status !== 'ACTIVE' && <p>View history only</p>}
-            {section === 'Statistics' || section === 'Profile' ? (
-              <dl>
-                <div><dt>Active days</dt><dd>{profile.activeDays}</dd></div>
-                <div><dt>Total learning time</dt><dd>{(profile.learningMinutes / 60).toFixed(1)} h</dd></div>
-              </dl>
-            ) : <p>No {section.toLowerCase()} data available in this preview.</p>}
-            {section === 'Profile' && <button onClick={() => setSection(previous)}>← Back</button>}
-          </section>
-        )}
-        {(showWeek || (demo && section === 'Storage')) && <BalancePreview />}
-      </main>
+      {section === 'Profile' ? (
+        <Profile profile={profile} onBack={() => setSection(previous)} onDelete={onDelete} />
+      ) : (
+        <main className={showWeek ? 'week-preview' : ''}>
+          {showWeek ? (
+            <section className="workspace-panel"><WeekPreview /></section>
+          ) : section === 'Storage' && demo ? null : (
+            <section className="workspace-panel">
+              <h1>{section}</h1>
+              <Identity profile={profile} />
+              {profile.status !== 'ACTIVE' && <p>View history only</p>}
+              {section === 'Statistics' ? (
+                <dl>
+                  <div><dt>Active days</dt><dd>{profile.activeDays}</dd></div>
+                  <div><dt>Total learning time</dt><dd>{(profile.learningMinutes / 60).toFixed(1)} h</dd></div>
+                </dl>
+              ) : <p>No {section.toLowerCase()} data available in this preview.</p>}
+            </section>
+          )}
+          {(showWeek || (demo && section === 'Storage')) && <BalancePreview />}
+        </main>
+      )}
     </div>
   )
 }

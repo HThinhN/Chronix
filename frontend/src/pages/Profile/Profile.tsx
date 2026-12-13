@@ -1,0 +1,75 @@
+import { useRef } from 'react'
+import { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
+import type { ProfileSummary } from '../../types/profile'
+import './Profile.css'
+
+const calendar = 'M2 5H22V22H2ZM2 10H22M7 2V7M17 2V7'
+const layers = 'M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17'
+
+function Trash() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M2 6H22M5 6L6 22H18L19 6M9 6V2H15V6M10 10V18M14 10V18" />
+  </svg>
+}
+
+export default function Profile({ profile, onBack, onDelete }: {
+  profile: ProfileSummary
+  onBack: () => void
+  onDelete: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const cancelButton = useRef<HTMLButtonElement>(null)
+  const active = profile.status === 'ACTIVE'
+  const deleted = profile.status === 'DELETED'
+  const rows = [
+    ['Active days', profile.activeDays, calendar],
+    ['Total learning time', (profile.learningMinutes / 60).toFixed(1) + ' h', layers],
+    [deleted ? 'Deleted on' : active ? 'Current week' : 'Last week',
+      deleted ? profile.deletedOn : profile.week, calendar],
+    ['Storage balance', profile.balanceMinutes == null ? null : (profile.balanceMinutes / 60).toFixed(1) + ' h', layers],
+  ] as const
+
+  return (
+    <main className="profile-page">
+      <section className="profile-card">
+        <header>
+          <h1>Profile</h1>
+          <button onClick={onBack}>&larr; Back</button>
+        </header>
+        <div className="profile-details">
+          <Identity profile={profile} />
+          <dl>
+            {rows.map(([label, value, path]) => (
+              <div key={label}>
+                <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>{label}</dt>
+                <dd>{value ?? 'Not available'}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <footer>
+          {active ? <p>After deletion, you can still log in to view your history.</p> :
+            <p>{deleted ? 'Profile deleted.' : 'Challenge failed.'} Read-only mode. <span>View history only</span></p>}
+          {!deleted && <button className="danger" disabled={!active} onClick={() => {
+            dialog.current?.showModal()
+            cancelButton.current?.focus()
+          }}>
+            <Trash />Delete Account
+          </button>}
+        </footer>
+        {active && (
+          <dialog ref={dialog} aria-labelledby="delete-heading" aria-describedby="delete-question">
+            <Trash />
+            <h2 id="delete-heading">Delete Account</h2>
+            <p id="delete-question">Are you sure you want to delete {profile.name}?</p>
+            <small>You can still log in to view your history, but you can't continue the challenge.</small>
+            <div>
+              <button className="danger" onClick={onDelete}>Yes</button>
+              <button ref={cancelButton} onClick={() => dialog.current?.close()}>No</button>
+            </div>
+          </dialog>
+        )}
+      </section>
+    </main>
+  )
+}

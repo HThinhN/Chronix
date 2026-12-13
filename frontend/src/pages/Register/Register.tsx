@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import Button from '../../components/common/Button/Button'
 import Input from '../../components/common/Input/Input'
-import { previousProfiles } from '../../mocks/profiles'
 import type { Profile } from '../../types/profile'
 import { avatars } from '../../assets/avatars'
 import './Register.css'
 
 interface RegisterProps {
+  history: Profile[]
   onCancel: () => void
   onCreate: (profile: Profile) => void
 }
@@ -15,22 +15,22 @@ function nameKey(value: string) {
   return value.trim().normalize('NFC').toLowerCase()
 }
 
-function validateName(name: string) {
+function validateName(name: string, history: Profile[]) {
   const key = nameKey(name)
   if (!key) return 'Enter a profile name.'
-  if (previousProfiles.some(profile => nameKey(profile.name) === key)) {
+  if (history.some(profile => nameKey(profile.name) === key)) {
     return 'This name is already taken. Names of deleted or failed profiles cannot be reused.'
   }
   return ''
 }
 
-export default function Register({ onCancel, onCreate }: RegisterProps) {
+export default function Register({ history, onCancel, onCreate }: RegisterProps) {
   const [name, setName] = useState('')
   const [touched, setTouched] = useState(false)
   const [avatar, setAvatar] = useState<string>(avatars[0].src)
   const [uploadError, setUploadError] = useState('')
   const [loading, setLoading] = useState(false)
-  const error = validateName(name)
+  const error = validateName(name, history)
 
   async function upload(file: File) {
     setUploadError('')

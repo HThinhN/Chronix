@@ -3,7 +3,8 @@ import type { ProfileSummary } from '../../types/profile'
 import './Login.css'
 
 interface LoginProps {
-  active: ProfileSummary
+  active: ProfileSummary | null
+  onRegister: () => void
   history: ProfileSummary[]
   selectedId: string | null
   onSelect: (id: string) => void
@@ -58,9 +59,9 @@ function Statistics({ profiles, selected }: {
   )
 }
 
-export default function Login({ active, history, selectedId, onSelect, onLogin }: LoginProps) {
-  const profiles = [active, ...history]
-  const selected = profiles.find(profile => profile.id === selectedId) ?? active
+export default function Login({ active, onRegister, history, selectedId, onSelect, onLogin }: LoginProps) {
+  const profiles = active ? [active, ...history] : history
+  const selected = profiles.find(profile => profile.id === selectedId) ?? profiles[0]
 
   return (
     <main className="login-page">
@@ -81,7 +82,7 @@ export default function Login({ active, history, selectedId, onSelect, onLogin }
             </select>
           </div>
           <Button type="submit">Login</Button>
-          <Button disabled>Create profile</Button>
+          <Button disabled={!!active} onClick={onRegister}>Create profile</Button>
           <p className="login-hint"><span aria-hidden="true">ⓘ</span> Only one active profile is allowed.</p>
         </form>
       </section>

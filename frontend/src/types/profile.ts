@@ -6,6 +6,9 @@ export interface Profile {
 }
 
 export interface ProfileSummary extends Profile {
+  week?: string
+  balanceMinutes?: number
+  deletedOn?: string
   activeDays: number
   learningMinutes: number
 }
