@@ -1,4 +1,4 @@
-import { sampleArchive, total, type Archive } from './types/study'
+import { sampleArchive, total, type Week, type Archive } from './types/study'
 import { useState } from 'react'
 import { readProfiles } from './utils/readProfiles'
 import Header from './components/layout/Header/Header'
@@ -88,6 +88,11 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
     if (selected?.status !== 'ACTIVE') return
     persist(records.map(record => record.id === selected.id ? { ...record, archive } : record))
   }
+  function updateWeeks(weeks: Week[]) {
+    if (selected?.status !== 'ACTIVE' || !selected.archive?.completed) return
+    persist(records.map(record => record.id === selected.id ? { ...record, weeks } : record))
+  }
+
   const canRegister = !profiles.some(profile => profile.status === 'ACTIVE')
 
   function deleteProfile() {
@@ -104,7 +109,7 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
   if (selected && (screen === 'workspace' || screen === 'profile')) {
     return (
       <div className="app">
-        <Workspace key={selected.id} onArchive={updateArchive} profile={selected} openProfile={screen === 'profile'}
+        <Workspace key={selected.id} onWeeks={updateWeeks} onArchive={updateArchive} profile={selected} openProfile={screen === 'profile'}
           onLogout={() => setScreen('login')} onDelete={deleteProfile} />
       </div>
     )

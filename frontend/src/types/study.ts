@@ -51,3 +51,14 @@ export function sampleArchive(completed: boolean): Archive {
     })),
   }
 }
+
+export interface Week {
+  start: string
+  end: string
+  days: StudyDay[]
+  closed: boolean
+}
+
+export function weekLabel(index: number) {
+  return 'Week ' + String(index + 1).padStart(2, '0')
+}

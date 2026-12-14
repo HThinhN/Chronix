@@ -1,6 +1,7 @@
 import ArchivePage from '../Archive/ArchivePage'
 import { Calendar } from '../../components/study/StudyDays'
-import type { Archive } from '../../types/study'
+import Challenge from './Challenge'
+import type { Week, Archive } from '../../types/study'
 import { formatHours } from '../../utils/formatHours'
 import hourglass from '../../assets/images/hourglass.svg'
 import { useState } from 'react'
@@ -69,7 +70,8 @@ function BalancePreview({ minutes }: { minutes: number }) {
   )
 }
 
-export default function Workspace({ profile, onArchive, openProfile, onDelete, onLogout }: {
+export default function Workspace({ profile, onWeeks, onArchive, openProfile, onDelete, onLogout }: {
+  onWeeks: (weeks: Week[]) => void
   onArchive: (archive: Archive) => void
   openProfile: boolean
   onDelete: () => void
@@ -103,6 +105,9 @@ export default function Workspace({ profile, onArchive, openProfile, onDelete, o
         <ArchivePage archive={profile.archive} editable={profile.status === 'ACTIVE'} update={onArchive}
           balance={balance}
           goToChallenge={() => setSection('Challenge')} />
+      ) : section === 'Challenge' && !demo ? (
+        <Challenge weeks={profile.weeks ?? []} editable={profile.status === 'ACTIVE'}
+          update={onWeeks} balance={balance} back={() => setSection('Archive')} />
       ) : (
         <main className={showWeek ? 'week-preview' : ''}>
           {showWeek ? (
@@ -115,11 +120,7 @@ export default function Workspace({ profile, onArchive, openProfile, onDelete, o
               <h1>{section}</h1>
               <Identity profile={profile} />
               {profile.status !== 'ACTIVE' && <p>View history only</p>}
-              {section === 'Challenge' ? <>
-                <p>Challenge unlocked. Week creation will be available in Phase 3.</p>
-                <dl><div><dt>Current balance</dt><dd>{formatHours(profile.balanceMinutes ?? 0)}</dd></div></dl>
-                <button onClick={() => setSection('Archive')}>Back to Archive</button>
-              </> : section === 'Storage' ? (
+              {section === 'Storage' ? (
                 <dl><div><dt>Current balance</dt><dd>{formatHours(profile.balanceMinutes ?? 0)}</dd></div></dl>
               ) : (
                 <dl>
