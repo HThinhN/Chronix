@@ -1,12 +1,13 @@
 import ArchivePage from '../Archive/ArchivePage'
 import Challenge from './Challenge'
-import { hours, weekNet, weekLabel, type Week, type Archive } from '../../types/study'
+import { type Week, type Archive } from '../../types/study'
 import { formatHours } from '../../utils/formatHours'
 import { useState } from 'react'
 import Profile from '../Profile/Profile'
 import Header from '../../components/layout/Header/Header'
 import ProfileMenu, { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
-import type { ProfileSummary } from '../../types/profile'
+import type { ReportProfile } from '../../utils/reports'
+import { Storage } from './Reports'
 import './Workspace.css'
 
 const sections = ['Archive', 'Challenge', 'Storage', 'Statistics'] as const
@@ -17,7 +18,7 @@ export default function Workspace({ profile, onWeeks, onArchive, openProfile, on
   onArchive: (archive: Archive) => void
   openProfile: boolean
   onDelete: () => void
-  profile: ProfileSummary
+  profile: ReportProfile
   onLogout: () => void
 }) {
   const home = profile.archive?.completed && (profile.status === 'ACTIVE' || profile.weeks?.length)
@@ -50,30 +51,15 @@ export default function Workspace({ profile, onWeeks, onArchive, openProfile, on
         <Challenge logout={onLogout} weeks={profile.weeks ?? []} editable={profile.status === 'ACTIVE'}
           update={onWeeks} balance={balance} back={() => setSection('Archive')} />
       ) : (
-        <main>
-            <section className="workspace-panel">
-              <h1>{section}</h1>
-              <Identity profile={profile} />
-              {profile.status !== 'ACTIVE' && <p>View history only</p>}
-              {section === 'Storage' ? (
-                <>
-                  <dl><div><dt>Current balance</dt><dd>{hours(balance)}</dd></div></dl>
-                  {!!profile.weeks?.length && <>
-                    <h2>Weekly changes</h2>
-                    <dl>{profile.weeks.map((week, index) => <div key={index}>
-                      <dt>{weekLabel(index)} / {week.closed ? 'Closed' : 'Open'}</dt>
-                      <dd>{hours(weekNet(week))}</dd>
-                    </div>)}</dl>
-                  </>}
-                </>
-              ) : (
-                <dl>
-                  <div><dt>Active days</dt><dd>{profile.activeDays}</dd></div>
-                  <div><dt>Total learning time</dt><dd>{formatHours(profile.learningMinutes)}</dd></div>
-                </dl>
-              )}
-            </section>
-        </main>
+        section === 'Storage' ? <Storage profile={profile} /> :
+        <main><section className="workspace-panel">
+          <h1>Statistics</h1>
+          <Identity profile={profile} />
+          <dl>
+            <div><dt>Active days</dt><dd>{profile.activeDays}</dd></div>
+            <div><dt>Total learning time</dt><dd>{formatHours(profile.learningMinutes)}</dd></div>
+          </dl>
+        </section></main>
       )}
     </div>
   )
