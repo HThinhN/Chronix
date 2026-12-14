@@ -1,4 +1,4 @@
-import { formatHours } from '../../utils/formatHours'
+import Ranking from './Ranking'
 import Button from '../../components/common/Button/Button'
 import type { ProfileSummary } from '../../types/profile'
 import './Login.css'
@@ -24,31 +24,7 @@ function Statistics({ profiles, selected }: {
         </svg>
         Statistics
       </h2>
-      <table aria-labelledby="statistics-heading">
-        <thead>
-          <tr>
-            <th scope="col">Profile</th>
-            <th scope="col">Active days</th>
-            <th scope="col">Total learning time</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {profiles.map(profile => (
-            <tr key={profile.id} aria-current={profile.id === selected.id}>
-              <th scope="row">
-                <div className="login-person">
-                  <img src={profile.avatar} alt="" />
-                  <span>{profile.name}</span>
-                </div>
-              </th>
-              <td>{profile.activeDays}</td>
-              <td>{formatHours(profile.learningMinutes)}</td>
-              <td><span className={`profile-status ${profile.status}`}>{profile.status}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Ranking profiles={profiles} selected={selected} />
       {selected.status !== 'ACTIVE' && (
         <div className="login-notice" role="status">
           <p><strong>DEAD:</strong> The challenge failed.</p>
