@@ -1,6 +1,8 @@
 import hourglass from '../../assets/images/hourglass.svg'
 import { hours } from '../../types/study'
+import type { ProfileSummary } from '../../types/profile'
 import type { ReportProfile } from '../../utils/reports'
+import Ranking from '../Login/Ranking'
 import './Reports.css'
 
 function Hourglass() {
@@ -16,7 +18,7 @@ function Change({ value }: { value: number }) {
   </strong>
 }
 
-export function Storage({ profile }: { profile: ReportProfile }) {
+function Storage({ profile }: { profile: ReportProfile }) {
   const { opening, credit, challenge, weekly, fees } = profile.report
   const rows = [
     ...(opening ? [{ label: 'Opening balance', earned: opening, fee: 0, net: opening, balance: opening }] : []),
@@ -58,3 +60,34 @@ export function Storage({ profile }: { profile: ReportProfile }) {
   </main>
 }
 
+function Statistics({ profile, profiles }: { profile: ReportProfile, profiles: ProfileSummary[] }) {
+  const r = profile.report
+  const metrics = [
+    ['Total learning time', hours(r.learned)], ['Active days', profile.activeDays],
+    ['Total tickets', r.tickets], ['Daily average', hours(r.dailyAverage)],
+    ['Total weeks', r.weekly.length], ['Closed weeks', r.closed],
+    ['Weekly average', hours(r.weeklyAverage)],
+  ]
+  return <main className="reports">
+    <section className="workspace-panel">
+      <h1>Statistics</h1>
+      <dl className="metrics">{metrics.map(([label, value]) =>
+        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <p>Daily averages count days with tickets. Weekly averages count closed Challenge weeks only.</p>
+      {r.partial && <p>Includes earlier totals. Ticket and week counts reflect available records only.</p>}
+    </section>
+    <section className="workspace-panel">
+      <div className="statistics"><Ranking profiles={profiles} selected={profile} /></div>
+    </section>
+  </main>
+}
+
+export default function Reports({ section, profile, profiles }: {
+  section: 'Storage' | 'Statistics'
+  profile: ReportProfile
+  profiles: ProfileSummary[]
+}) {
+  return <>
+    {section === 'Storage' ? <Storage profile={profile} /> : <Statistics profile={profile} profiles={profiles} />}
+  </>
+}

@@ -126,7 +126,7 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
   if (selected && (screen === 'workspace' || screen === 'profile')) {
     return (
       <div className="app">
-        <Workspace key={selected.id} onWeeks={updateWeeks} onArchive={updateArchive} profile={selected} openProfile={screen === 'profile'}
+        <Workspace profiles={profiles} key={selected.id} onWeeks={updateWeeks} onArchive={updateArchive} profile={selected} openProfile={screen === 'profile'}
           onLogout={() => setScreen('login')} onDelete={deleteProfile} />
       </div>
     )

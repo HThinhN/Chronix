@@ -29,6 +29,24 @@
 .reports .balance-total img { width: 45%; }
 .reports .balance-total b { font-size: clamp(26px, 3.35vw, 64px); }
 .reports .balance-total > div { white-space: normal; overflow-wrap: anywhere; }
+.reports .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); }
+.reports .metrics div { flex-direction: column; align-items: start; gap: .35em; }
+.metrics dt { color: #c3dcf7; }
+.metrics dd { font-size: 1.5em; }
+.report-switch { display: flex; gap: .6em; }
+.report-switch button { font-size: .93em; flex: 1; padding: .6em .25em; }
+.report-switch button[aria-pressed=false] { background: #092340; border-color: #356589; box-shadow: none; }
+.report-switch button:hover { color: cyan; }
+.reports .statistics { padding: 0; overflow: auto; }
+.statistics .rank { font-size: .7em; color: #8efaff; }
+.statistics .login-person { gap: .38em; }
+@media (max-width: 600px) {
+  .reports .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .statistics .login-person { flex-wrap: wrap; justify-content: center; }
+  .statistics .login-person img { width: 1.65em; }
+  .statistics .login-person span:last-child { flex-basis: 100%; }
+  .reports .statistics table { font-size: 13px; }
+}
 @media (max-width: 600px) {
   .report-scroll { scrollbar-color: #4787a4 #092340; scrollbar-width: thin; }
   .report-scroll table { font-size: .83em; }

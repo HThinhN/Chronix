@@ -1,23 +1,24 @@
 import ArchivePage from '../Archive/ArchivePage'
 import Challenge from './Challenge'
 import { type Week, type Archive } from '../../types/study'
-import { formatHours } from '../../utils/formatHours'
+import Reports from './Reports'
+import type { ReportProfile } from '../../utils/reports'
 import { useState } from 'react'
 import Profile from '../Profile/Profile'
 import Header from '../../components/layout/Header/Header'
-import ProfileMenu, { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
-import type { ReportProfile } from '../../utils/reports'
-import { Storage } from './Reports'
+import ProfileMenu from '../../components/layout/ProfileMenu/ProfileMenu'
+import type { ProfileSummary } from '../../types/profile'
 import './Workspace.css'
 
 const sections = ['Archive', 'Challenge', 'Storage', 'Statistics'] as const
 type Section = typeof sections[number] | 'Profile'
 
-export default function Workspace({ profile, onWeeks, onArchive, openProfile, onDelete, onLogout }: {
+export default function Workspace({ profiles, profile, onWeeks, onArchive, openProfile, onDelete, onLogout }: {
   onWeeks: (weeks: Week[]) => void
   onArchive: (archive: Archive) => void
   openProfile: boolean
   onDelete: () => void
+  profiles: ProfileSummary[]
   profile: ReportProfile
   onLogout: () => void
 }) {
@@ -51,15 +52,7 @@ export default function Workspace({ profile, onWeeks, onArchive, openProfile, on
         <Challenge logout={onLogout} weeks={profile.weeks ?? []} editable={profile.status === 'ACTIVE'}
           update={onWeeks} balance={balance} back={() => setSection('Archive')} />
       ) : (
-        section === 'Storage' ? <Storage profile={profile} /> :
-        <main><section className="workspace-panel">
-          <h1>Statistics</h1>
-          <Identity profile={profile} />
-          <dl>
-            <div><dt>Active days</dt><dd>{profile.activeDays}</dd></div>
-            <div><dt>Total learning time</dt><dd>{formatHours(profile.learningMinutes)}</dd></div>
-          </dl>
-        </section></main>
+        <Reports section={section} profile={profile} profiles={profiles} />
       )}
     </div>
   )
