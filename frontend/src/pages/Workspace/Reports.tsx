@@ -118,6 +118,9 @@ export default function Reports({ section, profile, profiles }: {
   profiles: ProfileSummary[]
 }) {
   return <>
+    {profile.status !== 'ACTIVE' && <div className="report-notice" role="status">
+      {profile.status === 'DEAD' ? 'Challenge failed.' : 'Profile deleted.'} Read-only mode.
+    </div>}
     {section === 'Storage' ? <Storage profile={profile} /> : <Statistics profile={profile} profiles={profiles} />}
   </>
 }

@@ -38,6 +38,7 @@
 .report-switch button[aria-pressed=false] { background: #092340; border-color: #356589; box-shadow: none; }
 .report-switch button:hover { color: cyan; }
 .reports .statistics { padding: 0; overflow: auto; }
+.report-notice { text-align: center; padding: .45em; font-size: .9em; color: #ffd184; background: #332609; }
 .statistics .rank { font-size: .7em; color: #8efaff; }
 .statistics .login-person { gap: .38em; }
 @media (max-width: 600px) {
