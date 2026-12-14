@@ -2,7 +2,7 @@ import { useState } from 'react'
 import EntryDialog, { type Entry } from '../../components/study/EntryDialog'
 import StudyDays, { Calendar } from '../../components/study/StudyDays'
 import hourglass from '../../assets/images/hourglass.svg'
-import { total, weekFee, dateLabel, hours, weekLabel, type Week } from '../../types/study'
+import { weekNet, total, weekFee, dateLabel, hours, weekLabel, type Week } from '../../types/study'
 
 function WeeklySummary({ balance, week, onClose, after }: {
   balance: number
@@ -31,7 +31,7 @@ function WeeklySummary({ balance, week, onClose, after }: {
         <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17" /></svg>Week fee</dt><dd>{hours(-weekFee)}</dd></div>
         <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 5V12H18" /></svg>Balance after closing</dt><dd>{hours(after)}</dd></div>
       </dl>
-      <p>&#9432; {week.closed ? 'Week fee already charged.' : 'Fee applies only when the week is closed.'}</p>
+      <p>&#9432; {week.closed ? 'Edits recalculate Storage without another fee.' : 'Fee applies only when the week is closed.'}</p>
       {onClose && <button className="week-action" onClick={onClose}>Close week</button>}
     </section>
   )
@@ -49,7 +49,7 @@ export default function Challenge({ weeks, editable, update, balance, back }: {
   const week = weeks[index]
   const [selected, select] = useState<string>()
   const day = week?.days.find(item => item.date === selected)
-  const canEdit = editable && week && !week.closed
+  const canEdit = editable && !!week
   function changeWeek(next: number) {
     select(undefined)
     navigate(next)
@@ -58,7 +58,8 @@ export default function Challenge({ weeks, editable, update, balance, back }: {
     if (canEdit) update(weeks.map((item, i) => i === index ? next : item))
   }
   const [result, setResult] = useState<'confirm' | 'done'>()
-  const after = week?.closed ? balance : balance - weekFee
+  const laterNet = weeks.slice(index + 1).reduce((sum, item) => sum + weekNet(item), 0)
+  const after = balance - laterNet - (week?.closed ? 0 : weekFee)
   const latest = index === weeks.length - 1
   const canClose = canEdit && latest && !week.closed && after >= 0
   const dismiss = () => setResult(undefined)
@@ -86,7 +87,7 @@ export default function Challenge({ weeks, editable, update, balance, back }: {
         open={open} rangeYear={sameYear ? week.start.slice(0, 4) : undefined} />}
       {!week && <dl><div><dt>Current balance</dt><dd>{hours(balance)}</dd></div></dl>}
       {!week && <button onClick={back}>Back to Archive</button>}
-      {editable && latest && (!week || week.closed) && <button className="week-action" onClick={() =>
+      {editable && !day && latest && (!week || week.closed) && <button className="week-action" onClick={() =>
         open({ kind: 'range', week: true, create: true, start: '', end: '' })}>New week</button>}
       {editable && entry && <EntryDialog entry={entry} days={week?.days ?? []} affectsStorage close={() => open(null)}
         saveDays={(days, date) => {
