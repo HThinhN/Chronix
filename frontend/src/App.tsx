@@ -65,7 +65,10 @@ function summary(profile: ProfileSummary) {
   const balance = weeks.reduce((sum, week) => sum + weekNet(week),
     Math.round((profile.balanceMinutes ?? 0) * 100 / 60) + (profile.archive.completed ? archive : 0))
   return {
-    ...profile, learningMinutes: profile.learningMinutes + learned * 60 / 100,
+    ...profile, balance,
+    activeDays: profile.activeDays || new Set([profile.archive, ...weeks].flatMap(period =>
+      period.days.filter(day => day.tickets.length).map(day => day.date))).size,
+    learningMinutes: profile.learningMinutes + learned * 60 / 100,
     week: weeks.length ? weekLabel(weeks.length - 1) : profile.week,
     balanceMinutes: balance * 60 / 100,
   }
@@ -111,7 +114,14 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
   }
   function updateWeeks(weeks: Week[]) {
     if (selected?.status !== 'ACTIVE' || !selected.archive?.completed) return
-    persist(records.map(record => record.id === selected.id ? { ...record, weeks } : record))
+    persist(records.map(record => {
+      if (record.id !== selected.id) return record
+      const next = { ...record, weeks }
+      const last = weeks.length - 1
+      const closing = record.weeks?.[last]?.closed === false && weeks[last].closed
+      if (closing && (summary(next).balance ?? 0) < 0) return { ...next, status: 'DEAD' }
+      return next
+    }))
   }
 
   const canRegister = !profiles.some(profile => profile.status === 'ACTIVE')

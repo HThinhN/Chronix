@@ -40,12 +40,13 @@ function WeeklySummary({ balance, week, onClose, after }: {
   )
 }
 
-export default function Challenge({ weeks, editable, update, balance, back }: {
+export default function Challenge({ weeks, editable, update, balance, back, logout }: {
   weeks: Week[]
   editable: boolean
   update: (weeks: Week[]) => void
   balance: number
   back: () => void
+  logout: () => void
 }) {
   const [entry, open] = useState<Entry | null>(null)
   const [index, navigate] = useState(weeks.length - 1)
@@ -67,7 +68,7 @@ export default function Challenge({ weeks, editable, update, balance, back }: {
   const canClose = canEdit && latest && !week.closed
   const dismiss = () => setResult(undefined)
   function closeWeek() {
-    if (after < 0 || !canClose || result !== 'confirm') return
+    if (!canClose || result !== 'confirm') return
     replaceWeek({ ...week, closed: true })
     select(undefined)
     setResult('done')
@@ -113,17 +114,23 @@ export default function Challenge({ weeks, editable, update, balance, back }: {
     {week && result && <dialog className="entry" data-confirm="true" aria-labelledby="close-title"
       ref={node => { if (node && !node.open) node.showModal() }} onCancel={dismiss}>
       <form onSubmit={event => event.preventDefault()}>
-        <header><h1 id="close-title">{result === 'confirm' ? (after < 0 ? 'Insufficient Storage' : 'Close week') : weekLabel(index) + ' closed'}</h1></header>
+        <header><h1 id="close-title">{result === 'confirm' ? (after < 0 ? 'Insufficient Storage' : 'Close week') : after < 0 ? 'Challenge failed' : weekLabel(index) + ' closed'}</h1></header>
         {result === 'confirm' && <p>Are you sure to end the week?</p>}
-        {after < 0 && <p className="shortfall">Closing now will end your challenge and mark your profile DEAD.
+        {after < 0 && result === 'done' && <p className="shortfall">
+          Profile DEAD. Insufficient Storage when closing {weekLabel(index)}. History is read-only.
+        </p>}
+        {after < 0 && result === 'confirm' && <p className="shortfall">Closing now will end your challenge and mark your profile DEAD.
           Choose No to keep learning without a deadline.</p>}
         <p>Learning time <strong>{hours(total(week.days))}</strong></p>
         <p>Previous balance <strong>{hours(after + weekFee)}</strong></p>
         <p>Week fee <strong>{hours(-weekFee)}</strong></p>
         <p>New balance <strong>{hours(after)}</strong></p>
         <footer>{result === 'confirm' ? <>
-          <button type="button" className="week-action" disabled={after < 0} onClick={closeWeek}>Yes</button>
+          <button type="button" className="week-action" onClick={closeWeek}>Yes</button>
           <button type="button" className="secondary" autoFocus onClick={dismiss}>No</button>
+        </> : after < 0 ? <>
+          <button type="button" className="week-action" onClick={dismiss}>View history</button>
+          <button type="button" className="secondary" onClick={logout}>Back to login</button>
         </> : <button type="button" className="week-action" onClick={dismiss}>Done</button>}</footer>
       </form>
     </dialog>}

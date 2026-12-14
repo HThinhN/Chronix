@@ -26,7 +26,7 @@ export default function Workspace({ profile, onWeeks, onArchive, openProfile, on
   const [section, setSection] = useState<Section>(openProfile ? 'Profile' : home)
   const [previous, setPrevious] = useState<Section>(home)
   const locked = !profile.archive?.completed
-  const balance = Math.round((profile.balanceMinutes ?? 0) * 100 / 60)
+  const balance = profile.balance ?? Math.round((profile.balanceMinutes ?? 0) * 100 / 60)
   return (
     <div className="workspace">
       <Header>
@@ -48,7 +48,7 @@ export default function Workspace({ profile, onWeeks, onArchive, openProfile, on
           balance={balance}
           goToChallenge={() => setSection('Challenge')} />
       ) : section === 'Challenge' ? (
-        <Challenge weeks={profile.weeks ?? []} editable={profile.status === 'ACTIVE'}
+        <Challenge logout={onLogout} weeks={profile.weeks ?? []} editable={profile.status === 'ACTIVE'}
           update={onWeeks} balance={balance} back={() => setSection('Archive')} />
       ) : (
         <main>
