@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import hourglass from '../../assets/images/hourglass.svg'
-import { hours } from '../../types/study'
+import { dateLabel, hours } from '../../types/study'
 import type { ProfileSummary } from '../../types/profile'
 import type { ReportProfile } from '../../utils/reports'
 import Ranking from '../Login/Ranking'
@@ -60,7 +61,10 @@ function Storage({ profile }: { profile: ReportProfile }) {
   </main>
 }
 
+const views = ['Daily', 'Weekly', 'Ranking'] as const
+
 function Statistics({ profile, profiles }: { profile: ReportProfile, profiles: ProfileSummary[] }) {
+  const [view, setView] = useState<typeof views[number]>('Daily')
   const r = profile.report
   const metrics = [
     ['Total learning time', hours(r.learned)], ['Active days', profile.activeDays],
@@ -77,7 +81,33 @@ function Statistics({ profile, profiles }: { profile: ReportProfile, profiles: P
       {r.partial && <p>Includes earlier totals. Ticket and week counts reflect available records only.</p>}
     </section>
     <section className="workspace-panel">
-      <div className="statistics"><Ranking profiles={profiles} selected={profile} /></div>
+      <div className="report-switch" role="group" aria-label="Report">
+        {views.map(item => <button key={item} aria-pressed={item === view}
+          onClick={() => setView(item)}>{item}</button>)}
+      </div>
+      {view === 'Ranking' ? <div className="statistics">
+        <Ranking profiles={profiles} selected={profile} />
+      </div> : view === 'Daily' ? (
+        r.daily.length ? <div className="report-scroll">
+          <table aria-label="Daily report">
+            <thead><tr><th>Date</th><th>Tickets</th><th>Learning time</th></tr></thead>
+            <tbody>{r.daily.map(day => <tr key={day.date}>
+              <th scope="row">{dateLabel(day.date)}</th><td>{day.count}</td><td>{hours(day.earned)}</td>
+            </tr>)}</tbody>
+          </table>
+        </div> : <p>No tickets recorded yet.</p>
+      ) : (
+        r.weekly.length ? <div className="report-scroll">
+          <table aria-label="Weekly report">
+            <thead><tr><th>Week</th><th>Learning time</th><th>Fee</th><th>Net change</th><th>Status</th></tr></thead>
+            <tbody>{r.weekly.toReversed().map(row => <tr key={row.label}>
+              <th scope="row">{row.label}<br /><span>{dateLabel(row.start)} &ndash; {dateLabel(row.end)}</span></th>
+              <td>{hours(row.earned)}</td><td className="debit">{row.fee ? hours(-row.fee) : '-'}</td>
+              <td><Change value={row.net} /></td><td>{row.closed ? 'Closed' : 'Open'}</td>
+            </tr>)}</tbody>
+          </table>
+        </div> : <p>No Challenge weeks yet.</p>
+      )}
     </section>
   </main>
 }
