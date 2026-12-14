@@ -62,3 +62,9 @@ export interface Week {
 export function weekLabel(index: number) {
   return 'Week ' + String(index + 1).padStart(2, '0')
 }
+
+export const weekFee = 1000
+
+export function weekNet(week: Week) {
+  return total(week.days) - (week.closed ? weekFee : 0)
+}
