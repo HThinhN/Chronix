@@ -17,11 +17,26 @@ function Change({ value }: { value: number }) {
 }
 
 export function Storage({ profile }: { profile: ReportProfile }) {
-  const { opening, credit, challenge, fees } = profile.report
+  const { opening, credit, challenge, weekly, fees } = profile.report
+  const rows = [
+    ...(opening ? [{ label: 'Opening balance', earned: opening, fee: 0, net: opening, balance: opening }] : []),
+    ...(profile.archive?.completed ? [{ label: 'Archive', earned: credit, fee: 0, net: credit, balance: opening + credit }] : []),
+    ...weekly.map(row => ({ ...row, label: row.label + (row.closed ? ' (Closed)' : ' (Open)') })),
+  ]
   return <main className="week-preview reports">
     <section className="workspace-panel">
       <h1>Storage history</h1>
-      {!profile.archive?.completed && <div className="empty-report">
+      <div className="report-scroll">
+        <table aria-label="Storage history">
+          <thead><tr><th>Period</th><th>Earned</th><th>Fee</th><th>Net change</th><th>Balance</th></tr></thead>
+          <tbody>{rows.toReversed().map(row => <tr key={row.label}>
+            <th scope="row">{row.label}</th><td>{hours(row.earned)}</td>
+            <td className="debit">{row.fee ? hours(-row.fee) : '-'}</td>
+            <td><Change value={row.net} /></td><td>{hours(row.balance)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      {!rows.length && <div className="empty-report">
         <Hourglass /><b>No transactions yet.</b>
         <p>Archive hours count toward Storage once the Archive is complete.</p>
       </div>}
