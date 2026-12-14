@@ -13,7 +13,7 @@ function FieldError({ field, message }: { field: Field, message?: string }) {
 }
 
 export type Entry =
-  | { kind: 'range', start: string, end: string, create: boolean }
+  | { kind: 'range', start: string, end: string, create: boolean, week?: boolean }
   | { kind: 'delete-ticket', day: StudyDay, ticket: Ticket }
   | { kind: 'delete-date', day: StudyDay }
   | { kind: 'date', day?: StudyDay }
@@ -87,7 +87,7 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
   }
 
   const seconds = units ? (units % 100) * 36 : 0
-  const title = entry.kind === 'range' ? (entry.create ? 'Create Archive' : 'Edit Archive')
+  const title = entry.kind === 'range' ? entry.week ? (entry.create ? 'New week' : 'Edit week') : (entry.create ? 'Create Archive' : 'Edit Archive')
     : entry.kind === 'date' ? (entry.day ? 'Edit date' : 'Add date')
     : entry.kind === 'delete-ticket' ? 'Delete ticket'
     : entry.kind === 'delete-date' ? 'Delete date'
@@ -139,7 +139,7 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
         {entry.kind === 'range' && <>
           {dateField('start', 'Start Date')}
           {dateField('end', 'End Date')}
-          <p>Choose the date range for your learning history.</p>
+          <p>Choose the date range for {entry.week ? 'this week' : 'your learning history'}.</p>
         </>}
         {entry.kind === 'date' && <>
           {dateField('date', 'Learning date')}
@@ -177,7 +177,7 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
           <button type="submit" disabled={invalid} className="week-action">{confirm ? 'Yes'
             : entry.kind === 'ticket' ? (ticket ? 'Save changes' : 'Save ticket')
             : entry.kind === 'date' ? (entry.day ? 'Save date' : 'Create date')
-            : entry.create ? 'Create Archive' : 'Save changes'}</button>
+            : entry.create ? (entry.week ? 'Create week' : 'Create Archive') : 'Save changes'}</button>
           {confirm && <button type="button" className="secondary" onClick={close}>No</button>}
         </footer>
       </form>

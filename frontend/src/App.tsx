@@ -1,4 +1,4 @@
-import { sampleArchive, total, type Archive } from './types/study'
+import { weekLabel, weekNet, sampleArchive, total, type Week, type Archive } from './types/study'
 import { useState } from 'react'
 import { readProfiles } from './utils/readProfiles'
 import Header from './components/layout/Header/Header'
@@ -20,7 +20,7 @@ const key = 'chronix.v2.' + (archiveDemo ? demo : hasDemo ? 'preview' : 'local')
 function loadProfiles(): ProfileSummary[] | null {
   try {
     const saved = readProfiles(key)
-    if (saved) return saved
+    if (saved) return saved.map(withDemoWeeks)
   } catch {
     // Never replace unreadable history with a fresh set of profiles.
     return null
@@ -37,16 +37,42 @@ function loadProfiles(): ProfileSummary[] | null {
     ? { ...demoProfile, id: 'archive-demo', week: undefined, balanceMinutes: 0,
         learningMinutes: 0, activeDays: 0, archive: demo === 'archive' ? sampleArchive(false) : undefined }
     : withHistory(demoProfile)
-  return [profile, ...history]
+  return [withDemoWeeks(profile), ...history]
 }
 
-// Base totals exclude the Archive. Derive its contribution once on every render.
+// Convert the old preview totals into editable sample weeks once.
+function withDemoWeeks(profile: ProfileSummary): ProfileSummary {
+  if (profile.id !== demoProfile.id || profile.weeks || !profile.archive?.completed) return profile
+  const weeks = ['2026-11-23', '2026-11-30', '2026-12-07'].map((start, i) => ({
+    start, end: ['2026-11-29', '2026-12-06', '2026-12-13'][i], closed: i < 2,
+    days: (i < 2 ? [[1000]] : [[150, 100], [200], [100], [150, 150], [150, 100], [50]])
+      .map((row, j) => ({
+        date: j ? '2026-12-' + String(7 + j).padStart(2, '0') : start,
+        tickets: row.map((hundredths, k) => ({
+          id: String(k), name: k ? 'SQL Practice' : 'TECHR-' + (24 + j), hundredths,
+        })),
+      })),
+  }))
+  const learned = weeks.reduce((sum, week) => sum + total(week.days), 0)
+  const net = weeks.reduce((sum, week) => sum + weekNet(week), 0)
+  return { ...profile, weeks, learningMinutes: profile.learningMinutes - learned * 60 / 100,
+    balanceMinutes: (profile.balanceMinutes ?? 0) - net * 60 / 100 }
+}
+
 function summary(profile: ProfileSummary) {
   if (!profile.archive) return profile
-  const minutes = total(profile.archive.days) * 60 / 100
+  const weeks = profile.weeks ?? []
+  const archive = total(profile.archive.days)
+  const learned = weeks.reduce((sum, week) => sum + total(week.days), archive)
+  const balance = weeks.reduce((sum, week) => sum + weekNet(week),
+    Math.round((profile.balanceMinutes ?? 0) * 100 / 60) + (profile.archive.completed ? archive : 0))
   return {
-    ...profile, learningMinutes: profile.learningMinutes + minutes,
-    balanceMinutes: (profile.balanceMinutes ?? 0) + (profile.archive.completed ? minutes : 0),
+    ...profile, balance,
+    activeDays: profile.activeDays || new Set([profile.archive, ...weeks].flatMap(period =>
+      period.days.filter(day => day.tickets.length).map(day => day.date))).size,
+    learningMinutes: profile.learningMinutes + learned * 60 / 100,
+    week: weeks.length ? weekLabel(weeks.length - 1) : profile.week,
+    balanceMinutes: balance * 60 / 100,
   }
 }
 
@@ -88,6 +114,18 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
     if (selected?.status !== 'ACTIVE') return
     persist(records.map(record => record.id === selected.id ? { ...record, archive } : record))
   }
+  function updateWeeks(weeks: Week[]) {
+    if (selected?.status !== 'ACTIVE' || !selected.archive?.completed) return
+    persist(records.map(record => {
+      if (record.id !== selected.id) return record
+      const next = { ...record, weeks }
+      const last = weeks.length - 1
+      const closing = record.weeks?.[last]?.closed === false && weeks[last].closed
+      if (closing && (summary(next).balance ?? 0) < 0) return { ...next, status: 'DEAD' }
+      return next
+    }))
+  }
+
   const canRegister = !profiles.some(profile => profile.status === 'ACTIVE')
 
   function deleteProfile() {
@@ -104,7 +142,7 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
   if (selected && (screen === 'workspace' || screen === 'profile')) {
     return (
       <div className="app">
-        <Workspace key={selected.id} onArchive={updateArchive} profile={selected} openProfile={screen === 'profile'}
+        <Workspace key={selected.id} onWeeks={updateWeeks} onArchive={updateArchive} profile={selected} openProfile={screen === 'profile'}
           onLogout={() => setScreen('login')} onDelete={deleteProfile} />
       </div>
     )
