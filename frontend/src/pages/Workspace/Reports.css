@@ -26,6 +26,9 @@
 .empty-report { text-align: center; margin: auto; padding-bottom: 2em; }
 .empty-report img { display: block; width: min(48%, 320px); margin: auto; }
 .empty-report p { margin-top: .8em; }
+.reports .balance-total img { width: 45%; }
+.reports .balance-total b { font-size: clamp(26px, 3.35vw, 64px); }
+.reports .balance-total > div { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .report-scroll { scrollbar-color: #4787a4 #092340; scrollbar-width: thin; }
   .report-scroll table { font-size: .83em; }

@@ -10,13 +10,36 @@ function Hourglass() {
   </picture>
 }
 
-export function Storage({ profile }: { profile: ReportProfile }) {
-  return <main className="reports"><section className="workspace-panel">
-    <h1>Storage history</h1>
-    <p>Current balance: {hours(profile.balance)}</p>
-    {!profile.archive?.completed && <div className="empty-report">
-      <Hourglass /><b>No transactions yet.</b>
-      <p>Archive hours count toward Storage once the Archive is complete.</p>
-    </div>}
-  </section></main>
+function Change({ value }: { value: number }) {
+  return <strong className={value < 0 ? 'debit' : 'credit'}>
+    {value > 0 && '+'}{hours(value)}
+  </strong>
 }
+
+export function Storage({ profile }: { profile: ReportProfile }) {
+  const { opening, credit, challenge, fees } = profile.report
+  return <main className="week-preview reports">
+    <section className="workspace-panel">
+      <h1>Storage history</h1>
+      {!profile.archive?.completed && <div className="empty-report">
+        <Hourglass /><b>No transactions yet.</b>
+        <p>Archive hours count toward Storage once the Archive is complete.</p>
+      </div>}
+    </section>
+    <aside className="workspace-panel balance">
+      <h2>Storage</h2>
+      <div className="balance-total">
+        <Hourglass />
+        <div><b className={profile.balance < 0 ? 'debit' : ''}>{hours(profile.balance)}</b>Current balance</div>
+      </div>
+      <dl>
+        {opening !== 0 && <div><dt>Opening balance</dt><dd>{hours(opening)}</dd></div>}
+        <div><dt>Archive</dt><dd><Change value={credit} /></dd></div>
+        <div><dt>Challenge</dt><dd><Change value={challenge} /></dd></div>
+        <div><dt>Total earned</dt><dd>{hours(credit + challenge)}</dd></div>
+        <div><dt>Week fees</dt><dd className="debit">{hours(-fees)}</dd></div>
+      </dl>
+    </aside>
+  </main>
+}
+
