@@ -74,9 +74,13 @@ export default function Challenge({ weeks, editable, update, balance, back, logo
     setResult('done')
   }
   const sameYear = week && week.start.slice(0, 4) === week.end.slice(0, 4)
-  return <main className="week-preview archive">
+  const title = result === 'confirm'
+    ? (after < 0 ? 'Insufficient Storage' : 'Close week')
+    : (after < 0 ? 'Challenge failed' : weekLabel(index) + ' closed')
+  return <main className={week ? 'week-preview archive' : 'archive'}>
     <section className="workspace-panel">
       <h1>Challenge {week && '/ ' + weekLabel(index)} {week && <small>{week.closed ? 'CLOSED' : 'OPEN'}</small>}</h1>
+      {!editable && <p>View history only</p>}
       {week && <div className="record-tools">
         <p className="week-range"><Calendar />{dateLabel(week.start, !sameYear)} – {dateLabel(week.end)}</p>
         {canEdit && !day && <button onClick={() => open({
@@ -112,9 +116,13 @@ export default function Challenge({ weeks, editable, update, balance, back, logo
     {week && <WeeklySummary balance={balance} week={week} after={after}
       onClose={canClose ? () => setResult('confirm') : undefined} />}
     {week && result && <dialog className="entry" data-confirm="true" aria-labelledby="close-title"
-      ref={node => { if (node && !node.open) node.showModal() }} onCancel={dismiss}>
+      ref={node => {
+        if (!node || node.open) return
+        node.showModal()
+        node.querySelector<HTMLButtonElement>('.secondary')?.focus()
+      }} onCancel={dismiss}>
       <form onSubmit={event => event.preventDefault()}>
-        <header><h1 id="close-title">{result === 'confirm' ? (after < 0 ? 'Insufficient Storage' : 'Close week') : after < 0 ? 'Challenge failed' : weekLabel(index) + ' closed'}</h1></header>
+        <header><h1 id="close-title">{title}</h1></header>
         {result === 'confirm' && <p>Are you sure to end the week?</p>}
         {after < 0 && result === 'done' && <p className="shortfall">
           Profile DEAD. Insufficient Storage when closing {weekLabel(index)}. History is read-only.

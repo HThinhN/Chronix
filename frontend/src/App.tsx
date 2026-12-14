@@ -53,8 +53,10 @@ function withDemoWeeks(profile: ProfileSummary): ProfileSummary {
         })),
       })),
   }))
-  return { ...profile, weeks, learningMinutes: profile.learningMinutes - 1890,
-    balanceMinutes: (profile.balanceMinutes ?? 0) - 690 }
+  const learned = weeks.reduce((sum, week) => sum + total(week.days), 0)
+  const net = weeks.reduce((sum, week) => sum + weekNet(week), 0)
+  return { ...profile, weeks, learningMinutes: profile.learningMinutes - learned * 60 / 100,
+    balanceMinutes: (profile.balanceMinutes ?? 0) - net * 60 / 100 }
 }
 
 function summary(profile: ProfileSummary) {

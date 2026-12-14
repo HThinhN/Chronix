@@ -1,12 +1,11 @@
 import ArchivePage from '../Archive/ArchivePage'
 import Challenge from './Challenge'
-import type { Week, Archive } from '../../types/study'
+import { hours, weekNet, weekLabel, type Week, type Archive } from '../../types/study'
 import { formatHours } from '../../utils/formatHours'
 import { useState } from 'react'
 import Profile from '../Profile/Profile'
 import Header from '../../components/layout/Header/Header'
 import ProfileMenu, { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
-import { demoProfile } from '../../mocks/profiles'
 import type { ProfileSummary } from '../../types/profile'
 import './Workspace.css'
 
@@ -21,8 +20,8 @@ export default function Workspace({ profile, onWeeks, onArchive, openProfile, on
   profile: ProfileSummary
   onLogout: () => void
 }) {
-  const demo = profile.id === demoProfile.id
-  const home = demo ? 'Challenge' : profile.archive?.completed && profile.status === 'ACTIVE' ? 'Challenge' : 'Archive'
+  const home = profile.archive?.completed && (profile.status === 'ACTIVE' || profile.weeks?.length)
+    ? 'Challenge' : 'Archive'
   const [section, setSection] = useState<Section>(openProfile ? 'Profile' : home)
   const [previous, setPrevious] = useState<Section>(home)
   const locked = !profile.archive?.completed
@@ -57,7 +56,16 @@ export default function Workspace({ profile, onWeeks, onArchive, openProfile, on
               <Identity profile={profile} />
               {profile.status !== 'ACTIVE' && <p>View history only</p>}
               {section === 'Storage' ? (
-                <dl><div><dt>Current balance</dt><dd>{formatHours(profile.balanceMinutes ?? 0)}</dd></div></dl>
+                <>
+                  <dl><div><dt>Current balance</dt><dd>{hours(balance)}</dd></div></dl>
+                  {!!profile.weeks?.length && <>
+                    <h2>Weekly changes</h2>
+                    <dl>{profile.weeks.map((week, index) => <div key={index}>
+                      <dt>{weekLabel(index)} / {week.closed ? 'Closed' : 'Open'}</dt>
+                      <dd>{hours(weekNet(week))}</dd>
+                    </div>)}</dl>
+                  </>}
+                </>
               ) : (
                 <dl>
                   <div><dt>Active days</dt><dd>{profile.activeDays}</dd></div>

@@ -36,8 +36,14 @@ Ticket names can repeat. Positive decimal hours accept a comma or dot and
 up to two decimal places. Tickets store integer hundredths of an hour.
 Storage includes the current Archive total only after manual completion,
 including an empty Archive. ACTIVE users can still edit all entries and the
-range. DEAD and DELETED users can inspect history. Challenge week creation
-is deferred to Phase 3.
+range. DEAD and DELETED users can inspect history. After completion, select New week and enter both dates.
+Only the latest open week can close. Yes deducts 10 h once. A negative
+closing balance ends the challenge. Editing history alone never ends it.
+Use Previous week and Next week to review history. The sidebar shows
+the current balance and the selected week's recalculated closing balance.
+The preview includes sample history and a 2 h opening adjustment.
+
+Run node tests/challenge.cjs after building to verify the weekly lifecycle.
 
 ## Verification
 
