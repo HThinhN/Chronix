@@ -1,4 +1,5 @@
-import { weekLabel, weekNet, sampleArchive, total, type Week, type Archive } from './types/study'
+import { summarize } from './utils/reports'
+import { weekNet, sampleArchive, total, type Week, type Archive } from './types/study'
 import { useState } from 'react'
 import { readProfiles } from './utils/readProfiles'
 import Header from './components/layout/Header/Header'
@@ -59,23 +60,6 @@ function withDemoWeeks(profile: ProfileSummary): ProfileSummary {
     balanceMinutes: (profile.balanceMinutes ?? 0) - net * 60 / 100 }
 }
 
-function summary(profile: ProfileSummary) {
-  if (!profile.archive) return profile
-  const weeks = profile.weeks ?? []
-  const archive = total(profile.archive.days)
-  const learned = weeks.reduce((sum, week) => sum + total(week.days), archive)
-  const balance = weeks.reduce((sum, week) => sum + weekNet(week),
-    Math.round((profile.balanceMinutes ?? 0) * 100 / 60) + (profile.archive.completed ? archive : 0))
-  return {
-    ...profile, balance,
-    activeDays: profile.activeDays || new Set([profile.archive, ...weeks].flatMap(period =>
-      period.days.filter(day => day.tickets.length).map(day => day.date))).size,
-    learningMinutes: profile.learningMinutes + learned * 60 / 100,
-    week: weeks.length ? weekLabel(weeks.length - 1) : profile.week,
-    balanceMinutes: balance * 60 / 100,
-  }
-}
-
 function App() {
   const [initial, retry] = useState(loadProfiles)
   if (!initial) return <div className="app workspace">
@@ -93,7 +77,7 @@ function App() {
 
 function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
   const [records, setRecords] = useState(initial)
-  const profiles = records.map(summary)
+  const profiles = records.map(summarize)
   const [selectedId, setSelectedId] = useState<string | null>(() =>
     records.find(profile => profile.status === 'ACTIVE')?.id ??
     records.find(profile => !previousProfiles.some(mock => mock.id === profile.id))?.id ?? null)
@@ -121,7 +105,7 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
       const next = { ...record, weeks }
       const last = weeks.length - 1
       const closing = record.weeks?.[last]?.closed === false && weeks[last].closed
-      if (closing && (summary(next).balance ?? 0) < 0) return { ...next, status: 'DEAD' }
+      if (closing && (summarize(next).balance ?? 0) < 0) return { ...next, status: 'DEAD' }
       return next
     }))
   }
