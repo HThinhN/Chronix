@@ -4,7 +4,12 @@ import StudyDays, { Calendar } from '../../components/study/StudyDays'
 import hourglass from '../../assets/images/hourglass.svg'
 import { total, weekFee, dateLabel, hours, weekLabel, type Week } from '../../types/study'
 
-function WeeklySummary({ balance, week }: { balance: number, week: Week }) {
+function WeeklySummary({ balance, week, onClose, after }: {
+  balance: number
+  week: Week
+  after: number
+  onClose?: () => void
+}) {
   return (
     <section className="workspace-panel balance">
       <h2>
@@ -24,10 +29,10 @@ function WeeklySummary({ balance, week }: { balance: number, week: Week }) {
       <dl>
         <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9L12 4L23 9L12 14ZM5 11V17L12 20L19 17V11" /></svg>Learning time</dt><dd>{hours(total(week.days))}</dd></div>
         <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17" /></svg>Week fee</dt><dd>{hours(-weekFee)}</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 5V12H18" /></svg>Balance after closing</dt><dd>{hours(balance - weekFee)}</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 5V12H18" /></svg>Balance after closing</dt><dd>{hours(after)}</dd></div>
       </dl>
-      <p>&#9432; Fee applies only when the week is closed.</p>
-      <button className="week-action" disabled>Close week</button>
+      <p>&#9432; {week.closed ? 'Week fee already charged.' : 'Fee applies only when the week is closed.'}</p>
+      {onClose && <button className="week-action" onClick={onClose}>Close week</button>}
     </section>
   )
 }
@@ -52,6 +57,17 @@ export default function Challenge({ weeks, editable, update, balance, back }: {
   function replaceWeek(next: Week) {
     if (canEdit) update(weeks.map((item, i) => i === index ? next : item))
   }
+  const [result, setResult] = useState<'confirm' | 'done'>()
+  const after = week?.closed ? balance : balance - weekFee
+  const latest = index === weeks.length - 1
+  const canClose = canEdit && latest && !week.closed && after >= 0
+  const dismiss = () => setResult(undefined)
+  function closeWeek() {
+    if (!canClose || result !== 'confirm') return
+    replaceWeek({ ...week, closed: true })
+    select(undefined)
+    setResult('done')
+  }
   const sameYear = week && week.start.slice(0, 4) === week.end.slice(0, 4)
   return <main className="week-preview archive">
     <section className="workspace-panel">
@@ -70,7 +86,7 @@ export default function Challenge({ weeks, editable, update, balance, back }: {
         open={open} rangeYear={sameYear ? week.start.slice(0, 4) : undefined} />}
       {!week && <dl><div><dt>Current balance</dt><dd>{hours(balance)}</dd></div></dl>}
       {!week && <button onClick={back}>Back to Archive</button>}
-      {editable && !week && <button className="week-action" onClick={() =>
+      {editable && latest && (!week || week.closed) && <button className="week-action" onClick={() =>
         open({ kind: 'range', week: true, create: true, start: '', end: '' })}>New week</button>}
       {editable && entry && <EntryDialog entry={entry} days={week?.days ?? []} affectsStorage close={() => open(null)}
         saveDays={(days, date) => {
@@ -78,14 +94,32 @@ export default function Challenge({ weeks, editable, update, balance, back }: {
           select(date)
           open(null)
         }} saveRange={(start, end) => {
-          if (week) replaceWeek({ ...week, start, end })
+          if (entry.kind !== 'range') return
+          if (!entry.create) replaceWeek({ ...week, start, end })
           else {
-            update([{ start, end, days: [], closed: false }])
-            navigate(0)
+            if (week && (!latest || !week.closed)) return
+            update([...weeks, { start, end, days: [], closed: false }])
+            changeWeek(weeks.length)
           }
           open(null)
         }} />}
     </section>
-    {week && <WeeklySummary balance={balance} week={week} />}
+    {week && <WeeklySummary balance={balance} week={week} after={after}
+      onClose={canClose ? () => setResult('confirm') : undefined} />}
+    {week && result && <dialog className="entry" data-confirm="true" aria-labelledby="close-title"
+      ref={node => { if (node && !node.open) node.showModal() }} onCancel={dismiss}>
+      <form onSubmit={event => event.preventDefault()}>
+        <header><h1 id="close-title">{result === 'confirm' ? 'Close week' : weekLabel(index) + ' closed'}</h1></header>
+        {result === 'confirm' && <p>Are you sure to end the week?</p>}
+        <p>Learning time <strong>{hours(total(week.days))}</strong></p>
+        <p>Previous balance <strong>{hours(after + weekFee)}</strong></p>
+        <p>Week fee <strong>{hours(-weekFee)}</strong></p>
+        <p>New balance <strong>{hours(after)}</strong></p>
+        <footer>{result === 'confirm' ? <>
+          <button type="button" className="week-action" onClick={closeWeek}>Yes</button>
+          <button type="button" className="secondary" autoFocus onClick={dismiss}>No</button>
+        </> : <button type="button" className="week-action" onClick={dismiss}>Done</button>}</footer>
+      </form>
+    </dialog>}
   </main>
 }
