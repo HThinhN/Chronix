@@ -23,7 +23,7 @@ export default function Ranking({ profiles, selected }: {
               <div className="login-person">
                 <span className="rank">#{index + 1}</span>
                 <img src={profile.avatar} alt="" />
-                <span>{profile.name}</span>
+                <span className="profile-name" title={profile.name}>{profile.name}</span>
               </div>
             </th>
             <td>{profile.activeDays}</td>

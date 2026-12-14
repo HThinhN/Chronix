@@ -39,13 +39,8 @@
 .report-switch button:hover { color: cyan; }
 .reports .statistics { padding: 0; overflow: auto; }
 .report-notice { text-align: center; padding: .45em; font-size: .9em; color: #ffd184; background: #332609; }
-.statistics .rank { font-size: .7em; color: #8efaff; }
-.statistics .login-person { gap: .38em; }
 @media (max-width: 600px) {
   .reports .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .statistics .login-person { flex-wrap: wrap; justify-content: center; }
-  .statistics .login-person img { width: 1.65em; }
-  .statistics .login-person span:last-child { flex-basis: 100%; }
   .reports .statistics table { font-size: 13px; }
 }
 @media (max-width: 600px) {
