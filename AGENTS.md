@@ -3,7 +3,7 @@
 ## Project and scope
 
 - Chronix is a personal study tracker that runs locally. The MVP covers profiles, Archive, study Tickets, weekly Challenge activity, Storage, and basic reports.
-- `backend/` contains Java 21, Spring Boot, Spring Data JPA, and the Maven Wrapper. PostgreSQL stores the data.
+- `backend/` contains Java 21, Spring Boot, Spring Data JPA, and the Maven Wrapper. PostgreSQL is the planned persistent store. The Phase 4 frontend currently saves profiles in browser localStorage.
 - `frontend/` contains React, TypeScript, and Vite. `README.md` explains local setup.
 - Use proposal v0.5 and later owner-approved decisions as the requirements baseline. The Word proposal is in the parent workspace and may be unavailable in a standalone clone. The core rules below apply in either setup. Ask the owner about any missing decision that affects behavior.
 
@@ -21,6 +21,13 @@ For each substantial task, such as a feature, project phase, or major document r
 - **What changed** — Summarize the outcome, key changes, and relevant files or deliverables. Identify any assumptions, mock data, or unfinished work that affects the result.
 - **How to verify** — Give short, numbered steps the owner can repeat. Include the starting URL, file, or working directory, any required setup, and the exact actions or commands. Pair each action with its expected result. Include a relevant error case when applicable.
 - **Checks performed** — Run the checks available to you and report actual results separately from expected results. State what passed, failed, or remains unverified and why.
+
+## Phase completion and documentation
+
+- Before closing each phase, update the relevant documentation in the same branch as the work. Include the documentation changes in the phase review.
+- Keep the frontend guide in `frontend/README.md` and the affected feature pages in `frontend/docs/` aligned with the shipped behavior. Update backend and root setup instructions when dependencies, commands, configuration or persistence change.
+- Cover the overview, business rules, component structure, data flow, validation rules, edge cases and repeatable testing instructions for each affected feature. Distinguish implemented behavior from planned work.
+- Check links, commands and expected results against the implementation. Report documentation changes, checks performed, failures and unverified scenarios in the phase handoff.
 
 ## Git and pull requests
 

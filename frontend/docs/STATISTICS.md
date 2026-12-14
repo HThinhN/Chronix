@@ -1,0 +1,43 @@
+# Statistics, reports and ranking
+
+## Overview
+
+Statistics describes the selected profile. Daily and Weekly explain its totals. Ranking compares every profile, including DEAD and DELETED, using the same table as Login.
+
+## Business rules
+
+| Metric | Calculation for profiles with complete records |
+| --- | --- |
+| Total learning time | All Archive tickets, even before completion, plus all Challenge tickets before fees |
+| Active days | Distinct calendar dates with at least one ticket across all periods |
+| Total tickets | Count every ticket, including repeated names |
+| Total weeks | Count open and closed Challenge weeks |
+| Closed weeks | Count only closed weeks |
+| Daily average | Total learning time divided by active days |
+| Weekly average | Gross learning hours in closed weeks divided by closed weeks, including empty closed weeks |
+
+Ranking sorts by learning time descending and then active days descending. Exact ties retain input order and receive consecutive positions.
+
+## Component structure
+
+[App](../src/App.tsx) summarizes each record with [reports.ts](../src/utils/reports.ts). [Reports](../src/pages/Workspace/Reports.tsx) switches Daily, Weekly and Ranking views. [Ranking](../src/pages/Login/Ranking.tsx) is shared with [Login](../src/pages/Login/Login.tsx).
+
+## Data flow
+
+Group nonempty dates by date string. Sum ticket counts and hundredths across matching dates. Sort daily rows newest first. Weekly rows use reverse creation order and show gross hours, fee, net change and status. Rank a sorted copy of profiles to preserve the login picker order.
+
+## Validation rules
+
+An empty denominator yields zero. Round averages to the nearest hundredth of an hour. Do not subtract fees from learning time. Profile status affects editing permissions only. A long name can be truncated visually and shown on hover.
+
+## Edge cases
+
+- Two records for the same date across different periods count once toward active days but include every ticket.
+- Legacy demo profiles may carry earlier learning minutes and a nonzero active-day count. The latter takes precedence over computed distinct dates. Counts of weeks and tickets reflect available detail only. The UI flags this limitation.
+
+## Testing instructions
+
+1. Open a fresh `/?demo=archive`. Expect 8 h learned, four active days, six tickets, a 2 h daily average and zero weekly average.
+2. Complete Archive. Create Week 01 with a 2 h ticket on 01 Dec 2026 and close it. Add an open Week 02 with 3 h on 07 Dec 2026.
+3. Expect 13 h learned, five active days, eight tickets, two weeks, one closed week, 2.6 h daily average and 2 h weekly average. [Storage](STORAGE.md) should show 3 h.
+4. Daily should show three tickets totaling 4.5 h on 01 Dec. Weekly should show Week 02 first with no fee. Compare Ranking with Login after logout. Expect identical order and values.
