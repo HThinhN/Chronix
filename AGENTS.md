@@ -72,4 +72,4 @@ For each substantial task, such as a feature, project phase, or major document r
 
 - The commands are for Windows PowerShell. Use the PostgreSQL settings in `backend/README.md` for backend startup and tests that load the database.
 - For database changes, use versioned migrations and preserve existing data. Check the affected user flow. For weekly charge changes, verify the zero balance, negative balance, and repeated close cases.
-- Keep credentials in local environment variables. Never commit real passwords, tokens, or local secret files. Report which checks ran and flag anything still unverified.
+- Keep credentials in environment variables or the private Git-ignored backend/.env.local/ directory. Never commit real passwords, tokens, or local secret files. Report which checks ran and flag anything still unverified.

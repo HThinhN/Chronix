@@ -23,7 +23,10 @@ import java.net.http.HttpResponse;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "spring.datasource.password=${CHRONIX_TEST_PASSWORD}",
+        "spring.flyway.password=${CHRONIX_TEST_PASSWORD}"
+})
 @ActiveProfiles("test")
 @Transactional
 class BackendApplicationTests {
@@ -40,8 +43,6 @@ class BackendApplicationTests {
         properties.add("spring.flyway.url", () -> url);
         properties.add("spring.datasource.username", () -> "chronix_test_app");
         properties.add("spring.flyway.user", () -> "chronix_test_app");
-        properties.add("spring.datasource.password", () -> System.getenv("CHRONIX_TEST_PASSWORD"));
-        properties.add("spring.flyway.password", () -> System.getenv("CHRONIX_TEST_PASSWORD"));
     }
 
     private Account register(String name) {

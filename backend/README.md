@@ -21,11 +21,17 @@ $psql = 'C:\Program Files\PostgreSQL\18\bin\psql.exe'
 & $psql -U postgres -d postgres -c '\password chronix_test_app'
 ```
 
-3. In a fresh terminal without Spring overrides, load passwords for this session only.
+3. On Windows, run the setup script once per clone from the backend directory. Enter the development and test login passwords when prompted. If both environment variables already exist, use the optional -FromSession switch instead.
 
 ```powershell
-$env:CHRONIX_DB_PASSWORD = (Get-Credential -UserName chronix_app -Message Development).GetNetworkCredential().Password
-$env:CHRONIX_TEST_PASSWORD = (Get-Credential -UserName chronix_test_app -Message Testing).GetNetworkCredential().Password
+.\scripts\setup-local-passwords.ps1
+```
+
+Spring reads two plaintext files in the Git-ignored .env.local/ directory via configtree. The script grants access to the current Windows account and refuses to overwrite an existing directory. Do not share this folder, force-add it or include it in archives. To rotate passwords, move the old folder to a private location outside the repository and run setup again. Alternatively, supply CHRONIX_DB_PASSWORD and CHRONIX_TEST_PASSWORD as environment variables. They take precedence over files.
+
+Run these commands from backend in any terminal. Set the same working directory for IDE run configurations. If PostgreSQL reports a missing password, verify the working directory and local files. Maven clean does not configure credentials.
+
+```powershell
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
