@@ -1,6 +1,6 @@
 # Chronix
 
-A personal study tracker for logging study hours, tracking weekly challenges, and managing a balance of saved study hours (Storage). The project is in its initial setup stage.
+A personal study tracker for logging study hours, tracking weekly challenges, and managing a balance of saved study hours (Storage). The frontend uses localStorage while the backend foundation is being built.
 
 ## Tech Stack
 
@@ -10,18 +10,7 @@ A personal study tracker for logging study hours, tracking weekly challenges, an
 
 ## Local Setup
 
-Install JDK 21, Node.js 22.12 or later, and PostgreSQL. Create a PostgreSQL login role named `chronix_app` and a database named `chronix` owned by that role.
-
-From the repository root, start the backend in PowerShell:
-
-```powershell
-Set-Location backend
-$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://localhost:5432/chronix'
-$env:SPRING_DATASOURCE_USERNAME = 'chronix_app'
-$dbPassword = Read-Host 'Enter the chronix_app password' -AsSecureString
-$env:SPRING_DATASOURCE_PASSWORD = [pscredential]::new('chronix_app', $dbPassword).GetNetworkCredential().Password
-.\mvnw.cmd spring-boot:run
-```
+Follow the [backend setup](backend/README.md) for Java 21, PostgreSQL, Flyway and integration tests. Use Node.js 22.12 or later for the frontend.
 
 In a separate PowerShell window, start the frontend from the repository root:
 
