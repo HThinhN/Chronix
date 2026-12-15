@@ -29,6 +29,14 @@ For each substantial task, such as a feature, project phase, or major document r
 - Cover the overview, business rules, component structure, data flow, validation rules, edge cases and repeatable testing instructions for each affected feature. Distinguish implemented behavior from planned work.
 - Check links, commands and expected results against the implementation. Report documentation changes, checks performed, failures and unverified scenarios in the phase handoff.
 
+## Backend learning notes
+
+- Whenever Codex implements backend code, create or update beginner-friendly learning notes in `../docs/backend/` relative to this repository (`C:\Users\LENOVO\Desktop\Tech Radar\Chronix\docs\backend`). Cover new knowledge from features, bug fixes, configuration changes, and dependencies.
+- Write the learning notes in Vietnamese Markdown (`.md`). Explain what each concept is, why it is needed, how Chronix uses it, and provide a simple example or short code excerpt when useful. Assume the owner is new to backend development.
+- Do not assume prior backend knowledge. Explain foundational terms and prerequisites when they first appear, including HTTP, API, REST, request/response, database, SQL, primary keys, and the roles of Controller, Service, and Repository when relevant. Define jargon before using it and build explanations from basic concepts toward the implementation.
+- Split substantial topics into short files, update related existing notes instead of duplicating them, and reference the actual code or configuration for future study. Complete the learning notes with each backend task and link to them in the final response.
+- These private study notes are separate from the English documentation tracked in this repository. Keep them outside the Git repository and exclude real credentials and secrets. If the outer workspace is unavailable, tell the owner and identify what notes remain to be written.
+
 ## Git and pull requests
 
 - Use `dev` as the base for new work. Follow the existing ticket branch naming when a ticket is available, for example `TECHR-17`.
