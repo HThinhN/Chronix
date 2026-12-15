@@ -4,6 +4,8 @@ import com.chronix.backend.account.entity.Account;
 import com.chronix.backend.account.repository.AccountRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -57,6 +59,30 @@ class BackendApplicationTests {
         entityManager.clear();
         assertEquals("First", accounts.findById(id).orElseThrow().getName());
         assertThrows(DataIntegrityViolationException.class, () -> register("Second"));
+    }
+
+    @Test
+    void normalizesNamesWithoutChangingInternalSpaces() {
+        Account account = new Account();
+        assertThrows(IllegalArgumentException.class, () -> account.setName(null));
+        account.setName("\t Thi\u0323nh  Nguyen\u00a0");
+        assertEquals("Thịnh  Nguyen", account.getName());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\t", " \r\n\t", "\u00a0", "\u3000\uFEFF"})
+    void rejectsBlankNamesInJavaAndInPostgres(String name) {
+        assertThrows(IllegalArgumentException.class, () -> new Account().setName(name));
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("insert into accounts(name,avatar,status) values (?, 'x', 'DEAD')", name));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\tcase34", "CASE34\r\n", "\u00a0Case34\uFEFF"})
+    void reservesTrimmedNamesAcrossStates(String duplicate) {
+        jdbc.update("insert into accounts(name,avatar,status) values ('Case34','x','DEAD')");
+        assertThrows(org.springframework.dao.DuplicateKeyException.class, () ->
+                jdbc.update("insert into accounts(name,avatar,status) values (?, 'x', 'ACTIVE')", duplicate));
     }
 
     @Test

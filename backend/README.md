@@ -30,9 +30,9 @@ $env:CHRONIX_TEST_PASSWORD = (Get-Credential -UserName chronix_test_app -Message
 .\mvnw.cmd spring-boot:run
 ```
 
-Expect three passing integration tests. The test profile uses chronix_test and rolls back fixtures. The default dev profile uses chronix. Flyway applies [versioned SQL](src/main/resources/db/migration) before Hibernate validates the mappings. Add a new migration for later changes. Never edit an applied migration.
+Expect 11 passing integration tests. The test profile uses chronix_test and rolls back fixtures. The default dev profile uses chronix. Flyway applies [versioned SQL](src/main/resources/db/migration) before Hibernate validates the mappings. Add a new migration for later changes. Never edit an applied migration.
 
-4. Check [health](http://127.0.0.1:8080/actuator/health) for UP, [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) and [OpenAPI](http://127.0.0.1:8080/v3/api-docs) for HTTP 200. No business endpoints yet. Restart and check that V1 appears once in flyway_schema_history. A wrong password must stop startup.
+4. Check [health](http://127.0.0.1:8080/actuator/health) for UP, [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) and [OpenAPI](http://127.0.0.1:8080/v3/api-docs) for HTTP 200. No business endpoints yet. Restart and check that V1 and V2 each appear once in flyway_schema_history. A wrong password must stop startup.
 
 ## Architecture
 

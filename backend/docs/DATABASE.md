@@ -26,3 +26,9 @@ erDiagram
 ARCHIVE_CREDIT records initial completion once. WEEK_CREDIT adds study hours. ADJUSTMENT records subsequent differences. WEEKLY_FEE is -10 once per week. Example: 8 + 2 - 10 = 0. Ticket 2 must write the ledger and related changes atomically, normalize names before saving and reject excess decimal places before database rounding. A negative adjustment alone never ends a challenge.
 
 [Integration tests](../src/test/java/com/chronix/backend/BackendApplicationTests.java) cover repository reload, global ACTIVE uniqueness, duplicate fees and documentation endpoints.
+
+## Account names (V2)
+
+Account.setName trims JavaScript whitespace at both ends, rejects blank names and normalizes Unicode to NFC. The SQL function account_name_key also lowercases the comparison key. The reserved_name index applies across all states. SQL inserts keep the original display text. Internal spaces remain significant.
+
+V2 does not rewrite existing rows. If old names are blank or collide, resolve them with the owner before retrying. Never modify V1 or repair its checksum for this change.
