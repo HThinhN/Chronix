@@ -3,7 +3,7 @@
 ## Project and scope
 
 - Chronix is a personal study tracker that runs locally. The MVP covers profiles, Archive, study Tickets, weekly Challenge activity, Storage, and basic reports.
-- `backend/` contains Java 21, Spring Boot, Spring Data JPA, and the Maven Wrapper. PostgreSQL is the planned persistent store. The Phase 4 frontend currently saves profiles in browser localStorage.
+- `backend/` contains Java 21, Spring Boot, Spring Data JPA, and the Maven Wrapper. The backend uses PostgreSQL, Flyway and Lombok. See backend/README.md for setup. The Phase 4 frontend currently saves profiles in browser localStorage.
 - `frontend/` contains React, TypeScript, and Vite. `README.md` explains local setup.
 - Use proposal v0.5 and later owner-approved decisions as the requirements baseline. The Word proposal is in the parent workspace and may be unavailable in a standalone clone. The core rules below apply in either setup. Ask the owner about any missing decision that affects behavior.
 
@@ -13,6 +13,13 @@
 - In step-by-step replies, briefly explain what each step does or why it is needed. For example, explain that adding Flyway lets the backend create and update the database schema using versioned SQL scripts.
 - Write code, identifiers, code comments, and repository documentation in English by default.
 - Keep changes focused on the current task. Reuse existing code and conventions. If a requirement needs to change, raise it with the owner before implementing the new behavior.
+
+## Manual testing for every ticket
+
+- After implementing each ticket, include a Vietnamese manual test guide in the handoff response before recommending closure, even when all automated tests pass.
+- Map numbered test cases to the ticket's acceptance criteria. Cover the main workflow, relevant error cases, boundary values and regressions.
+- For each case, state the objective, prerequisites, starting URL or working directory, test data, exact steps or commands, and observable expected results. Include safe cleanup or rollback steps when data changes.
+- Provide a checklist for the owner to mark Pass or Fail. Leave owner results blank until reported. List checks you actually ran, their results and any unverified cases separately.
 
 ## Reporting substantial tasks
 
@@ -30,6 +37,8 @@ For each substantial task, such as a feature, project phase, or major document r
 - Check links, commands and expected results against the implementation. Report documentation changes, checks performed, failures and unverified scenarios in the phase handoff.
 
 ## Backend learning notes
+
+- When the owner encounters a bug while following backend guidance, document it in the private Vietnamese notes under `../docs/backend/` as soon as the owner chooses a solution, even if no code changes. Include the triggering step, sanitized error, evidence, cause, options and trade-offs, the owner's decision and its scope, actual fix, verification and prevention. Mark pending checks and update the same note after verification. Never treat a past decision as authorization to repeat a destructive operation.
 
 - Whenever Codex implements backend code, create or update beginner-friendly learning notes in `../docs/backend/` relative to this repository (`C:\Users\LENOVO\Desktop\Tech Radar\Chronix\docs\backend`). Cover new knowledge from features, bug fixes, configuration changes, and dependencies.
 - Write the learning notes in Vietnamese Markdown (`.md`). Explain what each concept is, why it is needed, how Chronix uses it, and provide a simple example or short code excerpt when useful. Assume the owner is new to backend development.
@@ -61,6 +70,6 @@ For each substantial task, such as a feature, project phase, or major document r
 | `backend/` | `./mvnw.cmd spring-boot:run` | `./mvnw.cmd test` |
 | `frontend/` | `npm.cmd ci` then `npm.cmd run dev` | `npm.cmd run lint` and `npm.cmd run build` |
 
-- The commands are for Windows PowerShell. Use the PostgreSQL settings in `README.md` for backend startup and tests that load the database.
+- The commands are for Windows PowerShell. Use the PostgreSQL settings in `backend/README.md` for backend startup and tests that load the database.
 - For database changes, use versioned migrations and preserve existing data. Check the affected user flow. For weekly charge changes, verify the zero balance, negative balance, and repeated close cases.
-- Keep credentials in local environment variables. Never commit real passwords, tokens, or local secret files. Report which checks ran and flag anything still unverified.
+- Keep credentials in environment variables or the private Git-ignored backend/.env.local/ directory. Never commit real passwords, tokens, or local secret files. Report which checks ran and flag anything still unverified.
