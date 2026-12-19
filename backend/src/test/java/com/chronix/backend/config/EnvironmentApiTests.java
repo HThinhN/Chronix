@@ -9,6 +9,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.handler.MappedInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.cors.CorsConfiguration;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -19,6 +21,54 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class EnvironmentApiTests {
+    private CorsConfiguration corsFor(ChronixEnvironment environment) {
+        class Registry extends CorsRegistry {
+            CorsConfiguration api() {
+                return getCorsConfigurations().get("/api/**");
+            }
+        }
+        var registry = new Registry();
+        new WebConfig(environment).addCorsMappings(registry);
+        return registry.api();
+    }
+
+    @Test
+    void allowsOnlyMatchingNamedFrontendOrigin() {
+        var dev = corsFor(ChronixEnvironment.DEV);
+        var prod = corsFor(ChronixEnvironment.PROD);
+        String devOrigin = "http://chronix-dev.localhost:5173";
+        String prodOrigin = "http://chronix.localhost:4173";
+        assertEquals(devOrigin, dev.checkOrigin(devOrigin));
+        assertEquals(prodOrigin, prod.checkOrigin(prodOrigin));
+        assertNull(dev.checkOrigin(prodOrigin));
+        assertNull(prod.checkOrigin(devOrigin));
+        assertNull(dev.checkOrigin("http://chronix.localhost:5173"));
+        assertNull(prod.checkOrigin("http://chronix-dev.localhost:4173"));
+        assertNull(dev.checkOrigin("http://chronix-dev.localhost:4173"));
+        assertNull(prod.checkOrigin("http://example.org:4173"));
+        assertEquals("http://chronix-dev", dev.checkOrigin("http://chronix-dev"));
+        assertEquals("http://chronix", prod.checkOrigin("http://chronix"));
+        assertNull(dev.checkOrigin("http://chronix"));
+        assertNull(prod.checkOrigin("http://chronix-dev"));
+    }
+
+    @Test
+    void retainsLocalFallbacksAndTestIsolation() {
+        for (var environment : ChronixEnvironment.values()) {
+            var cors = corsFor(environment);
+            for (String host : new String[]{"localhost", "127.0.0.1"}) {
+                String origin = "http://" + host + ":" + environment.frontendPort;
+                assertEquals(origin, cors.checkOrigin(origin));
+            }
+        }
+        for (var environment : new ChronixEnvironment[]{ChronixEnvironment.TEST, ChronixEnvironment.E2E}) {
+            var cors = corsFor(environment);
+            assertNull(cors.checkOrigin("http://chronix-dev.localhost:5174"));
+            assertNull(cors.checkOrigin("http://chronix.localhost:5174"));
+            assertNull(cors.checkOrigin("http://chronix-dev"));
+            assertNull(cors.checkOrigin("http://chronix"));
+        }
+    }
     @Test
     void choosesExactlyOneProfile() {
         var env = new MockEnvironment();

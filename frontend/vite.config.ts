@@ -4,6 +4,16 @@ import { defineConfig } from 'vite'
 export default defineConfig(({ mode }) => ({
   devtools: { apply: 'serve' },
   plugins: [react()],
-  server: { host: 'localhost', port: mode === 'e2e' ? 5174 : 5173, strictPort: true },
-  preview: { host: 'localhost', port: 4173, strictPort: true },
+  server: {
+    host: mode === 'e2e' ? 'localhost' : '127.0.0.1',
+    port: mode === 'e2e' ? 5174 : 5173,
+    strictPort: true,
+    allowedHosts: mode === 'e2e' ? [] : ['chronix-dev.localhost', 'chronix-dev'],
+  },
+  preview: {
+    host: '127.0.0.1',
+    port: 4173,
+    strictPort: true,
+    allowedHosts: ['chronix.localhost', 'chronix'],
+  },
 }))
