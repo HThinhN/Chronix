@@ -58,7 +58,14 @@ export default function ApiSession() {
   const canRegister = !profiles.some(profile => profile.status === 'ACTIVE')
   if (screen === 'workspace' && detail) return <div className="app">
     <Workspace key={detail.id} profiles={profiles} profile={detail} openProfile={false}
-      onArchive={() => { throw new Error('Archive integration is not available yet.') }}
+      onArchive={async next => {
+        const id = detail.id
+        if (next.completed && !detail.archive?.completed) {
+          await change(() => api.completeArchive(id), id)
+        } else {
+          await change(() => api.saveArchive(id, { startDate: next.start, endDate: next.end }), id)
+        }
+      }}
       onWeeks={() => { throw new Error('Week integration is not available yet.') }}
       onLogout={() => { setDetail(undefined); setScreen('login') }}
       onDelete={async () => {

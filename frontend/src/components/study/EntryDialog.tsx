@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { dateLabel, hours, parseHours, total, type StudyDay, type Ticket } from '../../types/study'
 
+import { useAction } from '../../api/useAction'
 import TicketIcon from './TicketIcon'
 import { Calendar } from './StudyDays'
 
@@ -18,16 +19,17 @@ export type Entry =
   | { kind: 'delete-date', day: StudyDay }
   | { kind: 'date', day?: StudyDay }
   | { kind: 'ticket', day: StudyDay, ticket?: Ticket }
-  | { kind: 'complete-archive', accept: () => void }
+  | { kind: 'complete-archive', accept: () => void | Promise<void> }
 
 export default function EntryDialog({ entry, days, close, saveDays, saveRange, affectsStorage }: {
   affectsStorage: boolean
   entry: Entry
   days: StudyDay[]
   close: () => void
-  saveDays: (days: StudyDay[], selected?: string) => void
-  saveRange: (start: string, end: string) => void
+  saveDays: (days: StudyDay[], selected?: string) => void | Promise<void>
+  saveRange: (start: string, end: string) => void | Promise<void>
 }) {
+  const action = useAction()
   const ref = useRef<HTMLDialogElement>(null)
   const ticket = entry.kind === 'ticket' ? entry.ticket : undefined
   const [values, setValues] = useState({
@@ -62,7 +64,7 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
   function fieldProps(field: Field) {
     const showError = touched[field] && !!errors[field]
     return {
-      name: field, value: values[field], required: true,
+      name: field, value: values[field], required: true, disabled: action.pending,
       'aria-invalid': !!showError,
       'aria-describedby': showError ? field + '-error' : undefined,
       onBlur: () => setTouched(previous => ({ ...previous, [field]: true })),
@@ -104,7 +106,11 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (invalid) return
+    if (invalid || action.pending) return
+    void action.run(save)
+  }
+
+  function save() {
     if (entry.kind === 'complete-archive') return entry.accept()
     if (entry.kind === 'delete-ticket') {
       const tickets = entry.day.tickets.filter(item => item.id !== entry.ticket.id)
@@ -122,11 +128,11 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
     const current = entry.day.tickets
     const tickets = ticket ? current.map(t => t === ticket ? item : t) : [...current, item]
     const next = days.map(d => d === entry.day ? { ...d, tickets } : d)
-    saveDays(next, entry.day.date)
+    return saveDays(next, entry.day.date)
   }
 
   return (
-    <dialog ref={ref} className="entry" data-kind={entry.kind} data-confirm={confirm || undefined} aria-labelledby="entry-title" onCancel={close}>
+    <dialog ref={ref} className="entry" data-kind={entry.kind} data-confirm={confirm || undefined} aria-labelledby="entry-title" onCancel={event => { if (action.pending) event.preventDefault(); else close() }}>
       <form onSubmit={submit} noValidate>
         <header>
           {entry.kind === 'complete-archive' && <TicketIcon action="add" />}
@@ -135,7 +141,7 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
             {entry.kind === 'ticket' && <TicketIcon action={ticket ? 'edit' : 'add'} />}
             {title}
           </h1>
-          <button type="button" aria-label="Close" onClick={close}>×</button></header>
+          <button type="button" aria-label="Close" disabled={action.pending} onClick={close}>×</button></header>
         {entry.kind === 'range' && <>
           {dateField('start', 'Start Date')}
           {dateField('end', 'End Date')}
@@ -172,13 +178,15 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
             : 'Your current Storage balance will not change.'}</p>}
           <p>This cannot be undone.</p>
         </div>}
+        {action.error && <p role="alert">{action.error}</p>}
+        {action.pending && <p role="status">Saving...</p>}
         <footer>
-          {!confirm && <button type="button" className="secondary" onClick={close}>Cancel</button>}
-          <button type="submit" disabled={invalid} className="week-action">{confirm ? 'Yes'
+          {!confirm && <button type="button" className="secondary" disabled={action.pending} onClick={close}>Cancel</button>}
+          <button type="submit" disabled={invalid || action.pending} className="week-action">{confirm ? 'Yes'
             : entry.kind === 'ticket' ? (ticket ? 'Save changes' : 'Save ticket')
             : entry.kind === 'date' ? (entry.day ? 'Save date' : 'Create date')
             : entry.create ? (entry.week ? 'Create week' : 'Create Archive') : 'Save changes'}</button>
-          {confirm && <button type="button" className="secondary" onClick={close}>No</button>}
+          {confirm && <button type="button" className="secondary" disabled={action.pending} onClick={close}>No</button>}
         </footer>
       </form>
     </dialog>

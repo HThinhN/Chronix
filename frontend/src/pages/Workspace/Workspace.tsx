@@ -15,7 +15,7 @@ type Section = typeof sections[number] | 'Profile'
 
 export default function Workspace({ profiles, profile, onWeeks, onArchive, openProfile, onDelete, onLogout }: {
   onWeeks: (weeks: Week[]) => void
-  onArchive: (archive: Archive) => void
+  onArchive: (archive: Archive) => void | Promise<void>
   openProfile: boolean
   onDelete: () => void | Promise<void>
   profiles: ProfileSummary[]

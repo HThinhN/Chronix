@@ -1,8 +1,8 @@
 import { avatars } from '../assets/avatars'
 import type { ProfileSummary } from '../types/profile'
 import { summarize } from '../utils/reports'
-import { api } from './client'
-import type { AccountDto } from './types'
+import { api, ApiError } from './client'
+import type { AccountDto, ArchiveDto } from './types'
 
 export function accountProfile(account: AccountDto): ProfileSummary {
   return {
@@ -19,6 +19,18 @@ export async function loadDirectory() {
   return (await api.accounts()).map(accountProfile)
 }
 
+export async function optionalArchive(id: string): Promise<ArchiveDto | undefined> {
+  try {
+    return await api.archive(id)
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return undefined
+    throw error
+  }
+}
+
 export async function loadProfile(id: string) {
-  return summarize(accountProfile(await api.account(id)))
+  const [account, archive] = await Promise.all([api.account(id), optionalArchive(id)])
+  return summarize({ ...accountProfile(account), archive: archive ? {
+    start: archive.startDate, end: archive.endDate, completed: archive.completed, days: [],
+  } : undefined })
 }
