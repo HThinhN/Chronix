@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { dateLabel, hours, parseHours, total, type StudyDay, type Ticket } from '../../types/study'
 
+import type { StudyChange } from '../../api/entries'
 import { useAction } from '../../api/useAction'
 import TicketIcon from './TicketIcon'
 import { Calendar } from './StudyDays'
@@ -26,7 +27,7 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
   entry: Entry
   days: StudyDay[]
   close: () => void
-  saveDays: (days: StudyDay[], selected?: string) => void | Promise<void>
+  saveDays: (days: StudyDay[], selected?: string, change?: StudyChange) => void | Promise<void>
   saveRange: (start: string, end: string) => void | Promise<void>
 }) {
   const action = useAction()
@@ -114,21 +115,23 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
     if (entry.kind === 'complete-archive') return entry.accept()
     if (entry.kind === 'delete-ticket') {
       const tickets = entry.day.tickets.filter(item => item.id !== entry.ticket.id)
-      return saveDays(days.map(day => day === entry.day ? { ...day, tickets } : day), entry.day.date)
+      return saveDays(days.map(day => day === entry.day ? { ...day, tickets } : day), entry.day.date,
+        { kind: 'delete-ticket', day: entry.day, ticketId: entry.ticket.id })
     }
-    if (entry.kind === 'delete-date') return saveDays(days.filter(day => day.date !== entry.day.date))
+    if (entry.kind === 'delete-date') return saveDays(days.filter(day => day.date !== entry.day.date), undefined, { kind: 'delete-date', day: entry.day })
     if (entry.kind === 'range') return saveRange(values.start, values.end)
     if (entry.kind === 'date') {
       const { date } = values
-      const updated = [...days.filter(d => d !== entry.day), { date, tickets: entry.day?.tickets ?? [] }]
-      return saveDays(updated.sort((a, b) => a.date.localeCompare(b.date)), date)
+      const updated = [...days.filter(d => d !== entry.day), { ...entry.day, date, tickets: entry.day?.tickets ?? [] }]
+      return saveDays(updated.sort((a, b) => a.date.localeCompare(b.date)), date,
+        { kind: 'save-date', day: entry.day, date })
     }
     if (!units) return
     const item = { id: ticket?.id ?? crypto.randomUUID(), name: values.name.trim(), hundredths: units }
     const current = entry.day.tickets
     const tickets = ticket ? current.map(t => t === ticket ? item : t) : [...current, item]
     const next = days.map(d => d === entry.day ? { ...d, tickets } : d)
-    return saveDays(next, entry.day.date)
+    return saveDays(next, entry.day.date, { kind: 'save-ticket', day: entry.day, ticketId: ticket?.id, name: item.name, hundredths: units })
   }
 
   return (

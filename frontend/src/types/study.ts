@@ -5,6 +5,7 @@ export interface Ticket {
 }
 
 export interface StudyDay {
+  id?: string
   date: string
   tickets: Ticket[]
 }
@@ -53,6 +54,7 @@ export function sampleArchive(completed: boolean): Archive {
 }
 
 export interface Week {
+  id?: string
   start: string
   end: string
   days: StudyDay[]

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, errorMessage } from './api/client'
 import ApiStatus from './api/ApiStatus'
+import { applyStudyChange } from './api/entries'
 import { loadDirectory, loadProfile } from './api/model'
 import type { ProfileSummary } from './types/profile'
 import type { ReportProfile } from './utils/reports'
@@ -58,9 +59,11 @@ export default function ApiSession() {
   const canRegister = !profiles.some(profile => profile.status === 'ACTIVE')
   if (screen === 'workspace' && detail) return <div className="app">
     <Workspace key={detail.id} profiles={profiles} profile={detail} openProfile={false}
-      onArchive={async next => {
+      onArchive={async (next, studyChange) => {
         const id = detail.id
-        if (next.completed && !detail.archive?.completed) {
+        if (studyChange) {
+          await change(() => applyStudyChange(id, studyChange), id)
+        } else if (next.completed && !detail.archive?.completed) {
           await change(() => api.completeArchive(id), id)
         } else {
           await change(() => api.saveArchive(id, { startDate: next.start, endDate: next.end }), id)

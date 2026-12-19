@@ -1,3 +1,4 @@
+import type { StudyChange } from '../../api/entries'
 import { useState } from 'react'
 import hourglass from '../../assets/images/hourglass.svg'
 import StudyDays, { Calendar } from '../../components/study/StudyDays'
@@ -10,7 +11,7 @@ const create: Entry = { kind: 'range', start: '', end: '', create: true }
 export default function ArchivePage({ archive, editable, update, goToChallenge, balance }: {
   archive?: Archive
   editable: boolean
-  update: (next: Archive) => void | Promise<void>
+  update: (next: Archive, change?: StudyChange) => void | Promise<void>
   goToChallenge: () => void
   balance: number
 }) {
@@ -21,9 +22,9 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
   const completed = archive?.completed
   const startYear = archive?.start.slice(0, 4)
   const sameYear = startYear === archive?.end.slice(0, 4)
-  async function save(days: StudyDay[], date?: string) {
+  async function save(days: StudyDay[], date?: string, change?: StudyChange) {
     if (!archive || !editable) return
-    await update({ ...archive, days })
+    await update({ ...archive, days }, change)
     select(date)
     open(null)
   }

@@ -2,7 +2,8 @@ import { avatars } from '../assets/avatars'
 import type { ProfileSummary } from '../types/profile'
 import { summarize } from '../utils/reports'
 import { api, ApiError } from './client'
-import type { AccountDto, ArchiveDto } from './types'
+import type { AccountDto, ArchiveDto, DayDto, Decimal } 
+import type { StudyDay } from '../types/study' from './types'
 
 export function accountProfile(account: AccountDto): ProfileSummary {
   return {
@@ -28,9 +29,27 @@ export async function optionalArchive(id: string): Promise<ArchiveDto | undefine
   }
 }
 
+export function toUnits(value: Decimal): number {
+  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(value))
+  if (!match) throw new Error('Invalid decimal amount returned by Chronix.')
+  const units = Number(match[1] + match[2] + (match[3] ?? '').padEnd(2, '0'))
+  if (!Number.isSafeInteger(units)) throw new Error('Amount exceeds the display precision limit.')
+  return units
+}
+
+export function mapDays(days: DayDto[]): StudyDay[] {
+  return days.map(day => ({
+    id: String(day.date.id), date: day.date.studyDate,
+    tickets: day.tickets.map(ticket => ({
+      id: String(ticket.id), name: ticket.name, hundredths: toUnits(ticket.hours),
+    })),
+  }))
+}
+
 export async function loadProfile(id: string) {
   const [account, archive] = await Promise.all([api.account(id), optionalArchive(id)])
+  const days = archive ? mapDays(await api.dates(id)) : []
   return summarize({ ...accountProfile(account), archive: archive ? {
-    start: archive.startDate, end: archive.endDate, completed: archive.completed, days: [],
+    start: archive.startDate, end: archive.endDate, completed: archive.completed, days,
   } : undefined })
 }
