@@ -16,6 +16,9 @@ export async function api(method, path, body, expected = 200) {
 }
 export async function preflight({ requireInactive = true } = {}) {
   assert.equal(process.env.CHRONIX_TEST_RUN, '1', 'Start the dedicated test server and set CHRONIX_TEST_RUN=1.')
+  const identity = await fetch(origin + '/actuator/info', { signal: AbortSignal.timeout(15000) })
+  assert.equal(identity.status, 200, 'Dedicated test server identity must be available.')
+  assert.deepEqual((await identity.json()).chronixTest, { database: 'chronix_test', user: 'chronix_test_app' })
   const accounts = await api('GET', '/accounts')
   if (requireInactive) assert(!accounts.some(a => a.status === 'ACTIVE'), 'Test database has an ACTIVE profile; stop without modifying it.')
   return accounts

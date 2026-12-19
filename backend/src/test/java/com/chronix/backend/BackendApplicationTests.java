@@ -3,6 +3,7 @@ package com.chronix.backend;
 import com.chronix.backend.account.entity.Account;
 import com.chronix.backend.account.repository.AccountRepository;
 import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -95,6 +96,13 @@ class BackendApplicationTests {
         properties.add("spring.flyway.url", () -> url);
         properties.add("spring.datasource.username", () -> "chronix_test_app");
         properties.add("spring.flyway.user", () -> "chronix_test_app");
+    }
+
+    @BeforeEach
+    void verifyTestDatabase() {
+        assertEquals("chronix_test", jdbc.queryForObject("select current_database()", String.class));
+        assertEquals("chronix_test_app", jdbc.queryForObject("select current_user", String.class));
+        assertEquals(0L, jdbc.queryForObject("select count(*) from accounts where status = 'ACTIVE'", Long.class));
     }
 
     private Account register(String name) {

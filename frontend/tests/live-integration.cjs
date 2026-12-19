@@ -6,6 +6,9 @@ const apiOrigin = 'http://127.0.0.1:8081'
 const uiOrigin = 'http://localhost:5173'
 async function run() {
   assert.equal(process.env.CHRONIX_TEST_RUN, '1', 'Start the dedicated test server and set CHRONIX_TEST_RUN=1.')
+  const identity = await fetch(apiOrigin + '/actuator/info', { signal: AbortSignal.timeout(15000) })
+  assert.equal(identity.status, 200)
+  assert.deepEqual((await identity.json()).chronixTest, { database: 'chronix_test', user: 'chronix_test_app' })
   const read = async path => {
     const response = await fetch(apiOrigin + '/api' + path, { signal: AbortSignal.timeout(15000) })
     assert.equal(response.status, 200, path)
