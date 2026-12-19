@@ -16,6 +16,15 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.chronix.backend.archive.Archives;
+import com.chronix.backend.challenge.CloseWeek;
+import com.chronix.backend.challenge.Weeks;
+import com.chronix.backend.common.PeriodRange;
+import com.chronix.backend.statistics.Reports;
+import com.chronix.backend.storage.Ledger;
+import com.chronix.backend.study.Entries;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -34,6 +43,49 @@ class BackendApplicationTests {
     @Autowired EntityManager entityManager;
     @Autowired JdbcTemplate jdbc;
     @LocalServerPort int port;
+    @Autowired Archives archives;
+    @Autowired Entries entries;
+    @Autowired Weeks weeks;
+    @Autowired Ledger ledger;
+    @Autowired CloseWeek closer;
+    @Autowired Reports reports;
+
+    @Test
+    void ledgerMatchesReportsAfterCorrectionsAndRepeatedClose() {
+        long id = register("Flow37").getId();
+        LocalDate date = LocalDate.of(2026, 12, 1);
+        var range = new PeriodRange(date.plusDays(3), date.plusDays(1));
+        archives.save(id, range);
+        long day = entries.create(id, null, date).getId();
+        entries.save(id, day, null, "SQL", new BigDecimal("8.00"));
+        assertEquals(0, ledger.statement(id).balance().signum());
+        archives.complete(id);
+        archives.complete(id);
+        long week = weeks.create(id, range).getId();
+        long secondDay = entries.create(id, week, date).getId();
+        long ticket = entries.save(id, secondDay, null, "SQL", new BigDecimal("2.00")).getId();
+        assertEquals("ACTIVE", closer.close(id, week).status());
+        assertFalse(closer.close(id, week).charged());
+        assertEquals(0, ledger.statement(id).balance().signum());
+        entries.save(id, secondDay, ticket, "SQL", new BigDecimal("1.50"));
+        entityManager.flush();
+        entityManager.clear();
+        var report = reports.report(id);
+        assertEquals(1, report.activeDays());
+        assertEquals(2, report.tickets());
+        assertEquals(new BigDecimal("9.50"), report.learned());
+        assertEquals(new BigDecimal("-0.50"), report.balance());
+        assertEquals(report.balance(), ledger.statement(id).balance());
+        assertEquals("ACTIVE", accounts.findById(id).orElseThrow().getStatus());
+        assertTrue(reports.ranking().stream().anyMatch(r -> r.id() == id && r.activeDays() == 1));
+        entries.removeDay(id, secondDay);
+        long next = weeks.create(id, range).getId();
+        assertEquals("DEAD", closer.close(id, next).status());
+        assertFalse(closer.close(id, next).charged());
+        assertEquals(new BigDecimal("-12.00"), ledger.statement(id).balance());
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> entries.removeDay(id, day));
+    }
 
     // Override even exported development connection settings before Flyway starts.
     @DynamicPropertySource

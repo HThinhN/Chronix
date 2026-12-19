@@ -1,6 +1,6 @@
 # Chronix backend
 
-Ticket 1 provides infrastructure only. The React client still uses browser storage.
+TECHR-37 adds the [business API](docs/API.md). The React client still uses browser storage.
 
 ## Local setup
 
@@ -36,9 +36,9 @@ Run these commands from backend in any terminal. Set the same working directory 
 .\mvnw.cmd spring-boot:run
 ```
 
-Expect 11 passing integration tests. The test profile uses chronix_test and rolls back fixtures. The default dev profile uses chronix. Flyway applies [versioned SQL](src/main/resources/db/migration) before Hibernate validates the mappings. Add a new migration for later changes. Never edit an applied migration.
+Run `.\mvnw.cmd "-Dtest=*ApiTests" test` for 15 database-independent checks. The full suite also includes 12 tests using chronix_test with rollback. The default dev profile uses chronix. Flyway applies [versioned SQL](src/main/resources/db/migration) before Hibernate validates the mappings. Add a new migration for later changes. Never edit an applied migration.
 
-4. Check [health](http://127.0.0.1:8080/actuator/health) for UP, [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) and [OpenAPI](http://127.0.0.1:8080/v3/api-docs) for HTTP 200. No business endpoints yet. Restart and check that V1 and V2 each appear once in flyway_schema_history. A wrong password must stop startup.
+4. Check [health](http://127.0.0.1:8080/actuator/health) for UP, [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) and [OpenAPI](http://127.0.0.1:8080/v3/api-docs) for HTTP 200. Restart and check that V1 and V2 each appear once in flyway_schema_history. A wrong password must stop startup.
 
 ## Architecture
 
