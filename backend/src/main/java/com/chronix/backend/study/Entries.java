@@ -3,6 +3,7 @@ package com.chronix.backend.study;
 import com.chronix.backend.account.Accounts;
 import com.chronix.backend.archive.Archives;
 import com.chronix.backend.challenge.repository.ChallengeWeekRepository;
+import com.chronix.backend.storage.Ledger;
 import com.chronix.backend.study.entity.StudyDate;
 import com.chronix.backend.study.entity.Ticket;
 import com.chronix.backend.study.repository.StudyDateRepository;
@@ -28,6 +29,7 @@ public class Entries {
     private final ChallengeWeekRepository weeks;
     private final StudyDateRepository dates;
     private final TicketRepository tickets;
+    private final Ledger ledger;
 
     public record Day(StudyDate date, List<Ticket> tickets) {}
 
@@ -74,6 +76,9 @@ public class Entries {
     public void removeDay(long id, long dateId) {
         accounts.editable(id);
         StudyDate day = owned(id, dateId);
+        BigDecimal removed = tickets.findByStudyDateIdOrderById(dateId).stream()
+                .map(Ticket::getHours).reduce(BigDecimal.ZERO, BigDecimal::add);
+        ledger.change(id, day, removed.negate(), false);
         dates.delete(day);
     }
 
@@ -94,6 +99,7 @@ public class Entries {
         ticket.setStudyDateId(dateId);
         ticket.setName(name);
         ticket.setHours(hours);
+        ledger.change(id, day, hours.subtract(previous), ticketId == null);
         return tickets.save(ticket);
     }
 
@@ -101,6 +107,7 @@ public class Entries {
         accounts.editable(id);
         StudyDate day = owned(id, dateId);
         Ticket ticket = ticket(dateId, ticketId);
+        ledger.change(id, day, ticket.getHours().negate(), false);
         tickets.delete(ticket);
     }
 }
