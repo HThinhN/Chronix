@@ -128,3 +128,22 @@ Restart DEV normally afterwards.
 - PostgreSQL read-only connection timed out on IPv4 and IPv6. Actual DEV
   provisioning, database-backed Maven suite, live E2E, PROD backup/cleanup
   and owner acceptance are pending. No database writes were performed.
+
+## Owner verification follow-up (2026-12-19)
+
+| Environment | Frontend | Backend | Database identity |
+| --- | --- | --- | --- |
+| DEV | [http://localhost:5173](http://localhost:5173) | [http://127.0.0.1:8082](http://127.0.0.1:8082) | chronix_dev / chronix_dev_app |
+| PROD | [http://localhost:4173](http://localhost:4173) | [http://127.0.0.1:8080](http://127.0.0.1:8080) | chronix / chronix_app |
+
+- Owner confirmed DEV provisioning and actual actuator identity. DEV UI worked
+  after clearing the stale configuration. Owner reported Maven BUILD SUCCESS.
+- Owner confirmed PROD startup and reported preview working after the agent
+  rebuilt the bundle without the stale E2E API override (8081).
+- Owner confirmed HTTP 409 for GET /api/accounts on DEV with the PROD header.
+  The automated environment test also passed for a mismatched POST.
+- Owner reported completion of the one-time approved PROD reset. Exact
+  post-reset table counts were not supplied. No agent database writes.
+- Still unverified: live wrong-database startup, live E2E on 8081/5174,
+  explicit DEV ACTIVE retention after Maven, and browser contract suite
+  (Playwright unavailable in the agent environment).
