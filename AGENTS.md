@@ -73,3 +73,13 @@ For each substantial task, such as a feature, project phase, or major document r
 - The commands are for Windows PowerShell. Use the PostgreSQL settings in `backend/README.md` for backend startup and tests that load the database.
 - For database changes, use versioned migrations and preserve existing data. Check the affected user flow. For weekly charge changes, verify the zero balance, negative balance, and repeated close cases.
 - Keep credentials in environment variables or the private Git-ignored backend/.env.local/ directory. Never commit real passwords, tokens, or local secret files. Report which checks ran and flag anything still unverified.
+
+## Phase 5.4 release verification (TECHR-40)
+
+- Use backend/docs/PHASE_5_4_TESTING.md for real integration and repeatable checks.
+- Live tests must use the isolated server at 127.0.0.1:8081 and verify its actual
+  database and user identity before writes. Never test mutations against personal
+  data. Use unique disposable names; retain history, and never reset a database
+  without explicit approval.
+- Record pending checks separately from completed ones; do not close the phase
+  while live database or owner acceptance verification is pending.

@@ -45,3 +45,8 @@ Run `.\mvnw.cmd "-Dtest=*ApiTests" test` for 15 database-independent checks. The
 One Spring Boot process groups entities and Spring Data repositories by feature. Use Lombok getters and selective setters, never @Data on entities. Keep IDs and creation times generated. Common MVC errors use ProblemDetail. Integrity conflicts return 409 without SQL details. CORS allows the two local Vite origins on /api/**. CORS does not authenticate users. Keep the server local.
 
 See the [schema and constraints](docs/DATABASE.md). Ticket 2 adds controllers, services, input validation, status checks, transactions and reporting.
+
+## Phase 5.4 verification
+
+Before release, follow the [TECHR-40 isolated integration test guide](docs/PHASE_5_4_TESTING.md).
+It uses chronix_test on backend port 8081 and requires real PostgreSQL verification.

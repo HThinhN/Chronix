@@ -28,3 +28,5 @@ npm.cmd run dev
 ```
 
 Open the [frontend](http://localhost:5173) and check [backend health](http://127.0.0.1:8080/actuator/health). The default API origin is http://127.0.0.1:8080; see [integration setup and verification](frontend/docs/API_INTEGRATION.md).
+
+For Phase 5 release checks, use the [isolated integration verification guide](backend/docs/PHASE_5_4_TESTING.md).
