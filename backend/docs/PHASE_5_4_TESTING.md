@@ -104,3 +104,63 @@ Remove-Item Env:VITE_API_BASE_URL where set. Normal startup uses port 8080.
   Node module path. Real database, concurrency and restart checks remain pending.
 - No personal database records were changed by these checks. No release or closure
   is approved until the owner completes the pending checks.
+
+## Follow-up live verification (2026-12-19)
+
+- Owner reported Maven BUILD SUCCESS and confirmed test server health and identity.
+- Agent independently checked the running instance in Chrome: actual database
+  chronix_test, user chronix_test_app, and no accounts before the tests.
+- Manual Swagger business workflow: registration plus 32 additional requests
+  returned the expected status codes. Archive credit 8 h; 10 h before close;
+  zero remained ACTIVE; editing a closed week to 1.99 h produced -0.01 h and
+  remained ACTIVE; the second close changed status to DEAD and balance -10.01 h.
+  Repeat closes returned charged=false. Two fees only. Duplicate date/name,
+  invalid hours, and read-only DEAD/DELETED writes were rejected as expected.
+- Two Swagger tabs submitted competing registration, Archive completion, and
+  close requests. Registration returned 201/409; completion produced one credit;
+  both zero and fatal closes returned one charged=true and one charged=false.
+  Final race account balance -10 h, one credit, two weekly fees. The browser
+  driver submitted both actions together; actual server-side overlap was not
+  measured. The Node concurrency suite is still unrun.
+- Disposable fixtures: TECHR40-manual-mxu7w5as (DEAD, id 111),
+  TECHR40-manual-mxu7w5as-delete (DELETED, id 114),
+  TECHR40-manual-mxu7w5as-raceA (DEAD, id 115). No ACTIVE test fixture remains.
+- Restart verification and live frontend/error recovery remain pending. Existing
+  frontend displayed non-test profiles, so no writes were attempted there.
+  Agent CLI access to 8081 timed out, despite Chrome access working.
+
+## Restart and real frontend follow-up (2026-12-19)
+
+- After the owner reported restarting the test backend, verified database
+  identity again and retrieved the three prior fixtures (ids 111, 114, 115).
+  Profile 111 retained 9.99 h learned, 1 active day, 2 tickets, 2 closed weeks,
+  8.00 h Archive credit and -10.01 h Storage. TC04 persistence: PASS.
+- The test frontend directory matched the isolated backend. In Chrome, created
+  disposable TECHR40-ui-mxu86tpy (id 117) and verified reserved-name rejection,
+  reversed Archive period, date outside the period, zero-hours rejection,
+  8 h Archive ticket with comma decimal, completion/unlock, 2 h Challenge
+  ticket, cancel close, confirmed close at zero ACTIVE, daily report (1 day,
+  2 tickets, 10 h), 1.99 h correction to -0.01 h while ACTIVE, second close to
+  DEAD with -10.01 h, and Storage history with exactly two fees and one adjustment.
+  Reloaded Login and selected both DEAD and DELETED profiles; both displayed
+  read-only history. Backend GET confirmed the new E2E profile has DEAD status.
+  Core TC05 live browser workflow: PASS. The automated Playwright script and
+  explicit localStorage sentinel check were not run.
+- No ACTIVE test profile remains. Actual backend stop/recovery (TC06) is
+  still pending; normal frontend/personal database were not modified.
+
+## Error recovery follow-up (2026-12-19)
+
+- Owner stopped only backend test port 8081. Agent opened frontend at
+  localhost:5173: "Unable to load Chronix", "Unable to reach Chronix API",
+  and Try again were displayed; no preview or fabricated profile appeared.
+- Owner restarted the test backend. Agent clicked Try again in the same
+  browser tab. The loading state resolved into Login with all four test
+  profiles and correct ranking/statuses. Logged into TECHR40-ui-mxu86tpy:
+  DEAD and read-only, -10.01 h Storage, exactly two weekly fees and one
+  adjustment retained. TC06: PASS.
+- All seven primary verification groups now have positive manual/automated
+  evidence. Supplemental Node live script executions, automated Chrome
+  suites and explicit legacy localStorage sentinel remain unverified in the
+  current agent environment; server-side concurrency overlap was not measured.
+  No release, push or merge was performed.
