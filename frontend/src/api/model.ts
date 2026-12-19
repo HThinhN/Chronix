@@ -1,6 +1,6 @@
 import { avatars } from '../assets/avatars'
 import type { ProfileSummary } from '../types/profile'
-import { summarize } from '../utils/reports'
+import { summarize, type ReportProfile } from '../utils/reports'
 import { api, ApiError } from './client'
 import type { AccountDto, ArchiveDto, DayDto, Decimal } 
 import type { StudyDay } from '../types/study' from './types'
@@ -46,8 +46,8 @@ export function mapDays(days: DayDto[]): StudyDay[] {
   }))
 }
 
-export async function loadProfile(id: string) {
-  const [account, archive, weekRows] = await Promise.all([api.account(id), optionalArchive(id), api.weeks(id)])
+export async function loadProfile(id: string): Promise<ReportProfile> {
+  const [account, archive, weekRows, storage] = await Promise.all([api.account(id), optionalArchive(id), api.weeks(id), api.storage(id)])
   const [days, weeks] = await Promise.all([
     archive ? api.dates(id).then(mapDays) : [],
     Promise.all(weekRows.map(async week => ({
@@ -55,7 +55,16 @@ export async function loadProfile(id: string) {
       days: mapDays(await api.dates(id, String(week.id))),
     }))),
   ])
-  return summarize({ ...accountProfile(account), weeks, archive: archive ? {
+  const profile = summarize({ ...accountProfile(account), weeks, archive: archive ? {
     start: archive.startDate, end: archive.endDate, completed: archive.completed, days,
   } : undefined })
+  const balance = toUnits(storage.balance)
+  const labels = { ARCHIVE_CREDIT: 'Archive credit', WEEK_CREDIT: 'Week credit', ADJUSTMENT: 'Adjustment', WEEKLY_FEE: 'Week fee' }
+  return { ...profile, balance, balanceMinutes: balance * 60 / 100,
+    storageHistory: storage.history.map(row => ({
+      id: String(row.id), label: labels[row.kind] + (row.weekId == null ? '' :
+        ' · Week ' + String(weekRows.find(week => week.id === row.weekId)?.weekNumber ?? '?').padStart(2, '0')),
+      amount: toUnits(row.amount), createdAt: row.createdAt,
+    })),
+  }
 }

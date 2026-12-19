@@ -52,4 +52,5 @@ export function summarize(record: ProfileSummary) {
     week: weekly.at(-1)?.label ?? record.week, balanceMinutes: balance * 60 / 100 }
 }
 
-export type ReportProfile = ReturnType<typeof summarize>
+export type StorageRow = { id: string; label: string; amount: number; createdAt: string }
+export type ReportProfile = ReturnType<typeof summarize> & { storageHistory?: StorageRow[] }

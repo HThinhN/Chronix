@@ -39,7 +39,19 @@ function Storage({ profile }: { profile: ReportProfile }) {
           </tr>)}</tbody>
         </table>
       </div>
-      {!rows.length && <div className="empty-report">
+      {profile.storageHistory !== undefined && profile.storageHistory.length > 0 && <>
+        <h2>Transactions</h2>
+        <div className="report-scroll">
+          <table aria-label="Storage transactions">
+            <thead><tr><th>Recorded at (Vietnam)</th><th>Transaction</th><th>Change</th></tr></thead>
+            <tbody>{profile.storageHistory.map(row => <tr key={row.id}>
+              <td>{new Date(row.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' })}</td>
+              <th scope="row">{row.label}</th><td><Change value={row.amount} /></td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </>}
+      {!rows.length && !profile.storageHistory?.length && <div className="empty-report">
         <Hourglass /><b>No transactions yet.</b>
         <p>Archive hours count toward Storage once the Archive is complete.</p>
       </div>}
