@@ -1,0 +1,87 @@
+import { useEffect, useState } from 'react'
+import { api, ApiError, errorMessage } from './api/client'
+import ApiStatus from './api/ApiStatus'
+import { loadDirectory, loadProfile } from './api/model'
+import type { ProfileSummary } from './types/profile'
+import type { ReportProfile } from './utils/reports'
+import Header from './components/layout/Header/Header'
+import FirstLaunch from './pages/FirstLaunch/FirstLaunch'
+import Register from './pages/Register/Register'
+import Login from './pages/Login/Login'
+import Workspace from './pages/Workspace/Workspace'
+
+export default function ApiSession() {
+  const [profiles, setProfiles] = useState<ProfileSummary[] | null>(null)
+  const [selectedId, select] = useState<string>()
+  const [screen, setScreen] = useState<'login' | 'register' | 'workspace'>('login')
+  const [detail, setDetail] = useState<ReportProfile>()
+  const [fatal, setFatal] = useState('')
+  const selected = profiles?.find(profile => profile.id === selectedId)
+
+  useEffect(() => {
+    let cancelled = false
+    loadDirectory().then(next => {
+      if (cancelled) return
+      setProfiles(next)
+      select(next.find(profile => profile.status === 'ACTIVE')?.id ?? next[0]?.id)
+    }).catch(error => { if (!cancelled) setFatal(errorMessage(error)) })
+    return () => { cancelled = true }
+  }, [])
+
+  async function refresh(id?: string) {
+    try {
+      const [directory, profile] = await Promise.all([loadDirectory(), id ? loadProfile(id) : undefined])
+      setProfiles(directory)
+      setDetail(profile)
+    } catch (error) {
+      // A write may already have committed. Do not leave editable stale data on screen.
+      setFatal('Unable to reload server data. Refresh before making another change. ' + errorMessage(error))
+      throw error
+    }
+  }
+
+  async function change<T>(action: () => Promise<T>, id?: string): Promise<T> {
+    let result: T
+    try {
+      result = await action()
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status === 0 || error.status >= 500) {
+        setFatal('The change could not be confirmed. Refresh to check server data before retrying. ' + errorMessage(error))
+      }
+      throw error
+    }
+    await refresh(id)
+    return result
+  }
+
+  if (fatal || !profiles) return <ApiStatus error={fatal} onRetry={() => window.location.reload()} />
+  const canRegister = !profiles.some(profile => profile.status === 'ACTIVE')
+  if (screen === 'workspace' && detail) return <div className="app">
+    <Workspace key={detail.id} profiles={profiles} profile={detail} openProfile={false}
+      onArchive={() => { throw new Error('Archive integration is not available yet.') }}
+      onWeeks={() => { throw new Error('Week integration is not available yet.') }}
+      onLogout={() => { setDetail(undefined); setScreen('login') }}
+      onDelete={async () => {
+        await change(() => api.deleteAccount(detail.id))
+        setScreen('login')
+      }} />
+  </div>
+
+  return <div className="app">
+    <Header />
+    {screen === 'register' && canRegister ? <Register history={profiles}
+      onCancel={() => setScreen('login')}
+      onCreate={async profile => {
+        const account = await change(() => api.register({ name: profile.name, avatar: profile.avatar }))
+        select(String(account.id))
+        setScreen('login')
+      }} />
+      : selected ? <Login profiles={profiles} selected={selected} canRegister={canRegister}
+        onRegister={() => setScreen('register')} onSelect={select}
+        onLogin={async () => {
+          setDetail(await loadProfile(selected.id))
+          setScreen('workspace')
+        }} />
+        : <FirstLaunch onCreateProfile={() => setScreen('register')} />}
+  </div>
+}

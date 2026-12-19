@@ -2,13 +2,14 @@ import { useState, type FormEvent } from 'react'
 import Button from '../../components/common/Button/Button'
 import Input from '../../components/common/Input/Input'
 import type { Profile } from '../../types/profile'
+import { useAction } from '../../api/useAction'
 import { avatars } from '../../assets/avatars'
 import './Register.css'
 
 interface RegisterProps {
   history: Profile[]
   onCancel: () => void
-  onCreate: (profile: Profile) => void
+  onCreate: (profile: Profile) => void | Promise<void>
 }
 
 function nameKey(value: string) {
@@ -30,6 +31,7 @@ export default function Register({ history, onCancel, onCreate }: RegisterProps)
   const [avatar, setAvatar] = useState<string>(avatars[0].src)
   const [uploadError, setUploadError] = useState('')
   const [loading, setLoading] = useState(false)
+  const action = useAction()
   const error = validateName(name, history)
 
   async function upload(file: File) {
@@ -60,8 +62,8 @@ export default function Register({ history, onCancel, onCreate }: RegisterProps)
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setTouched(true)
-    if (error || loading) return
-    onCreate({ id: crypto.randomUUID(), name: name.trim(), avatar, status: 'ACTIVE' })
+    if (error || loading || action.pending) return
+    void action.run(() => onCreate({ id: crypto.randomUUID(), name: name.trim(), avatar, status: 'ACTIVE' }))
   }
 
   return (
@@ -71,7 +73,7 @@ export default function Register({ history, onCancel, onCreate }: RegisterProps)
         <img className="avatar-preview" src={avatar} alt="Selected avatar" />
         <h1 id="register-title">Create profile</h1>
         <div className="register-divider" />
-        <fieldset disabled={loading}>
+        <fieldset disabled={loading || action.pending}>
           <legend>Choose avatar</legend>
           <label className="upload">
             <input type="file" accept="image/png,image/jpeg,image/webp"
@@ -108,9 +110,10 @@ export default function Register({ history, onCancel, onCreate }: RegisterProps)
           }}
           onBlur={() => setTouched(true)}
           error={touched ? error : ''} />
+        {action.error && <p role="alert" className="field-error">{action.error}</p>}
         <div className="register-actions">
-          <Button onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={!!error || loading}>Create profile</Button>
+          <Button disabled={action.pending} onClick={onCancel}>Cancel</Button>
+          <Button type="submit" disabled={!!error || loading || action.pending}>{action.pending ? 'Creating...' : 'Create profile'}</Button>
         </div>
       </form>
     </main>

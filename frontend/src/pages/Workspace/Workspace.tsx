@@ -17,7 +17,7 @@ export default function Workspace({ profiles, profile, onWeeks, onArchive, openP
   onWeeks: (weeks: Week[]) => void
   onArchive: (archive: Archive) => void
   openProfile: boolean
-  onDelete: () => void
+  onDelete: () => void | Promise<void>
   profiles: ProfileSummary[]
   profile: ReportProfile
   onLogout: () => void

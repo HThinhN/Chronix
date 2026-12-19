@@ -1,4 +1,5 @@
 import { formatHours } from '../../utils/formatHours'
+import { useAction } from '../../api/useAction'
 import { useRef } from 'react'
 import { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
 import type { ProfileSummary } from '../../types/profile'
@@ -16,8 +17,9 @@ function Trash() {
 export default function Profile({ profile, onBack, onDelete }: {
   profile: ProfileSummary
   onBack: () => void
-  onDelete: () => void
+  onDelete: () => void | Promise<void>
 }) {
+  const action = useAction()
   const dialog = useRef<HTMLDialogElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
   const active = profile.status === 'ACTIVE'
@@ -59,14 +61,15 @@ export default function Profile({ profile, onBack, onDelete }: {
           </button>}
         </footer>
         {active && (
-          <dialog ref={dialog} aria-labelledby="delete-heading" aria-describedby="delete-question">
+          <dialog onCancel={event => { if (action.pending) event.preventDefault() }} ref={dialog} aria-labelledby="delete-heading" aria-describedby="delete-question">
             <Trash />
             <h2 id="delete-heading">Delete Account</h2>
             <p id="delete-question">Are you sure you want to delete {profile.name}?</p>
             <small>You can still log in to view your history, but you can't continue the challenge.</small>
+            {action.error && <p role="alert">{action.error}</p>}
             <div>
-              <button className="danger" onClick={onDelete}>Yes</button>
-              <button ref={cancelButton} onClick={() => dialog.current?.close()}>No</button>
+              <button disabled={action.pending} className="danger" onClick={() => void action.run(onDelete)}>Yes</button>
+              <button disabled={action.pending} ref={cancelButton} onClick={() => dialog.current?.close()}>No</button>
             </div>
           </dialog>
         )}
