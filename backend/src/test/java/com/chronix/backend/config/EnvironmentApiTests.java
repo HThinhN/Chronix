@@ -4,6 +4,11 @@ import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.handler.MappedInterceptor;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -60,5 +65,26 @@ class EnvironmentApiTests {
         var wrong = source("chronix_dev", "chronix_app");
         assertThrows(IllegalStateException.class, () -> DatabaseIsolation.verify(wrong, ChronixEnvironment.DEV));
     }
-}
 
+    @Test
+    void rejectsMismatchedFrontendBeforeController() throws Exception {
+        class Registry extends InterceptorRegistry {
+            HandlerInterceptor registered() {
+                return ((MappedInterceptor) getInterceptors().getFirst()).getInterceptor();
+            }
+        }
+        var registry = new Registry();
+        new WebConfig(ChronixEnvironment.DEV).addInterceptors(registry);
+        var interceptor = registry.registered();
+        var request = new MockHttpServletRequest("POST", "/api/accounts");
+        var response = new MockHttpServletResponse();
+        request.addHeader("X-Chronix-Environment", "prod");
+        assertFalse(interceptor.preHandle(request, response, new Object()));
+        assertEquals(409, response.getStatus());
+        assertEquals("dev", response.getHeader("X-Chronix-Environment"));
+
+        var matching = new MockHttpServletRequest("POST", "/api/accounts");
+        matching.addHeader("X-Chronix-Environment", "dev");
+        assertTrue(interceptor.preHandle(matching, new MockHttpServletResponse(), new Object()));
+    }
+}
