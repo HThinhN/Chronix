@@ -3,7 +3,7 @@ const { chromium } = require('playwright')
 const { randomUUID } = require('node:crypto')
 
 const apiOrigin = 'http://127.0.0.1:8081'
-const uiOrigin = 'http://localhost:5173'
+const uiOrigin = 'http://localhost:5174'
 async function run() {
   assert.equal(process.env.CHRONIX_TEST_RUN, '1', 'Start the dedicated test server and set CHRONIX_TEST_RUN=1.')
   const identity = await fetch(apiOrigin + '/actuator/info', { signal: AbortSignal.timeout(15000) })

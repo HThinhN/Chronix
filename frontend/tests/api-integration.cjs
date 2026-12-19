@@ -57,7 +57,9 @@ async function test() {
       const respond = (value, status = 200) => route.fulfill({ status, headers: {
         'access-control-allow-origin': 'http://localhost:5173',
         'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
-        'access-control-allow-headers': 'content-type',
+        'access-control-allow-headers': 'content-type,x-chronix-environment',
+        'access-control-expose-headers': 'X-Chronix-Environment',
+        'X-Chronix-Environment': 'prod',
       }, ...(status === 204 ? {} : { json: value }) })
       if (method === 'OPTIONS') return respond(null, 204)
       requests.push({ method, path: u.pathname + u.search, body })

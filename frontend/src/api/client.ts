@@ -1,6 +1,6 @@
 import type { AccountDto, ArchiveDto, CloseDto, DateDto, DayDto, RangeInput, RankDto, ReportDto, StatementDto, TicketDto, WeekDto } from './types'
 
-const origin = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8080').replace(/\/+$/, '')
+import { environment, origin, originMatchesEnvironment } from './environment'
 const decimalFields = new Set(['hours', 'amount', 'balance', 'learned', 'earned', 'fee', 'net', 'dailyAverage', 'weeklyAverage', 'archiveCredit'])
 
 export class ApiError extends Error {
@@ -16,16 +16,22 @@ export function errorMessage(error: unknown) {
 }
 
 export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  if (!originMatchesEnvironment) {
+    throw new ApiError(409, 'Chronix environment mismatch. Check the frontend API origin.')
+  }
   let response: Response
   try {
     response = await fetch(origin + '/api' + path, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: { 'X-Chronix-Environment': environment, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(15000),
     })
   } catch {
     throw new ApiError(0, 'Unable to reach Chronix API. Check that the backend is running, then refresh before retrying a change.')
+  }
+  if (response.headers.get('X-Chronix-Environment') !== environment) {
+    throw new ApiError(409, 'Chronix environment mismatch. Check the frontend and backend startup modes.')
   }
   if (!response.ok) {
     const problem = await response.json().catch(() => null)
