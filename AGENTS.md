@@ -83,3 +83,18 @@ For each substantial task, such as a feature, project phase, or major document r
   without explicit approval.
 - Record pending checks separately from completed ones; do not close the phase
   while live database or owner acceptance verification is pending.
+
+
+## TECHR-39 environments and Deployment phase
+
+- DEV: dev/TECHR branches, default Spring dev, chronix_dev/chronix_dev_app,
+  backend 8082, frontend 5173. Use disposable data for manual development.
+- PROD: approved main, explicit Spring prod, chronix/chronix_app, backend 8080,
+  built frontend on 4173 for local checks. Back up before upgrades. Never test
+  destructive changes against PROD; never reset it without specific approval.
+- Automated TEST: chronix_test/chronix_test_app, Spring test (Maven) or e2e
+  (live), backend 8081 and frontend 5174 for live checks. No manual ACTIVE
+  profiles in this database. Verify actual identity before any test mutations.
+- See backend/docs/TECHR_39_ENVIRONMENTS.md for all startup and verification steps.
+- Deployment phase owner decision: use Docker Compose to run the frontend,
+  backend and PostgreSQL together. Do not implement Docker in TECHR-39.

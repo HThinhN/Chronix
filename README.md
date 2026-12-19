@@ -27,6 +27,18 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the [frontend](http://localhost:5173) and check [backend health](http://127.0.0.1:8080/actuator/health). The default API origin is http://127.0.0.1:8080; see [integration setup and verification](frontend/docs/API_INTEGRATION.md).
+Open the [frontend](http://localhost:5173) and check [backend health](http://127.0.0.1:8082/actuator/health). The DEV API origin is http://127.0.0.1:8082; see [integration setup and verification](frontend/docs/API_INTEGRATION.md).
 
 For Phase 5 release checks, use the [isolated integration verification guide](backend/docs/PHASE_5_4_TESTING.md).
+
+
+## Environment separation and deployment
+
+Use [TECHR-39 environment separation](backend/docs/TECHR_39_ENVIRONMENTS.md)
+for DEV, PROD and automated TEST commands, separate databases and verification.
+DEV is the default local development mode. PROD uses the existing chronix
+database and the explicitly selected prod profile with a built frontend.
+
+The planned Deployment phase will use Docker Compose for frontend, backend
+and PostgreSQL startup and persistent data management. Docker is not implemented
+in TECHR-39.

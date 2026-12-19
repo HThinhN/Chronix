@@ -53,14 +53,13 @@ Inspect Swagger at http://127.0.0.1:8081/swagger-ui.html if needed.
 
 ## Browser end-to-end
 
-Stop any frontend using port 5173 first. In a dedicated frontend/ terminal:
+In a dedicated frontend/ terminal (E2E port 5174):
 
 ~~~powershell
-$env:VITE_API_BASE_URL = 'http://127.0.0.1:8081'
-npm.cmd run dev -- --host localhost --port 5173 --strictPort
+npm.cmd run dev:e2e
 ~~~
 
-Open http://localhost:5173/ with the test backend running and its identity
+Open http://localhost:5174/ with the test backend running and its identity
 confirmed. Do not use demo URLs. The normal 8080 backend is not used.
 For automated Chrome verification, use a separate frontend/ terminal:
 
@@ -77,7 +76,7 @@ and aborts API requests to any origin other than the test backend. It checks zer
 balance, negative correction, fatal close, reports, a fresh browser session, and
 legacy local storage isolation. Stop test terminals after verification; remove
 temporary session variables using Remove-Item Env:CHRONIX_TEST_RUN and
-Remove-Item Env:VITE_API_BASE_URL where set. Normal startup uses port 8080.
+Remove-Item Env:VITE_API_BASE_URL where previously set. Normal DEV startup uses port 8082; PROD uses 8080.
 
 ## Acceptance checklist
 

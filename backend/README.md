@@ -6,7 +6,7 @@ TECHR-37 adds the [business API](docs/API.md). TECHR-38 connects the normal Reac
 
 Use JDK 21, native PostgreSQL 18 (UTF8, localhost port 5432) and PowerShell in `chronix/backend`. Maven Wrapper downloads dependencies on first use.
 
-1. Run the following as a PostgreSQL administrator. Check that chronix belongs to chronix_app and chronix_test to chronix_test_app. The script skips existing objects. Resolve owner or encoding mismatches before starting. Use an empty test database.
+1. Run the following as a PostgreSQL administrator. Check that chronix belongs to chronix_app (PROD), chronix_dev to chronix_dev_app (DEV), and chronix_test to chronix_test_app (TEST). The script skips existing objects. Resolve owner or encoding mismatches before starting. Use an empty test database.
 
 ```powershell
 $psql = 'C:\Program Files\PostgreSQL\18\bin\psql.exe'
@@ -19,15 +19,17 @@ $psql = 'C:\Program Files\PostgreSQL\18\bin\psql.exe'
 ```powershell
 & $psql -U postgres -d postgres -c '\password chronix_app'
 & $psql -U postgres -d postgres -c '\password chronix_test_app'
+& $psql -U postgres -d postgres -c '\password chronix_dev_app'
 ```
 
-3. On Windows, run the setup script once per clone from the backend directory. Enter the development and test login passwords when prompted. If both environment variables already exist, use the optional -FromSession switch instead.
+3. On Windows, run the setup script once per clone from the backend directory. Enter the PROD and test login passwords when prompted. If both environment variables already exist, use the optional -FromSession switch instead.
 
 ```powershell
 .\scripts\setup-local-passwords.ps1
+.\scripts\setup-dev-password.ps1
 ```
 
-Spring reads two plaintext files in the Git-ignored .env.local/ directory via configtree. The script grants access to the current Windows account and refuses to overwrite an existing directory. Do not share this folder, force-add it or include it in archives. To rotate passwords, move the old folder to a private location outside the repository and run setup again. Alternatively, supply CHRONIX_DB_PASSWORD and CHRONIX_TEST_PASSWORD as environment variables. They take precedence over files.
+Spring reads plaintext files in the Git-ignored .env.local/ directory via configtree. The script grants access to the current Windows account and refuses to overwrite an existing directory. Do not share this folder, force-add it or include it in archives. To rotate passwords, move the old folder to a private location outside the repository and run setup again. Alternatively, supply CHRONIX_DB_PASSWORD, CHRONIX_DEV_PASSWORD and CHRONIX_TEST_PASSWORD as environment variables. They take precedence over files.
 
 Run these commands from backend in any terminal. Set the same working directory for IDE run configurations. If PostgreSQL reports a missing password, verify the working directory and local files. Maven clean does not configure credentials.
 
@@ -36,13 +38,15 @@ Run these commands from backend in any terminal. Set the same working directory 
 .\mvnw.cmd spring-boot:run
 ```
 
-Run `.\mvnw.cmd "-Dtest=*ApiTests" test` for 15 database-independent checks. The full suite also includes 12 tests using chronix_test with rollback. The default dev profile uses chronix. Flyway applies [versioned SQL](src/main/resources/db/migration) before Hibernate validates the mappings. Add a new migration for later changes. Never edit an applied migration.
+Run `.\mvnw.cmd "-Dtest=*ApiTests" test` for 20 database-independent checks. The full suite also includes database-backed tests using chronix_test with rollback. The default dev profile uses chronix_dev. The explicit prod profile uses chronix. Existing clones with .env.local should run only setup-dev-password.ps1; keep the existing PROD/TEST passwords. Flyway applies [versioned SQL](src/main/resources/db/migration) before Hibernate validates the mappings. Add a new migration for later changes. Never edit an applied migration.
 
-4. Check [health](http://127.0.0.1:8080/actuator/health) for UP, [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) and [OpenAPI](http://127.0.0.1:8080/v3/api-docs) for HTTP 200. Restart and check that V1 and V2 each appear once in flyway_schema_history. A wrong password must stop startup.
+4. Check [health](http://127.0.0.1:8082/actuator/health) for UP, [Swagger UI](http://127.0.0.1:8082/swagger-ui.html) and [OpenAPI](http://127.0.0.1:8082/v3/api-docs) for HTTP 200. Restart and check that V1 and V2 each appear once in flyway_schema_history. A wrong password must stop startup.
+
+See [TECHR-39 environment separation](docs/TECHR_39_ENVIRONMENTS.md) for ports, profiles, startup guards and PROD startup.
 
 ## Architecture
 
-One Spring Boot process groups entities and Spring Data repositories by feature. Use Lombok getters and selective setters, never @Data on entities. Keep IDs and creation times generated. Common MVC errors use ProblemDetail. Integrity conflicts return 409 without SQL details. CORS allows the two local Vite origins on /api/**. CORS does not authenticate users. Keep the server local.
+One Spring Boot process groups entities and Spring Data repositories by feature. Use Lombok getters and selective setters, never @Data on entities. Keep IDs and creation times generated. Common MVC errors use ProblemDetail. Integrity conflicts return 409 without SQL details. CORS allows only the selected environment frontend origins on /api/**. CORS does not authenticate users. Keep the server local.
 
 See the [schema and constraints](docs/DATABASE.md). Ticket 2 adds controllers, services, input validation, status checks, transactions and reporting.
 

@@ -4,7 +4,7 @@ Chronix tracks study time for one local user across multiple profiles. The Phase
 
 ## Run locally
 
-Start PostgreSQL and Spring Boot using [backend setup](../backend/README.md). From the repository's `frontend/` directory, use Node.js 22.21 (the version used for these checks) and npm in PowerShell. The default API origin is http://127.0.0.1:8080. To override it, copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` (origin without /api); restart Vite. The backend CORS configuration allows localhost/127.0.0.1 on port 5173.
+Start PostgreSQL and Spring Boot using [backend setup](../backend/README.md). From the repository's `frontend/` directory, use Node.js 22.21 (the version used for these checks) and npm in PowerShell. DEV uses API http://127.0.0.1:8082; built PROD uses 8080, E2E uses 8081. Remove stale VITE_API_BASE_URL overrides. See [environment separation](../backend/docs/TECHR_39_ENVIRONMENTS.md).
 
 ```powershell
 npm.cmd ci

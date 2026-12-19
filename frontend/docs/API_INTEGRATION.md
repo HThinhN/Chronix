@@ -13,7 +13,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open http://localhost:5173/ (not a demo URL). Default backend origin: http://127.0.0.1:8080. For an alternative local origin, copy `.env.example` to a private `.env.local`, set VITE_API_BASE_URL and restart Vite. It must not include /api. The existing CORS policy allows frontend origins localhost:5173 and 127.0.0.1:5173.
+Open http://localhost:5173/ (not a demo URL). DEV backend origin: http://127.0.0.1:8082. PROD uses 8080 and E2E uses 8081. The frontend sends its mode in X-Chronix-Environment; the backend rejects mismatches and allows only the matching frontend port. See [TECHR-39](../../backend/docs/TECHR_39_ENVIRONMENTS.md).
 
 ## Components and requests
 
