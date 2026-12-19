@@ -1,3 +1,4 @@
+import type { StudyChange } from '../../api/entries'
 import { useState } from 'react'
 import hourglass from '../../assets/images/hourglass.svg'
 import StudyDays, { Calendar } from '../../components/study/StudyDays'
@@ -10,7 +11,7 @@ const create: Entry = { kind: 'range', start: '', end: '', create: true }
 export default function ArchivePage({ archive, editable, update, goToChallenge, balance }: {
   archive?: Archive
   editable: boolean
-  update: (next: Archive) => void
+  update: (next: Archive, change?: StudyChange) => void | Promise<void>
   goToChallenge: () => void
   balance: number
 }) {
@@ -21,9 +22,9 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
   const completed = archive?.completed
   const startYear = archive?.start.slice(0, 4)
   const sameYear = startYear === archive?.end.slice(0, 4)
-  function save(days: StudyDay[], date?: string) {
+  async function save(days: StudyDay[], date?: string, change?: StudyChange) {
     if (!archive || !editable) return
-    update({ ...archive, days })
+    await update({ ...archive, days }, change)
     select(date)
     open(null)
   }
@@ -45,8 +46,8 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
         {editable ? <button className="week-action" onClick={() => open(create)}>Create Archive</button> : <p>No Archive available.</p>}
       </>}
       {editable && entry && <EntryDialog entry={entry} days={archive?.days ?? []} close={() => open(null)}
-        affectsStorage={!!completed} saveDays={save} saveRange={(start, end) => {
-          update({ days: [], completed: false, ...archive, start, end })
+        affectsStorage={!!completed} saveDays={save} saveRange={async (start, end) => {
+          await update({ days: [], completed: false, ...archive, start, end })
           open(null)
         }} />}
     </section>
@@ -74,8 +75,8 @@ export default function ArchivePage({ archive, editable, update, goToChallenge, 
       {completed ? <button className="week-action" onClick={goToChallenge}>View Challenge →</button>
         : editable && <button className="week-action" disabled={!archive} onClick={() => archive && open({
           kind: 'complete-archive',
-          accept: () => {
-            update({ ...archive, completed: true })
+          accept: async () => {
+            await update({ ...archive, completed: true })
             goToChallenge()
           },
         })}>Complete Archive</button>}

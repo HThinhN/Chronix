@@ -1,6 +1,7 @@
+import type { StudyChange } from '../../api/entries'
 import ArchivePage from '../Archive/ArchivePage'
 import Challenge from './Challenge'
-import { type Week, type Archive } from '../../types/study'
+import { type Week, type Archive, type CloseOutcome } from '../../types/study'
 import Reports from './Reports'
 import type { ReportProfile } from '../../utils/reports'
 import { useState } from 'react'
@@ -14,10 +15,10 @@ const sections = ['Archive', 'Challenge', 'Storage', 'Statistics'] as const
 type Section = typeof sections[number] | 'Profile'
 
 export default function Workspace({ profiles, profile, onWeeks, onArchive, openProfile, onDelete, onLogout }: {
-  onWeeks: (weeks: Week[]) => void
-  onArchive: (archive: Archive) => void
+  onWeeks: (weeks: Week[], index: number, change?: StudyChange) => void | CloseOutcome | Promise<void | CloseOutcome>
+  onArchive: (archive: Archive, change?: StudyChange) => void | Promise<void>
   openProfile: boolean
-  onDelete: () => void
+  onDelete: () => void | Promise<void>
   profiles: ProfileSummary[]
   profile: ReportProfile
   onLogout: () => void

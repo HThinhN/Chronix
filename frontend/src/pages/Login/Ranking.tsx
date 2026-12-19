@@ -1,4 +1,5 @@
 import { rankProfiles } from '../../utils/reports'
+import { hours } from '../../types/study'
 import { formatHours } from '../../utils/formatHours'
 import type { ProfileSummary } from '../../types/profile'
 
@@ -27,7 +28,7 @@ export default function Ranking({ profiles, selected }: {
               </div>
             </th>
             <td>{profile.activeDays}</td>
-            <td>{formatHours(profile.learningMinutes)}</td>
+            <td>{profile.learningUnits == null ? formatHours(profile.learningMinutes) : hours(profile.learningUnits)}</td>
             <td><span className={`profile-status ${profile.status}`}>{profile.status}</span></td>
           </tr>
         ))}

@@ -1,8 +1,10 @@
+import { useAction } from '../../api/useAction'
+import type { StudyChange } from '../../api/entries'
 import { useState } from 'react'
 import EntryDialog, { type Entry } from '../../components/study/EntryDialog'
 import StudyDays, { Calendar } from '../../components/study/StudyDays'
 import hourglass from '../../assets/images/hourglass.svg'
-import { weekNet, total, weekFee, dateLabel, hours, weekLabel, type Week } from '../../types/study'
+import { weekNet, total, weekFee, dateLabel, hours, weekLabel, type Week, type CloseOutcome } from '../../types/study'
 
 function WeeklySummary({ balance, week, onClose, after }: {
   balance: number
@@ -43,7 +45,7 @@ function WeeklySummary({ balance, week, onClose, after }: {
 export default function Challenge({ weeks, editable, update, balance, back, logout }: {
   weeks: Week[]
   editable: boolean
-  update: (weeks: Week[]) => void
+  update: (weeks: Week[], index: number, change?: StudyChange) => void | CloseOutcome | Promise<void | CloseOutcome>
   balance: number
   back: () => void
   logout: () => void
@@ -58,25 +60,33 @@ export default function Challenge({ weeks, editable, update, balance, back, logo
     select(undefined)
     navigate(next)
   }
-  function replaceWeek(next: Week) {
-    if (canEdit) update(weeks.map((item, i) => i === index ? next : item))
+  async function replaceWeek(next: Week, change?: StudyChange) {
+    if (canEdit) return await update(weeks.map((item, i) => i === index ? next : item), index, change)
   }
   const [result, setResult] = useState<'confirm' | 'done'>()
+  const [outcome, setOutcome] = useState<CloseOutcome>()
+  const closeAction = useAction()
   const laterNet = weeks.slice(index + 1).reduce((sum, item) => sum + weekNet(item), 0)
   const after = balance - laterNet - (week?.closed ? 0 : weekFee)
   const latest = index === weeks.length - 1
   const canClose = canEdit && latest && !week.closed
-  const dismiss = () => setResult(undefined)
+  const dismiss = () => { if (!closeAction.pending) { setResult(undefined); setOutcome(undefined) } }
   function closeWeek() {
     if (!canClose || result !== 'confirm') return
-    replaceWeek({ ...week, closed: true })
-    select(undefined)
-    setResult('done')
+    void closeAction.run(async () => {
+      const actual = await replaceWeek({ ...week, closed: true })
+      setOutcome(actual || { balance: after, status: after < 0 ? 'DEAD' : 'ACTIVE', charged: true })
+      select(undefined)
+      setResult('done')
+    })
   }
+  const resultBalance = result === 'done' && outcome ? outcome.balance : after
+  const failed = result === 'done' && outcome ? outcome.status === 'DEAD' : after < 0
+  const chargedFee = result === 'done' && outcome && !outcome.charged ? 0 : weekFee
   const sameYear = week && week.start.slice(0, 4) === week.end.slice(0, 4)
   const title = result === 'confirm'
     ? (after < 0 ? 'Insufficient Storage' : 'Close week')
-    : (after < 0 ? 'Challenge failed' : weekLabel(index) + ' closed')
+    : (failed ? 'Challenge failed' : weekLabel(index) + ' closed')
   return <main className={week ? 'week-preview archive' : 'archive'}>
     <section className="workspace-panel">
       <h1>Challenge {week && '/ ' + weekLabel(index)} {week && <small>{week.closed ? 'CLOSED' : 'OPEN'}</small>}</h1>
@@ -98,16 +108,16 @@ export default function Challenge({ weeks, editable, update, balance, back, logo
       {editable && !day && latest && (!week || week.closed) && <button className="week-action" onClick={() =>
         open({ kind: 'range', week: true, create: true, start: '', end: '' })}>New week</button>}
       {editable && entry && <EntryDialog entry={entry} days={week?.days ?? []} affectsStorage close={() => open(null)}
-        saveDays={(days, date) => {
-          replaceWeek({ ...week, days })
+        saveDays={async (days, date, change) => {
+          await replaceWeek({ ...week, days }, change)
           select(date)
           open(null)
-        }} saveRange={(start, end) => {
+        }} saveRange={async (start, end) => {
           if (entry.kind !== 'range') return
-          if (!entry.create) replaceWeek({ ...week, start, end })
+          if (!entry.create) await replaceWeek({ ...week, start, end })
           else {
             if (week && (!latest || !week.closed)) return
-            update([...weeks, { start, end, days: [], closed: false }])
+            await update([...weeks, { start, end, days: [], closed: false }], weeks.length)
             changeWeek(weeks.length)
           }
           open(null)
@@ -120,23 +130,25 @@ export default function Challenge({ weeks, editable, update, balance, back, logo
         if (!node || node.open) return
         node.showModal()
         node.querySelector<HTMLButtonElement>('.secondary')?.focus()
-      }} onCancel={dismiss}>
+      }} onCancel={event => { if (closeAction.pending) event.preventDefault(); else dismiss() }}>
       <form onSubmit={event => event.preventDefault()}>
         <header><h1 id="close-title">{title}</h1></header>
         {result === 'confirm' && <p>Are you sure to end the week?</p>}
-        {after < 0 && result === 'done' && <p className="shortfall">
+        {failed && result === 'done' && <p className="shortfall">
           Profile DEAD. Insufficient Storage when closing {weekLabel(index)}. History is read-only.
         </p>}
         {after < 0 && result === 'confirm' && <p className="shortfall">Closing now will end your challenge and mark your profile DEAD.
           Choose No to keep learning without a deadline.</p>}
         <p>Learning time <strong>{hours(total(week.days))}</strong></p>
-        <p>Previous balance <strong>{hours(after + weekFee)}</strong></p>
-        <p>Week fee <strong>{hours(-weekFee)}</strong></p>
-        <p>New balance <strong>{hours(after)}</strong></p>
+        <p>Previous balance <strong>{hours(resultBalance + chargedFee)}</strong></p>
+        <p>Week fee <strong>{hours(-chargedFee)}</strong></p>
+        <p>New balance <strong>{hours(resultBalance)}</strong></p>
+        {closeAction.error && result === 'confirm' && <p role="alert">{closeAction.error}</p>}
+        {closeAction.pending && <p role="status">Closing week...</p>}
         <footer>{result === 'confirm' ? <>
-          <button type="button" className="week-action" onClick={closeWeek}>Yes</button>
-          <button type="button" className="secondary" autoFocus onClick={dismiss}>No</button>
-        </> : after < 0 ? <>
+          <button type="button" className="week-action" disabled={closeAction.pending} onClick={closeWeek}>Yes</button>
+          <button type="button" className="secondary" disabled={closeAction.pending} autoFocus onClick={dismiss}>No</button>
+        </> : failed ? <>
           <button type="button" className="week-action" onClick={dismiss}>View history</button>
           <button type="button" className="secondary" onClick={logout}>Back to login</button>
         </> : <button type="button" className="week-action" onClick={dismiss}>Done</button>}</footer>

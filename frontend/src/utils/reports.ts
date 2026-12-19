@@ -3,7 +3,8 @@ import { total, weekFee, weekLabel } from '../types/study.ts'
 
 export function rankProfiles(profiles: ProfileSummary[]) {
   return profiles.toSorted((a, b) =>
-    b.learningMinutes - a.learningMinutes || b.activeDays - a.activeDays)
+    a.rank != null && b.rank != null ? a.rank - b.rank :
+      b.learningMinutes - a.learningMinutes || b.activeDays - a.activeDays)
 }
 
 // Input is a saved record. Legacy preview profiles also have opening totals.
@@ -52,4 +53,5 @@ export function summarize(record: ProfileSummary) {
     week: weekly.at(-1)?.label ?? record.week, balanceMinutes: balance * 60 / 100 }
 }
 
-export type ReportProfile = ReturnType<typeof summarize>
+export type StorageRow = { id: string; label: string; amount: number; createdAt: string }
+export type ReportProfile = ReturnType<typeof summarize> & { storageHistory?: StorageRow[] }

@@ -1,44 +1,25 @@
-# Browser persistence and demo isolation
+# Persistence and demo isolation
 
-## Overview
+## Normal mode
 
-Each browser origin has its own localStorage. Scheme, host and port all matter. A different browser, device or Vite port can appear empty. The Phase 4 client does not synchronize records with PostgreSQL.
+The root URL and unrecognized demo values use [ApiSession](../src/ApiSession.tsx). PostgreSQL is the source of truth. The client loads profiles from REST APIs and refreshes after a successful write. A backend failure displays an error and Retry; it never falls back to localStorage or sample profiles.
 
-## Business rules
+TECHR-38 intentionally does not import, remove or change the old `chronix.v2.local` key. Old browser records will not appear in the normal app. Retain them for a separate, explicitly approved migration if one is ever needed.
 
-| Entry URL | Storage key | Initial behavior without saved data |
+## Explicit previews
+
+| Entry URL | Key | Initial behavior |
 | --- | --- | --- |
-| `/` | `chronix.v2.local` | First launch with Nova and Orion available as history after registration |
 | `/?demo=create-archive` | `chronix.v2.create-archive` | Empty Archive setup |
-| `/?demo=archive` | `chronix.v2.archive` | Four dates, 8 h learned and zero balance |
+| `/?demo=archive` | `chronix.v2.archive` | Four dates, 8 h learned and zero Storage |
 | `/?demo=menu`, `/?demo=login`, `/?demo=profile` | `chronix.v2.preview` | Same preview records, different entry screens |
+| `/?demo=history` | `chronix.v2.demo-history` | Disposable profile-history walkthrough; no ACTIVE profile initially |
 
-A recognized demo URL selects a namespace. Reopening it does not reset saved changes. An unrecognized demo value uses the local namespace. Use a fresh private session for experiments.
+[DemoSession](../src/DemoSession.tsx) reads only the selected demo key and uses [readProfiles](../src/utils/readProfiles.ts) to check nested records. No API requests are made. Old preview opening amounts are preserved. Demo writes persist only within the selected namespace and browser origin; a new private browser session starts with fresh demo fixtures. A write error warns that the changes are in memory only.
 
-## Component structure
+## Test
 
-[App](../src/App.tsx) chooses the key, seeds missing data and persists changes. [readProfiles](../src/utils/readProfiles.ts) parses and checks stored records. [Profile types](../src/types/profile.ts) and [study types](../src/types/study.ts) describe nested data. [Sample profiles](../src/mocks/profiles.ts) supply preview totals.
-
-## Data flow
-
-1. Read the selected key. A missing key allows initial records. Invalid saved data opens a blocking recovery screen.
-2. Raw profiles contain identity, status, optional Archive and weeks. Days contain tickets with integer hundredths. Legacy opening amounts use minutes.
-3. App converts older preview totals into sample weeks when needed. It subtracts the generated contributions from the opening amounts to avoid duplication.
-4. Each write serializes the raw profile array as JSON. App computes summaries for display separately. Screen and selection state are transient.
-
-## Validation rules
-
-The reader checks a nonempty array, unique IDs, known statuses, at most one ACTIVE profile, finite counters, nested record shapes and positive safe integer ticket amounts. Weeks require a completed Archive. Only the last week may be open. These checks do not enforce every form rule.
-
-## Edge cases
-
-- On read failure preserve the original value before troubleshooting. Try again rereads the key without overwriting it.
-- On write failure a warning appears and changes remain in memory. Reload can lose them. Preserve unsaved entries before leaving.
-- Use one editing tab. A later full-array write can overwrite another tab's edits. Demo records and existing user data need an explicit migration decision before Phase 5.
-
-## Testing instructions
-
-1. In a fresh private session open `/?demo=archive`. Add a ticket and reload. Expect the change to persist.
-2. Open `/?demo=create-archive` at the same origin. Expect an empty setup. Return to the Archive demo and verify the new ticket remains.
-3. For a recovery test use only a disposable private session. In browser storage tools copy the saved value of `chronix.v2.archive`, replace it with `[]` and reload. Expect Unable to load profiles and an unchanged invalid value.
-4. Restore the copied value and choose Try again. Expect the saved profile to load. Leave normal browser data untouched.
+1. On a disposable browser origin record the old key's value, open the normal app and refresh. Verify the value is unchanged and only server profiles are shown.
+2. Open `/?demo=archive` with the backend stopped. Add a ticket, reload, and confirm it remains in this demo.
+3. Open `/?demo=create-archive` or the normal URL again. The added sample ticket must not appear there.
+4. Only in the isolated preview browser, copy the demo key's value, replace it with `[]`, and reload. The recovery screen must leave the bad value unchanged. Restore the copied value and choose Try again.

@@ -18,8 +18,8 @@ Archive records prior study before the first Challenge week. It contributes to l
 ## Data flow
 
 1. A new ACTIVE profile opens a range dialog. Saving creates an Archive with an empty days list.
-2. Select a date to manage its tickets. The dialog returns updated days to ArchivePage. App replaces the selected profile's Archive and persists the raw record.
-3. Confirm Complete Archive to set `completed` and enter Challenge. [summarize](../src/utils/reports.ts) now includes the Archive total in Storage.
+2. Select a date to manage its tickets. The dialog emits a single date/ticket operation. [entries.ts](../src/api/entries.ts) calls the owning profile's endpoint with the server date/ticket ID; the client reloads the result after success.
+3. Confirm Complete Archive to POST /archive/complete. The server credits Storage in the same transaction, and the client enters Challenge only after success and refresh.
 
 ## Validation rules
 
@@ -30,7 +30,7 @@ Archive records prior study before the first Challenge week. It contributes to l
 | Ticket name | Nonblank after trimming. Editing preserves the ticket ID. |
 | Hours | Positive decimal with a leading digit and up to two decimal places. Both 1.25 and 1,25 become 125 hundredths. |
 
-[parseHours](../src/types/study.ts) rejects unsafe integers. The dialog also checks that replacing a ticket keeps the period total within the safe integer range.
+[parseHours](../src/types/study.ts) rejects unsafe integers. The dialog also checks that replacing a ticket keeps the period total within the safe integer range. The API independently validates input. For real-mode equivalents of these demo tests, see [integration verification](API_INTEGRATION.md).
 
 ## Edge cases
 

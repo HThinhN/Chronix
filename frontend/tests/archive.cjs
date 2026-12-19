@@ -19,7 +19,7 @@ async function test() {
     const button = name => page.getByRole('button', { name, exact: true })
     const click = name => button(name).click()
     const fill = (name, value) => page.locator('input[name="' + name + '"]').fill(value)
-    const balance = async value => assert.equal(await page.locator('.balance-total b').innerText(), value)
+    const balance = async value => assert.equal(await page.locator('.balance-total b, dt:text-is("Current balance") + dd').innerText(), value)
     const layout = async () => {
       for (const width of [320, 390, 768, 1051, 1366]) {
         await page.setViewportSize({ width, height: 768 })
@@ -194,7 +194,7 @@ async function test() {
     await click('Complete Archive')
     await click('Yes')
     assert(await button('Challenge').isEnabled())
-    assert.equal(await page.locator('main dd').innerText(), '8.0 h')
+    await balance('8.0 h')
     await click('Back to Archive')
     await balance('8.0 h')
     assert.equal(await button('Complete Archive').count(), 0)
@@ -204,7 +204,7 @@ async function test() {
     await click('Save changes')
     await balance('7.25 h')
     await click('Storage')
-    assert.equal(await page.locator('main dd').innerText(), '7.25 h')
+    await balance('7.25 h')
     await page.reload()
     await click('Back to Archive')
     await balance('7.25 h')
@@ -225,7 +225,7 @@ async function test() {
       await page.locator('.account-trigger').click()
       await click('Log out')
     }
-    await page.goto(url)
+    await page.goto(url + '?demo=history')
     await click('Create profile')
     await page.locator('#profile-name').fill('Local test')
     await click('Create profile')
@@ -247,7 +247,7 @@ async function test() {
     await click('Complete Archive')
     await click('Yes')
     await click('Storage')
-    assert.equal(await page.locator('dd').innerText(), '0.01 h')
+    await balance('0.01 h')
     await page.goto(url + '?demo=menu')
     await balance('21.5 h')
     await click('Archive')
@@ -260,7 +260,7 @@ async function test() {
     await page.goto(url + '?demo=login')
     await click('Login')
     await balance('19.0 h')
-    await page.goto(url)
+    await page.goto(url + '?demo=history')
     const picker = page.getByLabel('Select profile')
     const originalId = await picker.inputValue()
     assert.equal(await picker.locator('option:checked').innerText(), 'Local test')
@@ -294,7 +294,7 @@ async function test() {
     console.log('Profile history and demo isolation passed')
 
     // Only change the isolated test context, never a user browser profile.
-    const key = 'chronix.v2.local'
+    const key = 'chronix.v2.demo-history'
     const saved = await page.evaluate(key => localStorage.getItem(key), key)
     const store = value => page.evaluate(([key, data]) => localStorage.setItem(key, data), [key, value])
     const broken = JSON.parse(saved)

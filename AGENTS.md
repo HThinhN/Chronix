@@ -3,7 +3,7 @@
 ## Project and scope
 
 - Chronix is a personal study tracker that runs locally. The MVP covers profiles, Archive, study Tickets, weekly Challenge activity, Storage, and basic reports.
-- `backend/` contains Java 21, Spring Boot, Spring Data JPA, and the Maven Wrapper. The backend uses PostgreSQL, Flyway and Lombok. See backend/README.md for setup. The Phase 4 frontend currently saves profiles in browser localStorage.
+- `backend/` contains Java 21, Spring Boot, Spring Data JPA, and the Maven Wrapper. The backend uses PostgreSQL, Flyway and Lombok. See backend/README.md for setup. The Phase 5.3 frontend normally loads and writes profiles through REST APIs. Explicit previews use separate browser storage; never migrate or overwrite legacy browser data without the owner's approval.
 - `frontend/` contains React, TypeScript, and Vite. `README.md` explains local setup.
 - Use proposal v0.5 and later owner-approved decisions as the requirements baseline. The Word proposal is in the parent workspace and may be unavailable in a standalone clone. The core rules below apply in either setup. Ask the owner about any missing decision that affects behavior.
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-One Challenge follows the completed Archive. The current client represents it as an ordered list of weeks on the profile. The list position determines the week number, regardless of calendar dates.
+One Challenge follows the completed Archive. The API returns an ordered list of weeks with stable server IDs and week numbers, regardless of calendar dates.
 
 ## Business rules
 
@@ -13,13 +13,13 @@ One Challenge follows the completed Archive. The current client represents it as
 
 ## Component structure
 
-[Workspace](../src/pages/Workspace/Workspace.tsx) controls access. [Challenge and WeeklySummary](../src/pages/Workspace/Challenge.tsx) manage navigation, entry dialogs and closing. [App](../src/App.tsx) checks the transition and persists the result.
+[Workspace](../src/pages/Workspace/Workspace.tsx) controls access. [Challenge and WeeklySummary](../src/pages/Workspace/Challenge.tsx) manage navigation, entry dialogs and closing. [ApiSession](../src/ApiSession.tsx) calls the server and refreshes the workspace.
 
 ## Data flow
 
-1. New week appends a record with empty days and `closed: false`. Previous week and Next week change selection and clear the selected date.
+1. New week POSTs a date range to /weeks, returning a server-generated ID. The client reloads the list. Previous week and Next week change selection and clear the selected date.
 2. The sidebar projects a close using the current balance less later weeks' net changes and any unpaid fee for the selected week.
-3. Confirming replaces the open week with a closed copy. App compares the old and new last week, recomputes the balance and sets DEAD only on a negative open-to-closed transition.
+3. Confirming POSTs /weeks/{weekId}/close. The server returns status, balance and whether the fee was charged. The dialog displays that response, not its earlier estimate.
 
 ## Validation rules
 
@@ -27,7 +27,7 @@ Require an ACTIVE profile and completed Archive. Reuse [shared date and ticket v
 
 ## Edge cases
 
-A negative balance caused by editing an older week remains visible. The user can earn more before closing the next week. The frontend derives one fee per closed flag. Multi-tab or concurrent API writes are not protected by this flag. Phase 5 must close, charge once and update status in one database transaction.
+A negative balance caused by editing an older week remains visible. The user can earn more before closing the next week. The backend closes, charges once and updates status transactionally; repeated closes return charged=false. Demo mode simulates these rules locally. The confirmation prevents duplicate in-flight clicks.
 
 ## Testing instructions
 

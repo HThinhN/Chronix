@@ -16,15 +16,15 @@ Statistics describes the selected profile. Daily and Weekly explain its totals. 
 | Daily average | Total learning time divided by active days |
 | Weekly average | Gross learning hours in closed weeks divided by closed weeks, including empty closed weeks |
 
-Ranking sorts by learning time descending and then active days descending. Exact ties retain input order and receive consecutive positions.
+Ranking sorts by learning time descending and then active days descending. Exact ties use ascending server profile ID and receive consecutive positions. Demo mode retains input order.
 
 ## Component structure
 
-[App](../src/App.tsx) summarizes each record with [reports.ts](../src/utils/reports.ts). [Reports](../src/pages/Workspace/Reports.tsx) switches Daily, Weekly and Ranking views. [Ranking](../src/pages/Login/Ranking.tsx) is shared with [Login](../src/pages/Login/Login.tsx).
+[ApiSession](../src/ApiSession.tsx) loads server statistics and ranking through [model.ts](../src/api/model.ts); [reports.ts](../src/utils/reports.ts) computes summaries only in demos. [Reports](../src/pages/Workspace/Reports.tsx) switches Daily, Weekly and Ranking views. [Ranking](../src/pages/Login/Ranking.tsx) is shared with [Login](../src/pages/Login/Login.tsx).
 
 ## Data flow
 
-Group nonempty dates by date string. Sum ticket counts and hundredths across matching dates. Sort daily rows newest first. Weekly rows use reverse creation order and show gross hours, fee, net change and status. Rank a sorted copy of profiles to preserve the login picker order.
+GET /statistics returns totals, distinct nonempty dates, averages and weekly rows newest first. GET /api/ranking provides global rank order. The client maps decimal values into hundredths for display and preserves the separate picker order.
 
 ## Validation rules
 

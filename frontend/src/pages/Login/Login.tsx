@@ -1,3 +1,4 @@
+import { useAction } from '../../api/useAction'
 import Ranking from './Ranking'
 import Button from '../../components/common/Button/Button'
 import type { ProfileSummary } from '../../types/profile'
@@ -9,7 +10,7 @@ interface LoginProps {
   profiles: ProfileSummary[]
   selected: ProfileSummary
   onSelect: (id: string) => void
-  onLogin: () => void
+  onLogin: () => void | Promise<void>
 }
 
 function Statistics({ profiles, selected }: {
@@ -38,6 +39,7 @@ function Statistics({ profiles, selected }: {
 
 export default function Login({ canRegister, onRegister, profiles, selected, onSelect, onLogin }: LoginProps) {
 
+  const action = useAction()
   return (
     <main className="login-page">
       <section className="login-panel login-controls" aria-labelledby="login-title">
@@ -45,19 +47,20 @@ export default function Login({ canRegister, onRegister, profiles, selected, onS
         <img className="login-avatar" src={selected.avatar} alt={selected.name} />
         <form onSubmit={event => {
           event.preventDefault()
-          onLogin()
+          void action.run(onLogin)
         }}>
           <div className="login-picker">
             <label htmlFor="login-profile">Select profile</label>
-            <select id="login-profile" value={selected.id}
+            <select disabled={action.pending} id="login-profile" value={selected.id}
               onChange={event => onSelect(event.target.value)}>
               {profiles.map(profile => (
                 <option key={profile.id} value={profile.id}>{profile.name}</option>
               ))}
             </select>
           </div>
-          <Button type="submit">Login</Button>
-          <Button disabled={!canRegister} onClick={onRegister}>Create profile</Button>
+          <Button type="submit" disabled={action.pending}>{action.pending ? 'Loading...' : 'Login'}</Button>
+          {action.error && <p role="alert">{action.error}</p>}
+          <Button disabled={!canRegister || action.pending} onClick={onRegister}>Create profile</Button>
           <p className="login-hint"><span aria-hidden="true">ⓘ</span> Only one active profile is allowed.</p>
         </form>
       </section>

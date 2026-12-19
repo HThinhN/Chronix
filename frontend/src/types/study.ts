@@ -5,6 +5,7 @@ export interface Ticket {
 }
 
 export interface StudyDay {
+  id?: string
   date: string
   tickets: Ticket[]
 }
@@ -53,6 +54,7 @@ export function sampleArchive(completed: boolean): Archive {
 }
 
 export interface Week {
+  id?: string
   start: string
   end: string
   days: StudyDay[]
@@ -62,6 +64,8 @@ export interface Week {
 export function weekLabel(index: number) {
   return 'Week ' + String(index + 1).padStart(2, '0')
 }
+
+export interface CloseOutcome { balance: number; status: 'ACTIVE' | 'DEAD' | 'DELETED'; charged: boolean }
 
 export const weekFee = 1000
 

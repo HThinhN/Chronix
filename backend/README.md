@@ -1,6 +1,6 @@
 # Chronix backend
 
-TECHR-37 adds the [business API](docs/API.md). The React client still uses browser storage.
+TECHR-37 adds the [business API](docs/API.md). TECHR-38 connects the normal React client to these endpoints; see [frontend integration](../frontend/docs/API_INTEGRATION.md).
 
 ## Local setup
 
