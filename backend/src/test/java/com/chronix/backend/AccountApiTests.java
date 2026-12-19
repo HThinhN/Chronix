@@ -16,6 +16,30 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class AccountApiTests {
     @Test
+    void permanentDeleteRequiresDeletedAndUsesDependencyOrder() throws Exception {
+        var repo = mock(AccountRepository.class);
+        var mvc = MockMvcBuilders.standaloneSetup(new AccountController(new Accounts(repo))).build();
+        var profile = new Account();
+        when(repo.findOneById(1)).thenReturn(Optional.of(profile));
+        for (String status : new String[]{"ACTIVE", "DEAD"}) {
+            profile.setStatus(status);
+            mvc.perform(delete("/api/accounts/1/permanent")).andExpect(status().isForbidden());
+        }
+        verify(repo, never()).deleteStorageHistory(anyLong());
+        profile.setStatus("DELETED");
+        mvc.perform(delete("/api/accounts/1/permanent")).andExpect(status().isNoContent());
+        var order = inOrder(repo);
+        order.verify(repo).deleteStorageHistory(1);
+        order.verify(repo).deleteStudyDates(1);
+        order.verify(repo).deleteArchive(1);
+        order.verify(repo).deleteWeeks(1);
+        order.verify(repo).delete(profile);
+        order.verify(repo).flush();
+        when(repo.findOneById(1)).thenReturn(Optional.empty());
+        mvc.perform(delete("/api/accounts/1/permanent")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void deletePreservesSelectionAndBlocksFurtherChanges() throws Exception {
         var repo = mock(AccountRepository.class);
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(new Accounts(repo))).build();

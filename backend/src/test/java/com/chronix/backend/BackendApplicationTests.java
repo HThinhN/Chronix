@@ -50,6 +50,79 @@ class BackendApplicationTests {
     @Autowired Ledger ledger;
     @Autowired CloseWeek closer;
     @Autowired Reports reports;
+    @Autowired com.chronix.backend.account.Accounts accountService;
+    @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
+
+    @Test
+    void permanentlyDeletesOnlyTargetHistoryAndReleasesName() {
+        long other = jdbc.queryForObject("insert into accounts(name,avatar,status) values ('Keep36','x','DEAD') returning id", Long.class);
+        long otherArchive = jdbc.queryForObject("insert into archives(account_id,start_date,end_date) values (?,current_date,current_date) returning id", Long.class, other);
+        long otherDay = jdbc.queryForObject("insert into study_dates(archive_id,study_date) values (?,current_date) returning id", Long.class, otherArchive);
+        jdbc.update("insert into tickets(study_date_id,name,hours) values (?,'Keep',2)", otherDay);
+        long id = register("Remove36").getId();
+        LocalDate date = LocalDate.of(2026, 12, 1);
+        var range = new PeriodRange(date, date.plusDays(6));
+        archives.save(id, range);
+        long archive = archives.get(id).getId();
+        long day = entries.create(id, null, date).getId();
+        long ticket = entries.save(id, day, null, "SQL", new BigDecimal("8.00")).getId();
+        archives.complete(id);
+        long week = weeks.create(id, range).getId();
+        long weekDay = entries.create(id, week, date).getId();
+        long weekTicket = entries.save(id, weekDay, null, "Java", new BigDecimal("2.00")).getId();
+        closer.close(id, week);
+        accountService.delete(id);
+        assertFalse(ledger.statement(id).history().isEmpty());
+        accountService.permanentlyDelete(id);
+        entityManager.clear();
+        assertTrue(accounts.findById(id).isEmpty());
+        assertEquals(0L, jdbc.queryForObject("select count(*) from storage_transactions where account_id = ?", Long.class, id));
+        assertEquals(0L, jdbc.queryForObject("select count(*) from archives where id = ?", Long.class, archive));
+        assertEquals(0L, jdbc.queryForObject("select count(*) from challenge_weeks where id = ?", Long.class, week));
+        assertEquals(0L, jdbc.queryForObject("select count(*) from study_dates where id in (?,?)", Long.class, day, weekDay));
+        assertEquals(0L, jdbc.queryForObject("select count(*) from tickets where id in (?,?)", Long.class, ticket, weekTicket));
+        assertEquals(1L, jdbc.queryForObject("select count(*) from tickets where study_date_id = ?", Long.class, otherDay));
+        assertTrue(accounts.findById(other).isPresent());
+        assertTrue(reports.ranking().stream().noneMatch(row -> row.id() == id));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> accountService.get(id));
+        var replacement = accountService.register(" remove36 ", "default");
+        assertNotEquals(id, replacement.getId());
+        assertEquals(0, reports.report(replacement.getId()).tickets());
+    }
+
+    @Test
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void rollsBackFailedPermanentDeletionAndSupportsEmptyProfile() {
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        String name = "Rollback36-" + java.util.UUID.randomUUID();
+        long id = tx.execute(status -> {
+            long profile = accountService.register(name, "default").getId();
+            var date = LocalDate.of(2026, 12, 1);
+            archives.save(profile, new PeriodRange(date, date));
+            long day = entries.create(profile, null, date).getId();
+            entries.save(profile, day, null, "Rollback", BigDecimal.ONE);
+            archives.complete(profile);
+            accountService.delete(profile);
+            return profile;
+        });
+        try {
+            // Force a real database failure at the final account DELETE, after child deletes.
+            assertThrows(DataIntegrityViolationException.class, () -> tx.executeWithoutResult(status -> {
+                jdbc.execute("create table techr36_rollback_guard (account_id bigint references accounts(id))");
+                jdbc.update("insert into techr36_rollback_guard values (?)", id);
+                accountService.permanentlyDelete(id);
+            }));
+            assertEquals("DELETED", accountService.get(id).getStatus());
+            assertEquals(1L, jdbc.queryForObject("select count(*) from storage_transactions where account_id = ?", Long.class, id));
+            assertEquals(1L, jdbc.queryForObject("select count(*) from tickets t join study_dates d on t.study_date_id=d.id join archives a on d.archive_id=a.id where a.account_id=?", Long.class, id));
+        } finally {
+            accountService.permanentlyDelete(id);
+        }
+        long empty = accountService.register(name, "default").getId();
+        accountService.delete(empty);
+        accountService.permanentlyDelete(empty);
+        assertTrue(accounts.findById(empty).isEmpty());
+    }
 
     @Test
     void ledgerMatchesReportsAfterCorrectionsAndRepeatedClose() {

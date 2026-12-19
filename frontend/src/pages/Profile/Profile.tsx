@@ -15,10 +15,11 @@ function Trash() {
   </svg>
 }
 
-export default function Profile({ profile, onBack, onDelete }: {
+export default function Profile({ profile, onBack, onDelete, onPermanentDelete }: {
   profile: ProfileSummary
   onBack: () => void
   onDelete: () => void | Promise<void>
+  onPermanentDelete: () => void | Promise<void>
 }) {
   const action = useAction()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -54,23 +55,24 @@ export default function Profile({ profile, onBack, onDelete }: {
         <footer>
           {active ? <p>After deletion, you can still log in to view your history.</p> :
             <p>{deleted ? 'Profile deleted.' : 'Challenge failed.'} Read-only mode. <span>View history only</span></p>}
-          {!deleted && <button className="danger" disabled={!active} onClick={() => {
+          <button className="danger" disabled={!active && !deleted} onClick={() => {
             dialog.current?.showModal()
             cancelButton.current?.focus()
           }}>
-            <Trash />Delete Account
-          </button>}
+            <Trash />{deleted ? 'Permanently Delete Account' : 'Delete Account'}
+          </button>
         </footer>
-        {active && (
+        {(active || deleted) && (
           <dialog onCancel={event => { if (action.pending) event.preventDefault() }} ref={dialog} aria-labelledby="delete-heading" aria-describedby="delete-question">
             <Trash />
-            <h2 id="delete-heading">Delete Account</h2>
-            <p id="delete-question">Are you sure you want to delete {profile.name}?</p>
-            <small>You can still log in to view your history, but you can't continue the challenge.</small>
+            <h2 id="delete-heading">{deleted ? 'Permanently Delete Account' : 'Delete Account'}</h2>
+            <p id="delete-question">Are you sure you want to {deleted ? 'permanently ' : ''}delete {profile.name}?</p>
+            <small>{deleted ? 'All Archive, Challenge, dates, tickets and Storage history will be removed. This cannot be undone.' : "You can still log in to view your history, but you can't continue the challenge."}</small>
             {action.error && <p role="alert">{action.error}</p>}
-            <div>
-              <button disabled={action.pending} className="danger" onClick={() => void action.run(onDelete)}>Yes</button>
-              <button disabled={action.pending} ref={cancelButton} onClick={() => dialog.current?.close()}>No</button>
+            <div className={deleted ? 'permanent-actions' : undefined}>
+              {deleted && <button disabled={action.pending} ref={cancelButton} onClick={() => dialog.current?.close()}>Cancel</button>}
+              <button disabled={action.pending} className="danger" onClick={() => void action.run(deleted ? onPermanentDelete : onDelete)}>{deleted ? 'Delete Permanently' : 'Yes'}</button>
+              {!deleted && <button disabled={action.pending} ref={cancelButton} onClick={() => dialog.current?.close()}>No</button>}
             </div>
           </dialog>
         )}

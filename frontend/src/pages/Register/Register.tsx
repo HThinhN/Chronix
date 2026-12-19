@@ -20,7 +20,7 @@ function validateName(name: string, history: Profile[]) {
   const key = nameKey(name)
   if (!key) return 'Enter a profile name.'
   if (history.some(profile => nameKey(profile.name) === key)) {
-    return 'This name is already taken. Names of deleted or failed profiles cannot be reused.'
+    return 'This name is already taken. Names remain reserved until a profile is permanently deleted.'
   }
   return ''
 }

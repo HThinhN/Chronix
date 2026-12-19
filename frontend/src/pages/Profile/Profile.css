@@ -91,6 +91,8 @@
 .profile-card dialog small { color: #c5d5ea; }
 .profile-card dialog div { display: flex; gap: .7em; margin-top: 1em; }
 .profile-card dialog button { flex: 1; }
+.profile-card footer .danger, .profile-card dialog .permanent-actions button { white-space: normal; }
+.profile-card dialog .permanent-actions { flex-wrap: wrap; }
 .profile-card dialog .danger:enabled { background: #cd2846; color: white; border-color: #ff5870; }
 
 @media (max-width: 800px) {

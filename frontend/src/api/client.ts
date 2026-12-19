@@ -48,6 +48,7 @@ export const api = {
   account: (id: string) => request<AccountDto>(account(id)),
   register: (body: { name: string; avatar: string }) => request<AccountDto>('/accounts', 'POST', body),
   deleteAccount: (id: string) => request<AccountDto>(account(id), 'DELETE'),
+  permanentlyDeleteAccount: (id: string) => request<void>(account(id) + '/permanent', 'DELETE'),
   archive: (id: string) => request<ArchiveDto>(account(id) + '/archive'),
   saveArchive: (id: string, body: RangeInput) => request<ArchiveDto>(account(id) + '/archive', 'PUT', body),
   completeArchive: (id: string) => request<ArchiveDto>(account(id) + '/archive/complete', 'POST'),

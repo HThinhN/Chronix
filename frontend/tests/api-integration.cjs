@@ -18,7 +18,7 @@ async function test() {
     })
     const requests = []
     const accounts = [], weeks = [], dates = [], history = []
-    let archive, next = 10, unavailable = true, rejectTicket = false
+    let archive, next = 10, nextAccount = 1, unavailable = true, rejectTicket = false, rejectPermanent = false
     const acct = () => accounts[0]
     const period = weekId => dates.filter(d => d.date.weekId === weekId)
     const sum = rows => rows.flatMap(d => d.tickets).reduce((s, t) => s + Math.round(Number(t.hours) * 100), 0)
@@ -68,13 +68,20 @@ async function test() {
       }
       if (p.length === 1) {
         if (method === 'GET') return respond(accounts)
-        const a = { id: 1, ...body, status: 'ACTIVE', deletedOn: null }
+        const a = { id: nextAccount++, ...body, status: 'ACTIVE', deletedOn: null }
         accounts.push(a)
         return respond(a, 201)
       }
       if (p.length === 2) {
         if (method === 'DELETE') Object.assign(acct(), { status: 'DELETED', deletedOn: '2026-12-19' })
         return respond(acct())
+      }
+      if (p[2] === 'permanent' && method === 'DELETE') {
+        if (rejectPermanent) { rejectPermanent = false; return respond({ detail: 'Test deletion conflict' }, 409) }
+        const index = accounts.findIndex(a => a.id === Number(p[1]) && a.status === 'DELETED')
+        if (index < 0) return respond({ detail: 'Not permitted' }, 403)
+        accounts.splice(index, 1)
+        return respond(null, 204)
       }
       if (p[2] === 'archive') {
         if (method === 'PUT') { archive = { id: 2, completed: false, ...archive, ...body }; return respond(archive) }
@@ -165,6 +172,28 @@ async function test() {
     await click('Create profile')
     await page.locator('#profile-name').fill(' delete38 ')
     assert(await button('Create profile').isDisabled())
+    await click('Cancel')
+    await click('Login')
+    await page.locator('.account-trigger').click()
+    await click('Profile')
+    await click('Permanently Delete Account')
+    await click('Cancel')
+    assert.equal(requests.filter(r => r.path.endsWith('/permanent')).length, 0)
+    await click('Permanently Delete Account')
+    rejectPermanent = true
+    await click('Delete Permanently')
+    await page.getByText('Test deletion conflict', { exact: true }).waitFor()
+    assert.equal(acct().status, 'DELETED')
+    await click('Delete Permanently')
+    await page.getByRole('heading', { name: 'Welcome to Chronix.' }).waitFor()
+    assert.equal(accounts.length, 0)
+    await page.reload()
+    await click('Create profile')
+    await page.locator('#profile-name').fill(' delete38 ')
+    assert(await button('Create profile').isEnabled())
+    await click('Create profile')
+    await page.getByRole('button', { name: 'Login', exact: true }).waitFor()
+    assert.notEqual(acct().id, 1)
     // Reset only the intercepted fixture for the second independent scenario.
     accounts.length = 0
     await page.reload()
@@ -249,6 +278,9 @@ async function test() {
     await click('Login')
     await page.getByText('View history only', { exact: true }).waitFor()
     assert.equal(await button('New week').count(), 0)
+    await page.locator('.account-trigger').click()
+    await click('Profile')
+    assert.equal(await button('Permanently Delete Account').count(), 0)
     assert.equal(await page.evaluate(() => localStorage.getItem('chronix.v2.local')), 'legacy sentinel (not valid JSON)')
     const writes = requests.filter(r => r.method !== 'GET')
     assert.equal(writes.filter(r => r.path.endsWith('/close')).length, 2)

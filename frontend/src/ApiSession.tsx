@@ -33,6 +33,8 @@ export default function ApiSession() {
     try {
       const [directory, profile] = await Promise.all([loadDirectory(), id ? loadProfile(id) : undefined])
       setProfiles(directory)
+      select(current => directory.some(profile => profile.id === current) ? current
+        : directory.find(profile => profile.status === 'ACTIVE')?.id ?? directory[0]?.id)
       setDetail(profile)
     } catch (error) {
       // A write may already have committed. Do not leave editable stale data on screen.
@@ -88,6 +90,9 @@ export default function ApiSession() {
       onLogout={() => { setDetail(undefined); setScreen('login') }}
       onDelete={async () => {
         await change(() => api.deleteAccount(detail.id))
+        setScreen('login')
+      }} onPermanentDelete={async () => {
+        await change(() => api.permanentlyDeleteAccount(detail.id))
         setScreen('login')
       }} />
   </div>

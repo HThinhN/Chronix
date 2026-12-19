@@ -55,7 +55,7 @@ For each substantial task, such as a feature, project phase, or major document r
 
 ## Product rules
 
-- Only one profile can be `ACTIVE` at a time. Deletion changes it to `DELETED` and preserves history. Both `DEAD` and `DELETED` profiles can log in to view history only. Their names remain reserved.
+- Only one profile can be `ACTIVE` at a time. Soft deletion changes it to `DELETED` and preserves history. Both `DEAD` and `DELETED` profiles can log in to view history only, except that `DELETED` can permanently delete the selected profile after confirmation. Permanent deletion removes all its live database history atomically and releases its name; normal registration constraints still apply. `ACTIVE` and `DEAD` cannot be permanently deleted. Existing backups are not modified. Login is local profile selection, not authentication.
 - The user completes Archive manually. Archive hours count toward Storage only after completion. Later edits recalculate the Archive contribution without counting it twice.
 - Each profile has one Challenge after Archive. The Challenge lasts until the profile becomes `DEAD`. The user creates and closes each week manually. A week is either open or closed.
 - Dates are user-entered records. Keep the agreed flexibility, including end dates earlier than start dates and dates outside a related record's range. Calendar dates never close weeks or charge Storage.

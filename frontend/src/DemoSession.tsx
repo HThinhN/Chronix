@@ -79,7 +79,8 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
   const profiles = records.map(summarize)
   const [selectedId, setSelectedId] = useState<string | null>(() =>
     records.find(profile => profile.status === 'ACTIVE')?.id ??
-    records.find(profile => !previousProfiles.some(mock => mock.id === profile.id))?.id ?? null)
+    records.find(profile => !previousProfiles.some(mock => mock.id === profile.id))?.id ??
+    (previousProfiles.every(mock => records.some(profile => profile.id === mock.id)) ? null : records[0]?.id ?? null))
   const [screen, setScreen] = useState<Screen>(!selectedId ? 'welcome'
     : demo === 'profile' ? 'profile' : archiveDemo || demo === 'menu' ? 'workspace' : 'login')
   const selected = profiles.find(profile => profile.id === selectedId)
@@ -122,11 +123,22 @@ function ProfileSession({ initial }: { initial: ProfileSummary[] }) {
     setScreen('login')
   }
 
+  function permanentlyDeleteProfile() {
+    if (selected?.status !== 'DELETED') throw new Error('Only DELETED profiles can be permanently deleted.')
+    const next = records.filter(profile => profile.id !== selected.id)
+    // A destructive demo action must persist successfully before changing the screen.
+    try { localStorage.setItem(key, JSON.stringify(next)) }
+    catch { throw new Error('Unable to save the deletion. Browser storage has not been changed.') }
+    setRecords(next)
+    setSelectedId(next.find(profile => profile.status === 'ACTIVE')?.id ?? next[0]?.id ?? null)
+    setScreen(next.length ? 'login' : 'welcome')
+  }
+
   if (selected && (screen === 'workspace' || screen === 'profile')) {
     return (
       <div className="app">
         <Workspace profiles={profiles} key={selected.id} onWeeks={updateWeeks} onArchive={updateArchive} profile={selected} openProfile={screen === 'profile'}
-          onLogout={() => setScreen('login')} onDelete={deleteProfile} />
+          onLogout={() => setScreen('login')} onDelete={deleteProfile} onPermanentDelete={permanentlyDeleteProfile} />
       </div>
     )
   }
