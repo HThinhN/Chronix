@@ -14,6 +14,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WeekController {
     private final Weeks weeks;
+    private final CloseWeek closeWeek;
+
+    @PostMapping("/{weekId}/close")
+    public CloseWeek.Result close(@PathVariable long id, @PathVariable long weekId) {
+        return closeWeek.close(id, weekId);
+    }
 
     @GetMapping
     public List<ChallengeWeek> list(@PathVariable long id) {

@@ -48,6 +48,11 @@ public class Ledger {
         append(id, day.getArchiveId(), day.getWeekId(), kind, delta);
     }
 
+    public BigDecimal charge(long id, long weekId) {
+        append(id, null, weekId, "WEEKLY_FEE", BigDecimal.TEN.negate());
+        return transactions.balance(id);
+    }
+
     private void append(long id, Long archive, Long week, String kind, BigDecimal amount) {
         var row = new StorageTransaction();
         row.setAccountId(id);
