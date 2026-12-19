@@ -25,3 +25,9 @@ node tests/api-integration.cjs
 ```
 
 A successful build does not verify runtime behavior. A successful browser contract fixture does not verify the server/database. Follow the [real-mode manual acceptance cases](API_INTEGRATION.md#acceptance-and-manual-verification) with both servers running. Record actual results and any unavailable checks. Use only disposable local records.
+
+## Live integration test (TECHR-40)
+
+Follow the [isolated test setup](../../backend/docs/PHASE_5_4_TESTING.md#browser-end-to-end)
+before executing tests/live-integration.cjs. This test connects to the real backend
+on 8081 and checks its database identity; it never substitutes API fixtures.
