@@ -3,7 +3,8 @@ import { total, weekFee, weekLabel } from '../types/study.ts'
 
 export function rankProfiles(profiles: ProfileSummary[]) {
   return profiles.toSorted((a, b) =>
-    b.learningMinutes - a.learningMinutes || b.activeDays - a.activeDays)
+    a.rank != null && b.rank != null ? a.rank - b.rank :
+      b.learningMinutes - a.learningMinutes || b.activeDays - a.activeDays)
 }
 
 // Input is a saved record. Legacy preview profiles also have opening totals.

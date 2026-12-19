@@ -16,4 +16,6 @@ export interface ProfileSummary extends Profile {
   deletedOn?: string
   activeDays: number
   learningMinutes: number
+  learningUnits?: number
+  rank?: number
 }
