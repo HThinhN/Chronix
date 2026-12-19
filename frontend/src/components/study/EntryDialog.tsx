@@ -3,6 +3,7 @@ import { dateLabel, hours, parseHours, total, type StudyDay, type Ticket } from 
 
 import type { StudyChange } from '../../api/entries'
 import { useAction } from '../../api/useAction'
+import { createId } from '../../utils/createId'
 import TicketIcon from './TicketIcon'
 import { Calendar } from './StudyDays'
 
@@ -127,7 +128,7 @@ export default function EntryDialog({ entry, days, close, saveDays, saveRange, a
         { kind: 'save-date', day: entry.day, date })
     }
     if (!units) return
-    const item = { id: ticket?.id ?? crypto.randomUUID(), name: values.name.trim(), hundredths: units }
+    const item = { id: ticket?.id ?? createId(), name: values.name.trim(), hundredths: units }
     const current = entry.day.tickets
     const tickets = ticket ? current.map(t => t === ticket ? item : t) : [...current, item]
     const next = days.map(d => d === entry.day ? { ...d, tickets } : d)

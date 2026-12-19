@@ -19,8 +19,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:" + environment.frontendPort,
-                        "http://127.0.0.1:" + environment.frontendPort)
+                .allowedOrigins(environment.frontendOrigins())
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE")
                 .exposedHeaders("X-Chronix-Environment");
     }

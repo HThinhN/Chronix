@@ -11,7 +11,7 @@ async function test() {
     page.setDefaultTimeout(8000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    const url = 'http://localhost:5173/'
+    const url = 'http://chronix.localhost:4173/'
     await page.route(url + '**', route => {
       const file = new URL(route.request().url()).pathname
       return route.fulfill({ path: path.join(__dirname, '../dist', file === '/' ? 'index.html' : file) })
@@ -55,7 +55,7 @@ async function test() {
       const p = u.pathname.split('/').filter(Boolean).slice(1)
       const body = req.postDataJSON()
       const respond = (value, status = 200) => route.fulfill({ status, headers: {
-        'access-control-allow-origin': 'http://localhost:5173',
+        'access-control-allow-origin': 'http://chronix.localhost:4173',
         'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
         'access-control-allow-headers': 'content-type,x-chronix-environment',
         'access-control-expose-headers': 'X-Chronix-Environment',

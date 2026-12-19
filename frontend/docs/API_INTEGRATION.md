@@ -6,14 +6,14 @@ The production path for local use is React → HTTP REST API → Spring Boot →
 
 ## Setup
 
-Start PostgreSQL using the [backend setup](../../backend/README.md). From `backend/` run `.\mvnw.cmd spring-boot:run` and wait for [health](http://127.0.0.1:8080/actuator/health) to report UP. In a separate terminal from `frontend/`:
+Start PostgreSQL using the [backend setup](../../backend/README.md). From `backend/` run `.\mvnw.cmd spring-boot:run` and wait for [health](http://127.0.0.1:8082/actuator/health) to report UP. In a separate terminal from `frontend/`:
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Open http://localhost:5173/ (not a demo URL). DEV backend origin: http://127.0.0.1:8082. PROD uses 8080 and E2E uses 8081. The frontend sends its mode in X-Chronix-Environment; the backend rejects mismatches and allows only the matching frontend port. See [TECHR-39](../../backend/docs/TECHR_39_ENVIRONMENTS.md).
+Open http://chronix-dev/ (not a demo URL). DEV backend origin: http://127.0.0.1:8082. PROD uses http://chronix/ with backend port 8080. Short addresses route /api through the local proxy to the matching backend; direct URLs use their configured loopback API origins. E2E uses backend port 8081. The frontend sends its mode in X-Chronix-Environment; the backend rejects mismatches and allows only the matching frontend origins (hostname and port). See [TECHR-39](../../backend/docs/TECHR_39_ENVIRONMENTS.md) and [TECHR-42](../../backend/docs/TECHR_42_LOCAL_URLS.md).
 
 ## Components and requests
 

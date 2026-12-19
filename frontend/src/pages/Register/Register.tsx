@@ -4,6 +4,7 @@ import Input from '../../components/common/Input/Input'
 import type { Profile } from '../../types/profile'
 import { useAction } from '../../api/useAction'
 import { avatars } from '../../assets/avatars'
+import { createId } from '../../utils/createId'
 import './Register.css'
 
 interface RegisterProps {
@@ -63,7 +64,7 @@ export default function Register({ history, onCancel, onCreate }: RegisterProps)
     event.preventDefault()
     setTouched(true)
     if (error || loading || action.pending) return
-    void action.run(() => onCreate({ id: crypto.randomUUID(), name: name.trim(), avatar, status: 'ACTIVE' }))
+    void action.run(() => onCreate({ id: createId(), name: name.trim(), avatar, status: 'ACTIVE' }))
   }
 
   return (

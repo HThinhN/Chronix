@@ -27,7 +27,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the [frontend](http://localhost:5173) and check [backend health](http://127.0.0.1:8082/actuator/health). The DEV API origin is http://127.0.0.1:8082; see [integration setup and verification](frontend/docs/API_INTEGRATION.md).
+Open the [frontend](http://chronix-dev) after the [one-time short URL setup](backend/docs/TECHR_42_LOCAL_URLS.md), or use http://localhost:5173 without the proxy. Check [backend health](http://127.0.0.1:8082/actuator/health). The DEV backend listens on http://127.0.0.1:8082; see [integration setup and verification](frontend/docs/API_INTEGRATION.md).
 
 For Phase 5 release checks, use the [isolated integration verification guide](backend/docs/PHASE_5_4_TESTING.md).
 
@@ -43,9 +43,13 @@ database and the explicitly selected prod profile with a built frontend.
 
 | Environment | Frontend | Backend |
 | --- | --- | --- |
-| DEV | [http://localhost:5173](http://localhost:5173) | [http://127.0.0.1:8082](http://127.0.0.1:8082) |
-| PROD | [http://localhost:4173](http://localhost:4173) | [http://127.0.0.1:8080](http://127.0.0.1:8080) |
+| DEV | [http://chronix-dev](http://chronix-dev) | [http://127.0.0.1:8082](http://127.0.0.1:8082) |
+| PROD | [http://chronix](http://chronix) | [http://127.0.0.1:8080](http://127.0.0.1:8080) |
 | TEST (E2E) | [http://localhost:5174](http://localhost:5174) | [http://127.0.0.1:8081](http://127.0.0.1:8081) |
+
+The short frontend URLs are local-only addresses (TECHR-42).
+For short URLs, configure Windows hosts once and run `.\scripts\local-proxy.ps1 -Action Start` from the repository root. The proxy runs in the background; use `-Action Status` or `-Action Stop` to manage it. No automatic startup is installed.
+Without the proxy, use http://chronix-dev.localhost:5173 or http://chronix.localhost:4173; the original localhost URLs also remain available. See [named URL verification](backend/docs/TECHR_42_LOCAL_URLS.md).
 
 Clear obsolete VITE_API_BASE_URL overrides before starting Vite or building
 the PROD frontend; the selected mode supplies the correct default API origin.

@@ -11,9 +11,11 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the URL printed by Vite, normally [localhost:5173](http://localhost:5173/). Normal records follow the configured API/database, not the browser origin. For a disposable walkthrough, open [the Archive demo](http://localhost:5173/?demo=archive) in a fresh private browser session. Complete the 8 h Archive, create a week, add 2 h and close it. The balance should be 0 h and the profile should remain ACTIVE.
+Open [chronix-dev](http://chronix-dev/) after following the one-time hosts and proxy setup in [TECHR-42](../backend/docs/TECHR_42_LOCAL_URLS.md) (the direct loopback URL printed by Vite also works). Normal records follow the configured API/database, not the browser origin. For a disposable walkthrough, open [the Archive demo](http://chronix-dev/?demo=archive) in a fresh private browser session. Complete the 8 h Archive, create a week, add 2 h and close it. The balance should be 0 h and the profile should remain ACTIVE. Built PROD uses [chronix](http://chronix/); see [TECHR-42](../backend/docs/TECHR_42_LOCAL_URLS.md).
 
 ## Feature guide
+
+The browser tab uses the shared Chronix clock logo as its favicon in DEV and PROD; the environment-specific tab titles remain unchanged. If an old icon is cached, refresh the tab after rebuilding the PROD frontend.
 
 | Start here | Question |
 | --- | --- |
