@@ -65,6 +65,8 @@ export function weekLabel(index: number) {
   return 'Week ' + String(index + 1).padStart(2, '0')
 }
 
+export interface CloseOutcome { balance: number; status: 'ACTIVE' | 'DEAD' | 'DELETED'; charged: boolean }
+
 export const weekFee = 1000
 
 export function weekNet(week: Week) {

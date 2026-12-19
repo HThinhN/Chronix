@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, ApiError, errorMessage } from './api/client'
 import ApiStatus from './api/ApiStatus'
 import { applyStudyChange } from './api/entries'
-import { loadDirectory, loadProfile } from './api/model'
+import { loadDirectory, loadProfile, toUnits } from './api/model'
 import type { ProfileSummary } from './types/profile'
 import type { ReportProfile } from './utils/reports'
 import Header from './components/layout/Header/Header'
@@ -79,7 +79,10 @@ export default function ApiSession() {
           if (!previous.id) throw new Error('Missing server week ID. Refresh and try again.')
           const weekId = previous.id
           if (studyChange) await change(() => applyStudyChange(id, studyChange, weekId), id)
-          else await change(() => api.editWeek(id, weekId, range), id)
+          else if (next.closed && !previous.closed) {
+            const result = await change(() => api.closeWeek(id, weekId), id)
+            return { balance: toUnits(result.balance), status: result.status, charged: result.charged }
+          } else await change(() => api.editWeek(id, weekId, range), id)
         }
       }}
       onLogout={() => { setDetail(undefined); setScreen('login') }}
