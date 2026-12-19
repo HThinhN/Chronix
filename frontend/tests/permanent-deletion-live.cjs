@@ -28,7 +28,7 @@ async function run() {
     page.setDefaultTimeout(20000)
     await page.route('**/api/**', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
     const click = name => page.getByRole('button', { name, exact: true }).click()
-    await page.goto('http://localhost:5173/')
+    await page.goto('http://localhost:5174/')
     await page.locator('#login-profile').selectOption(String(target.id))
     await click('Login')
     await page.locator('.account-trigger').click()

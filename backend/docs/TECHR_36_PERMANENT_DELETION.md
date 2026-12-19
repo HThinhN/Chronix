@@ -10,11 +10,11 @@ Scope: live application data only, not existing backups. The local application d
 
 From `backend/`, run `./mvnw.cmd test`. Database tests use `chronix_test`, verify its identity, and include scoped deletion with Archive and Challenge data, name reuse, and rollback on a foreign-key failure at the last delete. From `frontend/`, run `npm.cmd run lint`, `npm.cmd run build`, `node --test tests/reports.test.mjs` and `node tests/api-integration.cjs` (Playwright and Chrome required).
 
-For live checking, follow the isolated server setup in [Phase 5.4](PHASE_5_4_TESTING.md). Verify the actual database and role at http://127.0.0.1:8081/actuator/info before any writes. Set `VITE_API_BASE_URL=http://127.0.0.1:8081` in the frontend server terminal and `CHRONIX_TEST_RUN=1` in the test terminal. From `frontend/`, run `node tests/permanent-deletion-live.cjs`. It creates one uniquely named disposable profile, populates Archive and Challenge, checks rejection of an ACTIVE deletion, deletes through the UI, and re-registers the name with a new ID and empty history. The replacement is cleaned up by the script. If interrupted, inspect the printed disposable name and clean up ONLY that profile; never delete real data or reset tables.
+For live checking, follow the isolated server setup in [Phase 5.4](PHASE_5_4_TESTING.md). Verify the actual database and role at http://127.0.0.1:8081/actuator/info before any writes. Run `npm.cmd run dev:e2e` in the frontend server terminal and `CHRONIX_TEST_RUN=1` in the test terminal. From `frontend/`, run `node tests/permanent-deletion-live.cjs`. It creates one uniquely named disposable profile, populates Archive and Challenge, checks rejection of an ACTIVE deletion, deletes through the UI, and re-registers the name with a new ID and empty history. The replacement is cleaned up by the script. If interrupted, inspect the printed disposable name and clean up ONLY that profile; never delete real data or reset tables.
 
 ### Manual acceptance
 
-Use http://localhost:5173/ configured for port 8081 and http://127.0.0.1:8081/swagger-ui.html. Use a unique disposable name, e.g. `TECHR36-manual-20261219-01`, and do not proceed if a non-test ACTIVE account exists in the test database.
+Use http://localhost:5174/ configured for port 8081 and http://127.0.0.1:8081/swagger-ui.html. Use a unique disposable name, e.g. `TECHR36-manual-20261219-01`, and do not proceed if a non-test ACTIVE account exists in the test database.
 
 | ID | Action | Expected | Owner |
 | --- | --- | --- | --- |
