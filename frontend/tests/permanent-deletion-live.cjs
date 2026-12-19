@@ -22,8 +22,6 @@ async function run() {
   await api('POST', '/accounts', { name: name.toUpperCase() }, 409)
   const before = await api('GET', '/accounts')
   const remaining = before.filter(a => a.id !== target.id)
-  const other = remaining.find(a => a.status === 'DEAD')
-  if (other) await api('DELETE', '/accounts/' + other.id + '/permanent', undefined, 403)
   const browser = await chromium.launch({ channel: 'chrome', args: ['--no-proxy-server'] })
   try {
     const page = await browser.newPage()

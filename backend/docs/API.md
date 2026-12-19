@@ -16,6 +16,8 @@ All paths below are relative to /api/accounts/{id} unless prefixed with /api. Us
 
 Invalid fields return 400, read-only writes 403, missing or unrelated records 404 and conflicting state or duplicate data 409. Send decimal hours as strings with a leading digit and up to two fractional digits. Totals per period cannot exceed 90071992547409.91.
 
+TECHR-36 adds `DELETE /api/accounts/{id}/permanent`: returns 204 only for a DELETED profile, 403 for ACTIVE or DEAD, and 404 for a missing ID (including a repeated deletion). The existing DELETE endpoint remains soft deletion. See [requirements and verification](TECHR_36_PERMANENT_DELETION.md). Use only uniquely named disposable profiles when testing this irreversible operation.
+
 Controllers bind requests. Services lock the profile before writes. JPA repositories persist the changes. Ledger requires an existing write transaction. Reports reads grouped ticket hours and ordered weeks from one repeatable-read snapshot. Weekly rows show ending balances newest first. Ranking includes every status, ordered by learning time, active days and then profile ID.
 
 Run `.\mvnw.cmd "-Dtest=BackendApplicationTests#ledgerMatchesReportsAfterCorrectionsAndRepeatedClose" test` from backend for an isolated transactional workflow with rollback. It additionally removes the edited date before closing the empty week, so its final balance is -12.

@@ -52,7 +52,7 @@ Use only disposable local development records. Existing ACTIVE accounts prevent 
 | 05 | Close Week, choose No, then reopen confirmation and Yes. | No changes nothing; Yes charges 10 h once, balance 0, ACTIVE. No second Close button. |
 | 06 | Statistics Daily/Weekly/Ranking; open Storage; edit Week 01 ticket to 1.99 h. | Before edit 10 h learned, one active day, two tickets, one closed week. After edit -0.01 h balance, ACTIVE, adjustment -0.01 h, one fee only. |
 | 07 | Create Week 02 but leave it empty. Confirm Close. | DEAD, -10.01 h, two fees. Refresh, log in again and inspect read-only history. |
-| 08 | Create a second unique profile (now allowed), click Profile → Delete Account → No then Yes. Log in to this DELETED profile; try original name at registration. | No cancels; Yes marks DELETED; history remains readable; name remains reserved. |
+| 08 | Create a second unique profile (now allowed), click Profile → Delete Account → No then Yes. Log in to this DELETED profile; try original name at registration. | No cancels; Yes marks DELETED; history remains readable; name remains reserved until permanent deletion. |
 | 09 | Inspect the frontend in a fresh browser/private session with the same API. Open Swagger GET /api/accounts and GET /api/accounts/{id}/storage. | Persisted statuses/balances match UI; old browser records and preview fixtures never appear in normal mode. |
 
 The terminal states intentionally remain in the database. Use a disposable database for repeated testing, not deletion of personal records or manual SQL reset. For API-only verification use the existing backend test suite, which rolls back database integration cases.
