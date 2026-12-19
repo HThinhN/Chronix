@@ -30,7 +30,7 @@ function Statistics({ profiles, selected }: {
         <div className="login-notice" role="status">
           <p><strong>DEAD:</strong> The challenge failed.</p>
           <p><strong>DELETED:</strong> The user deleted the profile before failing.</p>
-          <p>Both profiles can log in to view history only.</p>
+          <p>Both profiles can view history. Only DELETED profiles can be permanently deleted.</p>
         </div>
       )}
     </section>
