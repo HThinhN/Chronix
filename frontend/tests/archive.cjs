@@ -225,7 +225,7 @@ async function test() {
       await page.locator('.account-trigger').click()
       await click('Log out')
     }
-    await page.goto(url)
+    await page.goto(url + '?demo=history')
     await click('Create profile')
     await page.locator('#profile-name').fill('Local test')
     await click('Create profile')
@@ -260,7 +260,7 @@ async function test() {
     await page.goto(url + '?demo=login')
     await click('Login')
     await balance('19.0 h')
-    await page.goto(url)
+    await page.goto(url + '?demo=history')
     const picker = page.getByLabel('Select profile')
     const originalId = await picker.inputValue()
     assert.equal(await picker.locator('option:checked').innerText(), 'Local test')
@@ -294,7 +294,7 @@ async function test() {
     console.log('Profile history and demo isolation passed')
 
     // Only change the isolated test context, never a user browser profile.
-    const key = 'chronix.v2.local'
+    const key = 'chronix.v2.demo-history'
     const saved = await page.evaluate(key => localStorage.getItem(key), key)
     const store = value => page.evaluate(([key, data]) => localStorage.setItem(key, data), [key, value])
     const broken = JSON.parse(saved)
