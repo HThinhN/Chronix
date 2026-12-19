@@ -1,3 +1,4 @@
+import type { StudyChange } from '../../api/entries'
 import { useState } from 'react'
 import EntryDialog, { type Entry } from '../../components/study/EntryDialog'
 import StudyDays, { Calendar } from '../../components/study/StudyDays'
@@ -43,7 +44,7 @@ function WeeklySummary({ balance, week, onClose, after }: {
 export default function Challenge({ weeks, editable, update, balance, back, logout }: {
   weeks: Week[]
   editable: boolean
-  update: (weeks: Week[]) => void
+  update: (weeks: Week[], index: number, change?: StudyChange) => void | Promise<void>
   balance: number
   back: () => void
   logout: () => void
@@ -58,8 +59,8 @@ export default function Challenge({ weeks, editable, update, balance, back, logo
     select(undefined)
     navigate(next)
   }
-  function replaceWeek(next: Week) {
-    if (canEdit) update(weeks.map((item, i) => i === index ? next : item))
+  async function replaceWeek(next: Week, change?: StudyChange) {
+    if (canEdit) await update(weeks.map((item, i) => i === index ? next : item), index, change)
   }
   const [result, setResult] = useState<'confirm' | 'done'>()
   const laterNet = weeks.slice(index + 1).reduce((sum, item) => sum + weekNet(item), 0)
@@ -98,16 +99,16 @@ export default function Challenge({ weeks, editable, update, balance, back, logo
       {editable && !day && latest && (!week || week.closed) && <button className="week-action" onClick={() =>
         open({ kind: 'range', week: true, create: true, start: '', end: '' })}>New week</button>}
       {editable && entry && <EntryDialog entry={entry} days={week?.days ?? []} affectsStorage close={() => open(null)}
-        saveDays={(days, date) => {
-          replaceWeek({ ...week, days })
+        saveDays={async (days, date, change) => {
+          await replaceWeek({ ...week, days }, change)
           select(date)
           open(null)
-        }} saveRange={(start, end) => {
+        }} saveRange={async (start, end) => {
           if (entry.kind !== 'range') return
-          if (!entry.create) replaceWeek({ ...week, start, end })
+          if (!entry.create) await replaceWeek({ ...week, start, end })
           else {
             if (week && (!latest || !week.closed)) return
-            update([...weeks, { start, end, days: [], closed: false }])
+            await update([...weeks, { start, end, days: [], closed: false }], weeks.length)
             changeWeek(weeks.length)
           }
           open(null)

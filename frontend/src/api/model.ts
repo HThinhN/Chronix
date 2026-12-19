@@ -47,9 +47,15 @@ export function mapDays(days: DayDto[]): StudyDay[] {
 }
 
 export async function loadProfile(id: string) {
-  const [account, archive] = await Promise.all([api.account(id), optionalArchive(id)])
-  const days = archive ? mapDays(await api.dates(id)) : []
-  return summarize({ ...accountProfile(account), archive: archive ? {
+  const [account, archive, weekRows] = await Promise.all([api.account(id), optionalArchive(id), api.weeks(id)])
+  const [days, weeks] = await Promise.all([
+    archive ? api.dates(id).then(mapDays) : [],
+    Promise.all(weekRows.map(async week => ({
+      id: String(week.id), start: week.startDate, end: week.endDate, closed: week.closed,
+      days: mapDays(await api.dates(id, String(week.id))),
+    }))),
+  ])
+  return summarize({ ...accountProfile(account), weeks, archive: archive ? {
     start: archive.startDate, end: archive.endDate, completed: archive.completed, days,
   } : undefined })
 }

@@ -69,7 +69,19 @@ export default function ApiSession() {
           await change(() => api.saveArchive(id, { startDate: next.start, endDate: next.end }), id)
         }
       }}
-      onWeeks={() => { throw new Error('Week integration is not available yet.') }}
+      onWeeks={async (weeks, index, studyChange) => {
+        const id = detail.id
+        const next = weeks[index]
+        const previous = detail.weeks?.[index]
+        const range = { startDate: next.start, endDate: next.end }
+        if (!previous) await change(() => api.createWeek(id, range), id)
+        else {
+          if (!previous.id) throw new Error('Missing server week ID. Refresh and try again.')
+          const weekId = previous.id
+          if (studyChange) await change(() => applyStudyChange(id, studyChange, weekId), id)
+          else await change(() => api.editWeek(id, weekId, range), id)
+        }
+      }}
       onLogout={() => { setDetail(undefined); setScreen('login') }}
       onDelete={async () => {
         await change(() => api.deleteAccount(detail.id))

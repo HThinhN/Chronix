@@ -15,7 +15,7 @@ const sections = ['Archive', 'Challenge', 'Storage', 'Statistics'] as const
 type Section = typeof sections[number] | 'Profile'
 
 export default function Workspace({ profiles, profile, onWeeks, onArchive, openProfile, onDelete, onLogout }: {
-  onWeeks: (weeks: Week[]) => void
+  onWeeks: (weeks: Week[], index: number, change?: StudyChange) => void | Promise<void>
   onArchive: (archive: Archive, change?: StudyChange) => void | Promise<void>
   openProfile: boolean
   onDelete: () => void | Promise<void>
