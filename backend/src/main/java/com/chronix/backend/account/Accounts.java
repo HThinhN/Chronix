@@ -64,4 +64,18 @@ public class Accounts {
         account.setDeletedOn(LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")));
         return account;
     }
+
+    @Transactional
+    public void permanentlyDelete(long id) {
+        Account account = lock(id);
+        if (!"DELETED".equals(account.getStatus())) {
+            throw new ResponseStatusException(FORBIDDEN, "Only DELETED profiles can be permanently deleted");
+        }
+        accounts.deleteStorageHistory(id);
+        accounts.deleteStudyDates(id);
+        accounts.deleteArchive(id);
+        accounts.deleteWeeks(id);
+        accounts.delete(account);
+        accounts.flush();
+    }
 }

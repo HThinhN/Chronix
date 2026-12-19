@@ -35,4 +35,10 @@ public class AccountController {
     public Account delete(@PathVariable long id) {
         return accounts.delete(id);
     }
+
+    @DeleteMapping("/{id}/permanent")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void permanentlyDelete(@PathVariable long id) {
+        accounts.permanentlyDelete(id);
+    }
 }
