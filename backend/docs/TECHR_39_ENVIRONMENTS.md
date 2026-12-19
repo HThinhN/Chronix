@@ -32,7 +32,7 @@ From frontend/ in another terminal:
 ~~~powershell
 npm.cmd run dev
 ~~~
-Open http://localhost:5173/. The tab title is Chronix [DEV].
+Open http://chronix-dev/ (TECHR-42 short URL requires local proxy; chronix-dev.localhost:5173 and localhost:5173 remain available). The tab title is Chronix [DEV].
 
 ## Start PROD
 
@@ -50,7 +50,7 @@ npm.cmd ci
 npm.cmd run build
 npm.cmd run preview
 ~~~
-Open http://localhost:4173/. Vite preview is a local check of the built
+Open http://chronix/ (TECHR-42 short URL requires local proxy; chronix.localhost:4173 and localhost:4173 remain available). Vite preview is a local check of the built
 frontend, not the final deployment server. Do not use a task branch for real data.
 
 ## TEST
@@ -67,7 +67,8 @@ Do not reuse DEV or PROD for automated tests.
   for the expected database and current user; mismatch prevents startup.
 - Vite mode sets the expected API environment; requests carry X-Chronix-Environment.
   Backend rejects conflicting headers before controller execution; each
-  environment's CORS policy allows only its own frontend port.
+  environment's CORS policy allows only its own frontend origins, including the
+  matching named hostname introduced by [TECHR-42](TECHR_42_LOCAL_URLS.md).
   This is accident prevention, not authentication or authorization.
 - The frontend requires matching response headers. Avoid legacy running
   servers and remove obsolete VITE_API_BASE_URL overrides before starting.
@@ -130,6 +131,9 @@ Restart DEV normally afterwards.
   and owner acceptance are pending. No database writes were performed.
 
 ## Owner verification follow-up (2026-12-19)
+
+The table below records the original TECHR-39 URLs. For the current named
+addresses, see [TECHR-42](TECHR_42_LOCAL_URLS.md).
 
 | Environment | Frontend | Backend | Database identity |
 | --- | --- | --- | --- |
