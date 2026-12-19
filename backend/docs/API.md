@@ -2,7 +2,7 @@
 
 Open http://127.0.0.1:8080/swagger-ui.html after [setup](../README.md). Select Try it out, supply path IDs and JSON, then Execute. Use an isolated development database. Requests persist. Soft deletion retains names and history. Use a fresh name for each run. The rollback test below avoids manual database changes.
 
-All paths below are relative to /api/accounts/{id} unless prefixed with /api. Use numeric IDs returned by the server. Profile selection is local and passwordless. Keep the server on loopback. The client still uses localStorage.
+All paths below are relative to /api/accounts/{id} unless prefixed with /api. Use numeric IDs returned by the server. Profile selection is local and passwordless. Keep the server on loopback. The normal React client consumes these endpoints; explicit demos do not use the API.
 
 | Step | Requests | Expected behavior |
 | --- | --- | --- |

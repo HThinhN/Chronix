@@ -1,60 +1,27 @@
 # Frontend verification
 
-## Overview
+Run from `frontend/` in PowerShell after installing dependencies.
 
-Run checks from the repository's `frontend/` directory in PowerShell. Use the Node and npm setup in the [frontend README](../README.md). The Phase 4 frontend can run without PostgreSQL.
-
-## Business rules
-
-Protect profile isolation, manual completion, one fee per closed week, the zero-balance boundary and read-only history. Compare gross learning time with available Storage separately. Use the feature guides below as acceptance cases for the future API.
-
-## Component structure
+```powershell
+npm.cmd run lint
+npm.cmd run build
+node --test tests/reports.test.mjs
+```
 
 | Check | Scope |
 | --- | --- |
-| [reports.test.mjs](../tests/reports.test.mjs) | Node tests of summaries, history edits, opening balances and ranking |
-| [archive.cjs](../tests/archive.cjs) | Browser checks of profiles, validation, responsive cards, completion, demo isolation and recovery |
-| [challenge.cjs](../tests/challenge.cjs) | Browser checks of weeks, fees, read-only history and invalid saved records |
+| [reports.test.mjs](../tests/reports.test.mjs) | Node tests of demo reporting math and ranking |
+| [archive.cjs](../tests/archive.cjs) | Chrome preview checks of profile history, validation, responsive cards, completion and recovery |
+| [challenge.cjs](../tests/challenge.cjs) | Chrome preview checks of weeks, fees, read-only history and invalid data |
+| [api-integration.cjs](../tests/api-integration.cjs) | Chrome with intercepted REST requests; normal mode, failure retry, server errors, account lifecycle, entries, close outcomes, reports, legacy isolation |
 
-## Data flow
+The browser tests need the Playwright Node module and installed Chrome (Playwright is not declared in package.json). Use a local test setup with Playwright available on the Node module path. All three default to the built dist files. The preview suites also accept TEST_URL for a running frontend. The REST contract suite intercepts requests; it never connects to the real backend/database.
 
-The Node suite passes raw fixtures to reporting functions. The browser suites launch Chrome through Playwright in isolated contexts. By default they fulfill requests from the built dist directory. Setting TEST_URL points them at a running frontend instead. Avoid using a browser with personal records for manual deletion or invalid-data checks.
+```powershell
+node -p "require.resolve('playwright')"
+node tests/archive.cjs
+node tests/challenge.cjs
+node tests/api-integration.cjs
+```
 
-## Validation rules
-
-A passing build verifies compilation and bundling. It does not establish correct browser behavior. Record each command, environment, pass or failure, and any skipped checks. Verify fixes against both their expected result and an invalid input.
-
-## Edge cases
-
-The two browser suites require the Playwright Node module and installed Chrome. Playwright is not declared in package.json. The scripts also contain pre-Phase 4 Storage assertions that read a generic dd element. The dashboard now has several such fields and renders Current balance in `.balance-total b`. Check the displayed balance manually if those assertions fail. Keep the suite failure visible until selectors are updated and rerun.
-
-## Testing instructions
-
-1. After installing dependencies, run these independent checks. Expect zero exit codes and all report tests passing.
-
-   ```powershell
-   npm.cmd run lint
-   npm.cmd run build
-   node --test tests/reports.test.mjs
-   ```
-
-2. If Playwright resolves and Chrome is installed, run the browser suites against the build. For a live server set `$env:TEST_URL = 'http://localhost:5173/'` first, including the trailing slash. Use the actual Vite port.
-
-   ```powershell
-   node -p "require.resolve('playwright')"
-   node tests/archive.cjs
-   node tests/challenge.cjs
-   ```
-
-3. Run `npm.cmd run dev` and use a fresh private session per scenario. Follow the numbered instructions in each guide.
-
-| Scenario | Expected result |
-| --- | --- |
-| [Profile](PROFILE.md) | Deleted names stay reserved and history stays readable |
-| [Archive](ARCHIVE.md) | A duplicate date is rejected and editing 1.5 h to 0.75 h leaves 7.25 h |
-| [Challenge](CHALLENGE.md) | Zero stays ACTIVE, a negative edit stays ACTIVE, a negative close causes DEAD |
-| [Storage](STORAGE.md) | Editing Week 01 updates Week 02 without an extra fee |
-| [Statistics](STATISTICS.md) | A shared date is counted once and both rankings agree |
-| [Persistence](LOCAL_STORAGE.md) | Demo edits stay isolated and malformed records block writes |
-
-4. Repeat the ranking check at desktop and narrow widths. Verify rank numbers stay intact, names do not split mid-word and reports remain navigable.
+A successful build does not verify runtime behavior. A successful browser contract fixture does not verify the server/database. Follow the [real-mode manual acceptance cases](API_INTEGRATION.md#acceptance-and-manual-verification) with both servers running. Record actual results and any unavailable checks. Use only disposable local records.

@@ -104,7 +104,7 @@ export default function ApiSession() {
       : selected ? <Login profiles={profiles} selected={selected} canRegister={canRegister}
         onRegister={() => setScreen('register')} onSelect={select}
         onLogin={async () => {
-          setDetail(await loadProfile(selected.id))
+          await refresh(selected.id)
           setScreen('workspace')
         }} />
         : <FirstLaunch onCreateProfile={() => setScreen('register')} />}

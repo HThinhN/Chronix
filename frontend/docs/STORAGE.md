@@ -2,7 +2,7 @@
 
 ## Overview
 
-Storage measures hours available to pay future weekly fees. [Statistics](STATISTICS.md) measures learning before fees. The Storage screen shows a current balance and a period summary, newest first.
+Storage measures hours available to pay future weekly fees. [Statistics](STATISTICS.md) measures learning before fees. The Storage screen shows the current server balance, the period summary and signed transaction history, newest first.
 
 ## Business rules
 
@@ -19,14 +19,14 @@ With an 8 h completed Archive, a closed 2 h week and an open 3 h week, the user 
 
 ## Component structure
 
-[Study helpers](../src/types/study.ts) define total, weekFee and weekNet. [summarize](../src/utils/reports.ts) builds each running balance. [Reports](../src/pages/Workspace/Reports.tsx) renders the dashboard and period table. [Challenge](../src/pages/Workspace/Challenge.tsx) displays the selected week's projection.
+[Study helpers](../src/types/study.ts) define total, weekFee and weekNet. [model.ts](../src/api/model.ts) maps the ledger and statistics responses. [summarize](../src/utils/reports.ts) builds running balances only for demo data. [Reports](../src/pages/Workspace/Reports.tsx) renders the dashboard and period table. [Challenge](../src/pages/Workspace/Challenge.tsx) displays the selected week's projection.
 
 ## Data flow
 
-1. Convert any legacy opening balance from minutes to hundredths of an hour. Add eligible Archive credit.
-2. Iterate weeks from oldest to newest, adding earned hours and subtracting the fee only when closed. Keep each resulting balance for display.
+1. GET /storage returns exact eligible balance and ledger history. GET /statistics returns period summaries and archive credit.
+2. Map the amounts to integer hundredths and retain each server-calculated ending balance.
 3. Reverse the rows for presentation. Total earned includes eligible Archive and Challenge hours. Opening adjustments and fees are separate.
-4. On an edit, recompute from raw records. Never feed the previous displayed balance back as the next opening balance.
+4. On an edit, refresh both endpoints; the backend records a signed adjustment and recomputes the report. Demo mode recomputes locally.
 
 ## Validation rules
 
@@ -36,7 +36,7 @@ Amounts use integer hundredths internally. One weekly fee is 1000 units. A proje
 
 - The menu demo includes a 2 h opening adjustment. Its starting 21.5 h balance includes information outside the visible periods.
 - A completed empty Archive can show a zero-credit row. No eligible periods and no opening amount produce the empty screen.
-- Editing history replaces calculated rows. Phase 4 has no timestamped transaction log. A future audit log must record changes separately and avoid charging again when recomputing periods.
+- Editing history updates calculated period rows but retains signed ledger entries with timestamps displayed in Vietnam time. Demo mode has no transaction log.
 
 ## Testing instructions
 

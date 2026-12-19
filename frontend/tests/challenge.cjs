@@ -86,7 +86,7 @@ async function test() {
     await page.locator('.day-card').click()
     assert.equal(await page.locator('.tickets button, .week-action').count(), 0)
     await click('Storage')
-    assert.equal(await page.locator('dd').first().innerText(), '-10.01 h')
+    await balance('-10.01 h')
     const corrupted = await page.evaluate(() => {
       const key = 'chronix.v2.archive'
       const records = JSON.parse(localStorage.getItem(key))

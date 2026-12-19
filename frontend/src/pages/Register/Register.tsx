@@ -102,7 +102,7 @@ export default function Register({ history, onCancel, onCreate }: RegisterProps)
           </div>
           <p className="field-error" role="alert">{uploadError}</p>
         </fieldset>
-        <Input id="profile-name" label="Profile name" value={name} required
+        <Input id="profile-name" label="Profile name" value={name} disabled={action.pending} required
           autoComplete="off" placeholder="Enter profile name"
           onChange={event => {
             setName(event.target.value)

@@ -16,27 +16,27 @@ At most one profile is ACTIVE. Both terminal states reserve their names. Logout 
 
 ## Component structure
 
-[App](../src/App.tsx) owns the records and selected ID. [Register](../src/pages/Register/Register.tsx) validates input. [Login](../src/pages/Login/Login.tsx) displays selection and ranking. [ProfileMenu](../src/components/layout/ProfileMenu/ProfileMenu.tsx) opens [Profile](../src/pages/Profile/Profile.tsx) or logs out.
+[ApiSession](../src/ApiSession.tsx) loads profiles and owns the selected ID; [DemoSession](../src/DemoSession.tsx) handles preview records. [Register](../src/pages/Register/Register.tsx) validates input. [Login](../src/pages/Login/Login.tsx) displays selection and ranking. [ProfileMenu](../src/components/layout/ProfileMenu/ProfileMenu.tsx) opens [Profile](../src/pages/Profile/Profile.tsx) or logs out.
 
 ## Data flow
 
-1. Register trims the name, assigns a UUID and supplies an avatar. App initializes counters to zero, saves the new record and selects it on Login.
-2. Login resolves the selected ID against summarized profiles. Workspace opens Archive until completion, then Challenge for active users.
-3. Confirming deletion marks the raw record DELETED, records the Vietnam-local deletion date and returns to Login. The nested study records remain intact.
+1. Register trims the name and supplies an avatar. POST /api/accounts creates the profile and returns its database ID; reload the directory and select it on Login.
+2. Login retrieves the selected account, reports and related records from the backend. Workspace opens Archive until completion, then Challenge for active users.
+3. Confirming deletion sends DELETE /api/accounts/{id}; the backend marks it DELETED, records the Vietnam-local deletion date and the client reloads Login. The nested study records remain intact.
 
 ## Validation rules
 
 - Compare trimmed, NFC-normalized, lowercased names across all states. Reject blank names and duplicates. The ranking table may shorten a name visually. Registration has no ten-character rule.
 - Avatar uploads accept PNG, JPEG and WebP. The browser center-crops a square and scales it to 384 by 384. Submission waits for decoding.
-- App checks ACTIVE before changing Archive, weeks or deletion state. Phase 5 must enforce the same checks independently of the UI.
+- The UI disables editing for terminal profiles; the API independently enforces ACTIVE, uniqueness and ownership.
 
 ## Edge cases
 
-Nova and Orion are sample profiles in a fresh local session. Their names are reserved. A terminal profile with no weeks can still inspect its Archive. Ranking order never changes the selected ID.
+Nova and Orion are only sample profiles in explicit demos. Normal Login lists database profiles; no sample records are inserted. A terminal profile with no weeks can still inspect its Archive. Ranking order never changes the selected ID.
 
 ## Testing instructions
 
-1. In a fresh private session open `/`. Create `River`. Expect Login with River selected and further registration disabled.
-2. Log in, open Profile and cancel deletion. Expect River to remain ACTIVE. Confirm deletion instead. Expect DELETED on Login.
-3. Try registering ` river `. Expect a duplicate warning. Register `River Two` instead. Expect exactly one ACTIVE profile.
-4. Select River again and log in. Verify history is readable and edit actions are unavailable. See [Challenge](CHALLENGE.md) for the DEAD path.
+1. In a disposable development database with no ACTIVE profile, start both servers and open `/`. Create a unique name, for example `River38`. Expect Login with River38 selected and further registration disabled.
+2. Log in, open Profile and cancel deletion. Expect River38 to remain ACTIVE. Confirm deletion instead. Expect DELETED on Login.
+3. Try registering ` river38 `. Expect a duplicate warning. Register `River38 Two` instead. Expect exactly one ACTIVE profile.
+4. Select River38 again and log in. Verify history is readable and edit actions are unavailable. See [Challenge](CHALLENGE.md) for the DEAD path.
