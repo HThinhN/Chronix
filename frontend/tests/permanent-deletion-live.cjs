@@ -5,7 +5,7 @@ const { chromium } = require('playwright')
 async function run() {
   const { api, preflight, origin, range, date, ticket } = await import('../../backend/scripts/live-test-helpers.mjs')
   await preflight()
-  const name = 'TECHR36-' + randomUUID().slice(0, 8)
+  const name = 'T36-' + randomUUID().slice(0, 8)
   console.log('Disposable profile:', name)
   const target = await api('POST', '/accounts', { name }, 201)
   const path = '/accounts/' + target.id

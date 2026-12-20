@@ -16,6 +16,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class AccountApiTests {
     @Test
+    void registrationAcceptsFifteenCharactersAndRejectsSixteen() throws Exception {
+        var repo = mock(AccountRepository.class);
+        when(repo.saveAndFlush(any(Account.class))).thenAnswer(call -> call.getArgument(0));
+        var mvc = MockMvcBuilders.standaloneSetup(new AccountController(new Accounts(repo))).build();
+        mvc.perform(post("/api/accounts").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"1234567890123456\"}")).andExpect(status().isBadRequest());
+        verify(repo, never()).saveAndFlush(any(Account.class));
+        mvc.perform(post("/api/accounts").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\" 123456789012345 \"}")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("123456789012345"));
+        String emoji = "\uD83D\uDE00";
+        mvc.perform(post("/api/accounts").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"" + emoji.repeat(15) + "\"}")).andExpect(status().isCreated());
+        mvc.perform(post("/api/accounts").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"" + emoji.repeat(16) + "\"}")).andExpect(status().isBadRequest());
+        verify(repo, times(2)).saveAndFlush(any(Account.class));
+    }
+
+    @Test
     void permanentDeleteRequiresDeletedAndUsesDependencyOrder() throws Exception {
         var repo = mock(AccountRepository.class);
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(new Accounts(repo))).build();

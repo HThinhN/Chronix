@@ -5,7 +5,7 @@ export const origin = 'http://127.0.0.1:8081'
 export const range = { startDate: '2026-12-06', endDate: '2026-12-01' }
 export const date = { studyDate: '2026-12-11' }
 export const ticket = (hours, name = 'SQL') => ({ name, hours })
-export const unique = label => 'TECHR40-' + label + '-' + randomUUID().slice(0, 8)
+export const unique = label => 'T40' + label.slice(0, 4) + '-' + randomUUID().slice(0, 7)
 export async function api(method, path, body, expected = 200) {
   const response = await fetch(origin + '/api' + path, {
     method, signal: AbortSignal.timeout(20000),

@@ -14,7 +14,7 @@ For live checking, follow the isolated server setup in [Phase 5.4](PHASE_5_4_TES
 
 ### Manual acceptance
 
-Use http://localhost:5174/ configured for port 8081 and http://127.0.0.1:8081/swagger-ui.html. Use a unique disposable name, e.g. `TECHR36-manual-20261219-01`, and do not proceed if a non-test ACTIVE account exists in the test database.
+Use http://localhost:5174/ configured for port 8081 and http://127.0.0.1:8081/swagger-ui.html. Use a unique disposable name of at most 15 characters, e.g. `T36-manual-01`, and do not proceed if a non-test ACTIVE account exists in the test database.
 
 | ID | Action | Expected | Owner |
 | --- | --- | --- | --- |

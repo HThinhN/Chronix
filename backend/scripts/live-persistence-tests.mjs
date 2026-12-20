@@ -4,7 +4,7 @@ import { api, preflight, statement } from './live-test-helpers.mjs'
 // Run after stopping and restarting only the test backend.
 // Select the exact disposable rules fixture printed by live-business-tests.mjs.
 const name = process.argv[2]
-assert.match(name ?? '', /^TECHR40-rules-[a-f0-9]{8}$/)
+assert.match(name ?? '', /^T40rule-[a-f0-9]{7}$/)
 const directory = await preflight({ requireInactive: false })
 const account = directory.find(a => a.name === name)
 assert(account, 'The expected test fixture is missing after restart.')
