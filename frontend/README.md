@@ -35,3 +35,11 @@ Start with [App.tsx](src/App.tsx) for mode selection, [ApiSession](src/ApiSessio
 ## Phase 5 handoff
 
 Normal mode uses the existing server rules and reloads server data after successful writes. Legacy browser data is not migrated or erased. The transaction table displays actual ledger entries; previews retain only simulated period summaries. Real database end-to-end verification is required before release. See [repository guidance](../AGENTS.md) for the phase completion checklist.
+
+## Phase 6.1 container image
+
+The frontend Dockerfile builds the React client with Node 22 and serves static
+assets using unprivileged Nginx. Choose development (default), production or
+e2e with the CHRONIX_MODE build argument; this is not a live Vite development
+server. See [TECHR-43 image build and smoke tests](../backend/docs/TECHR_43_DOCKER_IMAGES.md).
+The existing API origins, short URL handling, and native commands are unchanged.

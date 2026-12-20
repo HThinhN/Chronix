@@ -99,3 +99,14 @@ For each substantial task, such as a feature, project phase, or major document r
 - TECHR-42: short frontend URLs use the optional loopback-only local proxy and Windows hosts setup; direct localhost URLs remain available. See backend/docs/TECHR_42_LOCAL_URLS.md. Do not migrate browser demo data without approval.
 - Deployment phase owner decision: use Docker Compose to run the frontend,
   backend and PostgreSQL together. Do not implement Docker in TECHR-39.
+
+## Phase 6.1 Docker images (TECHR-43)
+
+- Use the independent backend and frontend Dockerfiles and their restricted
+  build contexts. Preserve runtime-only credentials and explicit environment
+  identity checks. Publish local container ports to 127.0.0.1 only.
+- Follow backend/docs/TECHR_43_DOCKER_IMAGES.md for smoke tests. The disposable
+  PostgreSQL container is independent of all native DEV/PROD/TEST databases.
+  Do not use native or real data for container acceptance tests.
+- Do not claim container verification without running Docker. Deployment
+  Compose, persistence, and shared reverse proxy routing are later phases.
