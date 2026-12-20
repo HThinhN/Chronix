@@ -59,3 +59,31 @@ The Deployment phase will use Docker Compose for frontend, backend and PostgreSQ
 Phase 6.1 adds [standalone Docker images and isolated smoke checks](backend/docs/TECHR_43_DOCKER_IMAGES.md). Phase 6.2 adds [Docker Compose, isolated DEV/PROD stacks and persistent PostgreSQL](backend/docs/TECHR_44_DOCKER_COMPOSE.md). Phase 6.3 adds [Nginx same-origin API routing and a local hostname gateway](backend/docs/TECHR_45_NGINX_GATEWAY.md). Use the container gateway instead of the Node proxy with Compose (both bind port 80). Existing native commands and direct URLs remain supported.
 
 Phase 6.4 adds [PostgreSQL backup, isolated recovery and deployment acceptance](backend/docs/TECHR_46_BACKUP_RECOVERY.md). Back up before upgrades; recovery never overwrites the named DEV/PROD volumes.
+
+### Daily Compose startup (Windows)
+
+Open Docker Desktop and wait for the Linux engine. From the repository root:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop-dev.ps1
+```
+
+Isolated PROD startup requires the approved `main` release and its existing
+`.env.compose.prod` credentials. Use `start-prod.ps1` / `stop-prod.ps1` with
+the same command pattern. Add `-Build` to a start script after source changes;
+back up PROD before an upgrade. See [daily startup, first-time setup and manual
+checks](backend/docs/TECHR_46_BACKUP_RECOVERY.md#4-daily-compose-lifecycle).
+
+For one-click startup and shutdown on Windows, install the four desktop shortcuts once:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-shortcuts.ps1
+```
+
+Double-click **start-dev** or **Chronix** to start Docker Desktop if needed,
+start the matching stack, and open the default browser after verification.
+PROD still requires an approved `main` release and original PROD credentials.
+Double-click **stop-dev** or **stop-prod** to stop only the matching
+stack while preserving all data and the shared gateway. Repeat the installer
+to add Stop links and migrate the previously installed Chronix shortcut names.
