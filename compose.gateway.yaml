@@ -1,0 +1,24 @@
+# Independent local gateway. Start DEV/PROD stacks with their ingress overrides.
+name: chronix-gateway
+services:
+  gateway:
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    ports:
+      - "127.0.0.1:80:8080"
+    volumes:
+      - ./docker/nginx/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - dev_ingress
+      - prod_ingress
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "--header=Host: chronix-dev", "http://127.0.0.1:8080/__gateway_health"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+networks:
+  dev_ingress:
+    external: true
+    name: ${CHRONIX_DEV_INGRESS_NETWORK:-chronix-dev-ingress}
+  prod_ingress:
+    external: true
+    name: ${CHRONIX_PROD_INGRESS_NETWORK:-chronix-prod-ingress}
