@@ -11,3 +11,5 @@
 !src/**
 **/.env
 **/.env.*
+!nginx/
+!nginx/default.conf.template
