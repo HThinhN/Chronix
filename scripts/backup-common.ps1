@@ -4,7 +4,10 @@ $script:ChronixRoot = Split-Path -Parent $PSScriptRoot
 
 function Invoke-ChronixDocker {
     & docker @args
-    if ($LASTEXITCODE -ne 0) { throw "Docker command failed (exit $LASTEXITCODE)." }
+    if ($LASTEXITCODE -ne 0) {
+        $caller = Get-PSCallStack | Select-Object -Skip 1 -First 1
+        throw "Docker $($args[0]) command failed (exit $LASTEXITCODE) at $($caller.Location). Check the Docker error above."
+    }
 }
 
 function Get-ChronixIdentity([string]$Mode) {
@@ -27,13 +30,21 @@ function Get-ChronixPostgres([string]$Project, [string]$Mode) {
     $ids = @(Invoke-ChronixDocker ps --filter "label=com.docker.compose.project=$Project" --filter 'label=com.docker.compose.service=postgres' --format '{{.ID}}')
     if ($ids.Count -ne 1) { throw "Expected one running PostgreSQL container in $Project." }
     $id = $ids[0]
-    $mount = Invoke-ChronixDocker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Name}}{{end}}{{end}}' $id
-    if ($mount -ne "${Project}_postgres_${Mode}_data") { throw 'Unexpected database volume; refusing operation.' }
+    # Parse JSON instead of passing quoted Go template expressions through Windows PowerShell.
+    $mountJson = Invoke-ChronixDocker inspect --format '{{json .Mounts}}' $id
+    Assert-ChronixDatabaseMount $mountJson $Project $Mode
     if ((Invoke-ChronixDocker inspect --format '{{.State.Health.Status}}' $id) -ne 'healthy') { throw 'PostgreSQL is not healthy.' }
     $identity = Get-ChronixIdentity $Mode
     $actual = Invoke-ChronixDocker exec $id psql -X -U $identity.Role -d $identity.Database -Atqc "SELECT current_database() || '/' || current_user || '/' || (current_setting('server_version_num')::int / 10000)"
     if ($actual -ne "$($identity.Database)/$($identity.Role)/18") { throw 'Unexpected database, application role or PostgreSQL major version.' }
     return $id
+}
+
+function Assert-ChronixDatabaseMount([string]$MountJson, [string]$Project, [string]$Mode) {
+    $mounts = @((ConvertFrom-Json -InputObject $MountJson) | Where-Object { $_.Destination -ceq '/var/lib/postgresql' })
+    if ($mounts.Count -ne 1 -or $mounts[0].Type -cne 'volume' -or $mounts[0].Name -cne "${Project}_postgres_${Mode}_data") {
+        throw 'Unexpected database volume; refusing operation.'
+    }
 }
 
 function New-ChronixBackup([string]$Project, [string]$Mode, [string]$Destination) {

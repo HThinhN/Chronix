@@ -137,9 +137,17 @@ regular URLs. No native database connection is needed.
 ## Checks performed (2026-12-20)
 
 - PowerShell syntax checks and offline manifest validation passed.
+- During owner smoke testing, Docker returned exit 64. Windows PowerShell
+  argument forwarding was reproduced stripping quotes from the volume
+  inspection template. Volume verification now parses JSON instead and
+  offline checks accept only the expected named volume. The owner reported
+  successful manual testing after the fix on 2026-12-20.
+  Docker failures now include the subcommand and caller location; retain the
+  preceding Docker error if a retry fails.
 - Backup and recovery private paths confirmed Git-ignored.
 - Docker CLI and Compose are installed; the agent terminal cannot access
   the Docker Engine (permission denied on Docker Desktop named pipe).
   The live smoke command was attempted and stopped at the engine guard (exit 1).
-  Live dump, restore, application startup, sequence, Storage and browser
-  acceptance are pending owner execution. No real stack or data was modified.
+  The owner subsequently reported successful manual testing of the recovery
+  workflow. Live results are owner-reported, not independently observed by
+  the agent. No real stack or data was modified by the agent.

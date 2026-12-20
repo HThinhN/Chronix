@@ -31,6 +31,11 @@ try {
     Expect-Rejection { Read-ChronixBackup $root 'dev' } 'size or SHA-256'
     Expect-Rejection { Get-ChronixPostgres 'unrelated-project' 'dev' } 'Unexpected Compose project'
     Expect-Rejection { Restore-ChronixBackup $dump @{Project='chronix-prod';Compose=@('compose','-p','chronix-prod')} } 'new isolated recovery project'
+    Assert-ChronixDatabaseMount '[{"Type":"volume","Name":"chronix-dev_postgres_dev_data","Destination":"/var/lib/postgresql"},{"Type":"bind","Destination":"/docker-entrypoint-initdb.d/01-app-role.sh"}]' 'chronix-dev' 'dev'
+    Expect-Rejection { Assert-ChronixDatabaseMount '[{"Type":"volume","Name":"chronix-prod_postgres_prod_data","Destination":"/var/lib/postgresql"}]' 'chronix-dev' 'dev' } 'Unexpected database volume'
+    Expect-Rejection { Assert-ChronixDatabaseMount '[{"Type":"bind","Destination":"/var/lib/postgresql"}]' 'chronix-dev' 'dev' } 'Unexpected database volume'
+    Expect-Rejection { Assert-ChronixDatabaseMount '[]' 'chronix-dev' 'dev' } 'Unexpected database volume'
+    Write-Host 'PASS: JSON mount validation accepts only the expected named database volume.'
     Write-Host 'PASS: valid manifest; wrong environment, role, major version, same-size corruption, truncation, unrelated project and in-place restore rejected.'
 } finally {
     Remove-Item -LiteralPath $dump,$manifestFile -ErrorAction SilentlyContinue
