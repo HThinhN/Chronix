@@ -5,3 +5,6 @@ application-local.properties
 application-local.yml
 application-local.yaml
 .local-proxy/
+
+# Private database backups and recovery credentials
+.backups/
