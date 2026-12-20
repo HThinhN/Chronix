@@ -52,3 +52,11 @@ DEV still uses port 5173 and the API on 8082; PROD uses 4173 and 8080.
 The optional short URLs remain available through the existing local proxy.
 Rebuild the frontend image after changes; Compose does not provide Vite
 hot reload. Native Vite and preview commands remain available.
+
+## Phase 6.3 Nginx gateway
+
+Compose builds use the current browser origin for API requests and route
+/api internally through frontend Nginx. Use the optional gateway for
+http://chronix-dev and http://chronix instead of the native Node proxy.
+Direct localhost URLs and native Vite behavior remain supported. See
+[TECHR-45 setup and checks](../backend/docs/TECHR_45_NGINX_GATEWAY.md).

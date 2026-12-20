@@ -124,3 +124,15 @@ For each substantial task, such as a feature, project phase, or major document r
 - Use scripts/test-compose.ps1 for isolated DEV and PROD-shaped acceptance.
   Only its exact randomly named disposable projects may use down --volumes.
   Do not claim Docker verification until this script actually passes.
+
+## Phase 6.3 Nginx gateway (TECHR-45)
+
+- Follow backend/docs/TECHR_45_NGINX_GATEWAY.md. Compose uses same-origin API
+  forwarding; native Vite and the standalone image direct build remain supported.
+- The optional gateway binds 127.0.0.1:80 and replaces the native Node proxy
+  only while using Compose. Use the matching ingress override per environment;
+  only frontends join dedicated ingress networks. Never expose local profile
+  selection publicly or route Swagger/Actuator through the frontend.
+- Retain existing volumes and credentials. Use scripts/test-gateway.ps1 for
+  disposable isolated acceptance testing; no writes to persistent or native DBs.
+  Never remove persistent volumes or claim live verification without Docker.

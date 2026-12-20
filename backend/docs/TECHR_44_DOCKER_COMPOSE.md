@@ -1,5 +1,7 @@
 # TECHR-44: Phase 6.2 - Docker Compose and persistent PostgreSQL
 
+Phase 6.3 update: Compose frontend builds now route API requests same-origin through Nginx. For the optional container gateway, see [TECHR-45](TECHR_45_NGINX_GATEWAY.md). The following records the Phase 6.2 architecture and acceptance history; existing direct URLs and lifecycle commands remain supported.
+
 This phase runs three containers with one command: PostgreSQL 18, the Spring
 Boot backend and the built React frontend. Native PostgreSQL and the native
 DEV/PROD/TEST startup commands remain unchanged. Docker data starts empty;

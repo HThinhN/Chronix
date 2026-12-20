@@ -70,3 +70,9 @@ volumes and isolated acceptance tests, follow
 [TECHR-44 Docker Compose](docs/TECHR_44_DOCKER_COMPOSE.md).
 The Compose database is independent of native chronix, chronix_dev and
 chronix_test; no existing records are automatically migrated.
+
+## Phase 6.3 Nginx gateway
+
+Compose supports same-origin API access and optional short hostnames through
+[TECHR-45 Nginx gateway](docs/TECHR_45_NGINX_GATEWAY.md). Backend diagnostic
+ports remain loopback-only; no database or Java business logic changes.

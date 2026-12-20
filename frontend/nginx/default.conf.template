@@ -1,0 +1,33 @@
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    client_max_body_size 10m;
+    # Docker DNS: resolve again after the backend container is recreated.
+    resolver 127.0.0.11 valid=5s ipv6=off;
+    resolver_timeout 3s;
+    set $backend "backend:${CHRONIX_BACKEND_PORT}";
+
+    location ~ ^/api(?:/|$) {
+        proxy_pass http://$backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 15s;
+        proxy_next_upstream off;
+        proxy_intercept_errors on;
+        error_page 502 504 = @api_unavailable;
+    }
+
+    location @api_unavailable {
+        default_type application/problem+json;
+        add_header X-Chronix-Environment ${CHRONIX_ENVIRONMENT} always;
+        return 502 '{"detail":"Chronix backend is unavailable. Start the correct environment and refresh before retrying."}';
+    }
+
+    location ~ ^/(actuator|swagger-ui|v3/api-docs)(/|$|\.html$) { return 404; }
+    location / { try_files $uri $uri/ =404; }
+    location = /index.html { add_header Cache-Control "no-cache"; }
+}
