@@ -2,6 +2,17 @@
 name: chronix-dev
 
 services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: chronix_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${CHRONIX_COMPOSE_ADMIN_PASSWORD:?Set a Compose admin password}
+      CHRONIX_APP_USER: chronix_dev_app
+      CHRONIX_APP_PASSWORD: ${CHRONIX_COMPOSE_APP_PASSWORD:?Set a Compose application password}
+    volumes:
+      - ./docker/postgres/01-app-role.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
+
   backend:
     build:
       context: ./backend
@@ -13,6 +24,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${CHRONIX_COMPOSE_APP_PASSWORD:?Set a Compose application password}
     ports:
       - "127.0.0.1:8082:8082"
+    depends_on: [postgres]
 
   frontend:
     build:
