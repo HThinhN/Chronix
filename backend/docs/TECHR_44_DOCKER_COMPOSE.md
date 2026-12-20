@@ -176,3 +176,15 @@ in the warning to retry; never prune other resources.
   connection or data changes were made.
 - No application Java/TypeScript business logic changed. Phase 6.1 isolated
   smoke run was reported passed by the owner before this ticket.
+
+## Owner verification and post-smoke startup (2026-12-20)
+
+- Owner reported `TECHR-44 Compose smoke checks passed.` The isolated stacks
+  are intentionally removed before this message appears. A stopped frontend
+  results in an unavailable direct URL and a 502 from the optional local proxy.
+- To use DEV after the smoke run, follow the first-time setup and DEV lifecycle
+  commands above (fixed project `chronix-dev`, not the random smoke project).
+  Owner confirmed completing the password setup, startup, status and access
+  steps. The agent did not independently execute Docker.
+- Owner confirmed PASS for Step 5: DEV API identity and data persistence after
+  down/up of the named DEV stack. No migration of native data is implied.
