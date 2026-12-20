@@ -48,7 +48,7 @@ database and the explicitly selected prod profile with a built frontend.
 | TEST (E2E) | [http://localhost:5174](http://localhost:5174) | [http://127.0.0.1:8081](http://127.0.0.1:8081) |
 
 The short frontend URLs are local-only addresses (TECHR-42).
-For short URLs, configure Windows hosts once and run `.\scripts\local-proxy.ps1 -Action Start` from the repository root. The proxy runs in the background; use `-Action Status` or `-Action Stop` to manage it. No automatic startup is installed.
+For **native** short URLs, configure Windows hosts once and run `.\scripts\local-proxy.ps1 -Action Start` from the repository root. The proxy runs in the background; use `-Action Status` or `-Action Stop` to manage it. No automatic startup is installed.
 Without the proxy, use http://chronix-dev.localhost:5173 or http://chronix.localhost:4173; the original localhost URLs also remain available. See [named URL verification](backend/docs/TECHR_42_LOCAL_URLS.md).
 
 Clear obsolete VITE_API_BASE_URL overrides before starting Vite or building
@@ -56,4 +56,4 @@ the PROD frontend; the selected mode supplies the correct default API origin.
 
 The Deployment phase will use Docker Compose for frontend, backend and PostgreSQL startup and persistent data management.
 
-Phase 6.1 adds [standalone Docker images and isolated smoke checks](backend/docs/TECHR_43_DOCKER_IMAGES.md). Phase 6.2 adds [Docker Compose, isolated DEV/PROD stacks and persistent PostgreSQL](backend/docs/TECHR_44_DOCKER_COMPOSE.md). Shared containerized API routing remains a later stage. Existing native commands and short URLs remain supported.
+Phase 6.1 adds [standalone Docker images and isolated smoke checks](backend/docs/TECHR_43_DOCKER_IMAGES.md). Phase 6.2 adds [Docker Compose, isolated DEV/PROD stacks and persistent PostgreSQL](backend/docs/TECHR_44_DOCKER_COMPOSE.md). Phase 6.3 adds [Nginx same-origin API routing and a local hostname gateway](backend/docs/TECHR_45_NGINX_GATEWAY.md). Use the container gateway instead of the Node proxy with Compose (both bind port 80). Existing native commands and direct URLs remain supported.

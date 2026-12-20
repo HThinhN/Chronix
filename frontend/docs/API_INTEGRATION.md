@@ -15,6 +15,8 @@ npm.cmd run dev
 
 Open http://chronix-dev/ (not a demo URL). DEV backend origin: http://127.0.0.1:8082. PROD uses http://chronix/ with backend port 8080. Short addresses route /api through the local proxy to the matching backend; direct URLs use their configured loopback API origins. E2E uses backend port 8081. The frontend sends its mode in X-Chronix-Environment; the backend rejects mismatches and allows only the matching frontend origins (hostname and port). See [TECHR-39](../../backend/docs/TECHR_39_ENVIRONMENTS.md) and [TECHR-42](../../backend/docs/TECHR_42_LOCAL_URLS.md).
 
+For Compose (Phase 6.3), the built frontend uses the browser origin for /api on both direct and named URLs. Frontend Nginx forwards the request to its own backend; the optional hostname gateway replaces the native Node proxy for Docker. See [TECHR-45](../../backend/docs/TECHR_45_NGINX_GATEWAY.md). Native API routing is unchanged.
+
 ## Components and requests
 
 | Area | Endpoint relative to /api | UI flow |
