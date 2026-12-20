@@ -1,0 +1,2 @@
+# Linux entrypoint must retain LF on Windows checkouts.
+docker/postgres/*.sh text eol=lf

@@ -1,0 +1,11 @@
+# Optional gateway attachment for DEV; keep the original project and volume.
+services:
+  frontend:
+    networks:
+      ingress:
+        aliases:
+          - chronix-dev-ui
+networks:
+  ingress:
+    external: true
+    name: ${CHRONIX_DEV_INGRESS_NETWORK:-chronix-dev-ingress}

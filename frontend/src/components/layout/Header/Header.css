@@ -1,0 +1,44 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 10px clamp(32px, 4.8vw, 80px);
+
+  background-color: transparent;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+}
+
+.header-brand-name {
+  font-size: clamp(28px, 2.4vw, 40px);
+  font-weight: 700;
+
+  color: var(--color-text-primary);
+
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 12px #279aff66;
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 12px 24px;
+  }
+
+  .header-brand {
+    gap: 8px;
+  }
+
+  .header-brand-name {
+    font-size: 22px;
+  }
+
+  .header-brand .chronix-logo--small {
+    width: 48px;
+  }
+}

@@ -1,0 +1,23 @@
+.chronix-logo {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.chronix-logo--small {
+  width: 80px;
+  filter: drop-shadow(0 0 5px #00cdff80);
+}
+
+.chronix-logo--medium {
+  width: 120px;
+}
+
+.chronix-logo--large {
+  width: 368px;
+
+  filter:
+    drop-shadow(0 0 6px #00cfffaa)
+    drop-shadow(0 0 22px #00bfff66);
+}

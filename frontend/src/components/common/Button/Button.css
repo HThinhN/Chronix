@@ -1,0 +1,41 @@
+.chronix-button {
+  min-width: 200px;
+  padding: 14px 32px;
+
+  border: none;
+  border-radius: var(--radius-md);
+
+  background-color: var(--color-primary);
+  color: var(--color-background);
+
+  font-size: 18px;
+  font-weight: 700;
+
+  box-shadow: var(--glow-primary);
+
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.chronix-button:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-2px);
+}
+
+.chronix-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.chronix-button:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 4px;
+}
+
+.chronix-button:disabled {
+  background-color: var(--color-disabled);
+  color: var(--color-text-primary);
+  box-shadow: none;
+  cursor: not-allowed;
+}

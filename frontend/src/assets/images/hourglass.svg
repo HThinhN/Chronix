@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 0 300 230" fill="none">
+  <style>
+    #still:target * { animation: none; }
+    .arc { transform-origin: 171px 115px; }
+    .orbit {
+      stroke: #94ffff;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 16 184;
+    }
+    .front { stroke-dashoffset: -100; }
+    .grain { fill: #ffdb85; opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .arc { animation: spin 15s linear infinite; }
+      .gold { animation-direction: reverse; }
+      .orbit { animation: travel 8s linear infinite; }
+      .front { stroke-dashoffset: 0; animation-delay: -4s; }
+      .glow { animation: pulse 1.5s ease-in-out infinite alternate; }
+      .grain { animation: fall 1s cubic-bezier(.42, 0, .85, .7) infinite; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes travel { to { stroke-dashoffset: -200; } }
+    @keyframes pulse { from { opacity: .58; } to { opacity: 1; } }
+    @keyframes fall {
+      0% { transform: translateY(0); opacity: 0; }
+      12%, 90% { opacity: 1; }
+      100% { transform: translateY(52px); opacity: 0; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="glass">
+      <stop stop-color="#70deff"/><stop offset=".08" stop-color="#19395c"/><stop offset=".22" stop-color="#c7edff" stop-opacity=".6"/>
+      <stop offset=".42" stop-color="#234668" stop-opacity=".3"/><stop offset=".7" stop-color="#f8daaf" stop-opacity=".25"/>
+      <stop offset=".9" stop-color="#b4f6ff" stop-opacity=".7"/><stop offset="1" stop-color="#22567d"/>
+    </linearGradient>
+    <linearGradient id="metal"><stop stop-color="#00edff"/><stop offset=".22" stop-color="#cefaff"/><stop offset=".55" stop-color="#3975ce"/><stop offset="1" stop-color="#ffe2b3"/></linearGradient>
+    <linearGradient id="ring" x2="0" y2="1"><stop stop-color="#3158a6" stop-opacity=".15"/><stop offset=".76" stop-color="#166190"/><stop offset="1" stop-color="#00ffff"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#12ffff" stop-opacity=".65"/><stop offset="1" stop-color="#00efff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sand"><stop stop-color="#fffbe4"/><stop offset="1" stop-color="#ffbf67"/></radialGradient>
+  </defs>
+  <circle cx="171" cy="115" r="98" stroke="#287da6" stroke-opacity=".48"/>
+  <g class="arc">
+    <circle cx="171" cy="115" r="108" stroke="url(#ring)" stroke-width="9" stroke-dasharray="124 555" transform="rotate(155 171 115)"/>
+    <circle cx="171" cy="17" r="2.5" fill="cyan"/>
+  </g>
+  <g class="arc gold">
+    <circle cx="171" cy="115" r="111" stroke="#ffd396" stroke-width="6" stroke-dasharray="47 175 28 448" transform="rotate(62 171 115)"/>
+  </g>
+  <path id="back" d="M10 70C27 9 311 111 286 166" pathLength="100"/>
+  <use href="#back" stroke="url(#ring)" stroke-width="7"/>
+  <use href="#back" class="orbit"/>
+  <ellipse class="glow" cx="171" cy="165" rx="113" ry="59" fill="url(#light)"/>
+  <path d="M117 46Q171 29 225 46C224 58 181 99 181 108S226 159 226 171C226 191 116 191 116 171C116 159 161 118 161 108S118 58 117 46Z" fill="url(#glass)" stroke="#c5edff" stroke-width="1.5"/>
+  <ellipse cx="171" cy="46" rx="54" ry="10" stroke="url(#metal)" stroke-width="3" fill="#113369" fill-opacity=".5"/>
+  <ellipse cx="171" cy="170" rx="54" ry="11" fill="url(#light)" stroke="#7cffff"/>
+  <path d="M152 89H190L172 106H170ZM137 173L171 157L205 173Q171 180 137 173" fill="url(#sand)"/>
+  <path d="M171 106V158" stroke="#ffc060" stroke-opacity=".45"/>
+  <circle class="grain" cx="171" cy="106" r="1.6"/>
+  <circle class="grain" cx="170" cy="106" r="1.3" style="animation-delay:-.18s"/>
+  <circle class="grain" cx="172" cy="106" r="1.5" style="animation-delay:-.35s"/>
+  <circle class="grain" cx="171" cy="106" r="1.8" style="animation-delay:-.52s"/>
+  <circle class="grain" cx="170" cy="106" r="1.4" style="animation-delay:-.69s"/>
+  <circle class="grain" cx="172" cy="106" r="1.5" style="animation-delay:-.84s"/>
+  <path d="M125 54L164 106M122 166L159 119M182 117L219 168" stroke="white" stroke-opacity=".75"/>
+  <path id="front" d="M286 166C264 217 -9 127 10 70" pathLength="100"/>
+  <use href="#front" stroke="url(#ring)" stroke-width="4"/>
+  <use href="#front" class="orbit front"/>
+</svg>

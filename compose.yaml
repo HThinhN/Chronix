@@ -1,0 +1,77 @@
+# Local DEV stack. PROD requires the explicit compose.prod.yaml override.
+name: chronix-dev
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: chronix_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${CHRONIX_COMPOSE_ADMIN_PASSWORD:?Set a Compose admin password}
+      CHRONIX_APP_USER: chronix_dev_app
+      CHRONIX_APP_PASSWORD: ${CHRONIX_COMPOSE_APP_PASSWORD:?Set a Compose application password}
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql
+      - ./docker/postgres/01-app-role.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$CHRONIX_APP_PASSWORD\" psql -h 127.0.0.1 -U \"$$CHRONIX_APP_USER\" -d \"$$POSTGRES_DB\" -Atqc 'SELECT 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8082"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/chronix_dev
+      SPRING_DATASOURCE_USERNAME: chronix_dev_app
+      SPRING_DATASOURCE_PASSWORD: ${CHRONIX_COMPOSE_APP_PASSWORD:?Set a Compose application password}
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - database
+      - web
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/$$SERVER_PORT; printf 'GET /actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3; grep -Eq '^HTTP/[0-9.]+ 200([[:space:]]|$)' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        CHRONIX_MODE: development
+        CHRONIX_API_ROUTING: same-origin
+    environment:
+      CHRONIX_BACKEND_PORT: '8082'
+      CHRONIX_ENVIRONMENT: dev
+    ports:
+      - "127.0.0.1:5173:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - web
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  postgres_dev_data:
+
+networks:
+  database:
+    internal: true
+  web:

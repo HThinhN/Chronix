@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 150">
+  <defs>
+    <linearGradient id="rim" x2="1" y2="0.15">
+      <stop stop-color="#fff"/>
+      <stop offset=".48" stop-color="#faffff"/>
+      <stop offset=".78" stop-color="#23faff"/>
+      <stop offset="1" stop-color="#00eaff"/>
+    </linearGradient>
+    <linearGradient id="orbit">
+      <stop stop-color="#00baff"/>
+      <stop offset=".32" stop-color="#00faff"/>
+      <stop offset="1" stop-color="#00f5ff"/>
+    </linearGradient>
+    <linearGradient id="tail">
+      <stop stop-color="#004eb6" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#1bbfff"/>
+      <stop offset="1" stop-color="#0052bf" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="hands" x2=".7" y2="1">
+      <stop stop-color="#00efff"/>
+      <stop offset=".66" stop-color="#00faff"/>
+      <stop offset=".81" stop-color="#fff"/>
+      <stop offset="1" stop-color="#00eaff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#tail)" d="M82 112C132 116 183 98 184 65Q183 93 166 104Q125 118 82 112"/>
+  <path fill="url(#orbit)" d="M11 96C-24 49 66 23 131 19Q141 19 146 21L144 24C165 24 193 16 171 62Q183 35 144 37L145 28C75 17-21 52 11 96"/>
+  <path fill="url(#rim)" d="M44 113C11 70 92-16 133 9Q146 17 145 37H156C157-9 101-10 57 24C29 46 15 90 40 113Z"/>
+  <path fill="#fff" d="M40 117C71 170 179 103 157 42C165 86 85 165 46 117Z"/>
+  <path fill="#00f6ff" d="M20 89Q9 109 89 113Q57 125 16 121Q6 120 20 89"/>
+  <path fill="url(#hands)" d="M90 43L96 41L95 69L123 66L120 72Q103 74 90 79Q86 80 87 76Z"/>
+</svg>
