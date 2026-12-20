@@ -1,0 +1,28 @@
+# Use only with compose.yaml, a separate PROD password file and approved main.
+name: chronix-prod
+
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: chronix
+      CHRONIX_APP_USER: chronix_app
+    volumes: !override
+      - postgres_prod_data:/var/lib/postgresql
+      - ./docker/postgres/01-app-role.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8080"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/chronix
+      SPRING_DATASOURCE_USERNAME: chronix_app
+    ports: !override
+      - "127.0.0.1:8080:8080"
+  frontend:
+    build:
+      args:
+        CHRONIX_MODE: production
+    ports: !override
+      - "127.0.0.1:4173:8080"
+
+volumes: !override
+  postgres_prod_data:

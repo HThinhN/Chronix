@@ -110,3 +110,17 @@ For each substantial task, such as a feature, project phase, or major document r
   Do not use native or real data for container acceptance tests.
 - Do not claim container verification without running Docker. Deployment
   Compose, persistence, and shared reverse proxy routing are later phases.
+
+## Phase 6.2 Docker Compose (TECHR-44)
+
+- Follow backend/docs/TECHR_44_DOCKER_COMPOSE.md. Default Compose is DEV;
+  explicitly select compose.prod.yaml and the separate PROD credentials
+  only on approved main. Use the documented fixed project names for normal
+  stacks and random projects for smoke testing.
+- PostgreSQL 18 uses a separate named volume for each stack at
+  /var/lib/postgresql. Do not publish database ports, mount native database
+  directories, or remove persistent volumes. Never migrate native data
+  without explicit approval. Preserve Git-ignored .env.compose.* credentials.
+- Use scripts/test-compose.ps1 for isolated DEV and PROD-shaped acceptance.
+  Only its exact randomly named disposable projects may use down --volumes.
+  Do not claim Docker verification until this script actually passes.
