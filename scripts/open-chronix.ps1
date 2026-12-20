@@ -67,7 +67,8 @@ try {
     if (-not (Test-Path -LiteralPath $plan.EnvFile -PathType Leaf)) { throw "Missing .env.compose.$Environment. Follow TECHR-44 credential setup; never replace credentials for existing volumes." }
     Assert-ChronixLifecycleEnvironment $plan.EnvFile
     Wait-ChronixDocker
-    & "$PSScriptRoot/start-$Environment.ps1"
+    # Both shortcuts build the current checkout. PROD backs up before building.
+    & "$PSScriptRoot/start-$Environment.ps1" -Build
 
     # Do not open a non-local or unresolved short hostname.
     $url = $plan.Direct

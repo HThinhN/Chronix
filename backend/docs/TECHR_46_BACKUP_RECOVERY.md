@@ -161,8 +161,9 @@ http://chronix-dev/ (direct http://localhost:5173/) or http://chronix/ (direct
 http://localhost:4173/). If port 80 is occupied by an unrelated process, resolve
 it manually. If Docker reports a missing credential file, do not generate a
 replacement for an existing volume. `-Build` is optional on both start scripts
-after source changes; back up real data before PROD upgrades. Start does not
-pull or rebuild existing images by default. Stop uses Compose `stop` only,
+after source changes; PROD `-Build` automatically performs the pre-build backup
+described below. Direct start scripts without `-Build` do not pull or rebuild
+existing images by default. Stop uses Compose `stop` only,
 preserving volumes, containers and the shared gateway so another environment
 can remain running. To stop only the shared gateway when both are stopped:
 
@@ -208,11 +209,40 @@ wrapper and opens the default browser only after stack and gateway checks.
 It uses the direct loopback URL if the short hostname is not mapped locally.
 The console closes on success and remains available on failure. Simultaneous
 shortcut launches are serialized (the second asks the user to retry).
-The shortcuts point to this checkout: DEV uses its current source and images;
+Both Start shortcuts pass `-Build` to their matching wrappers on every launch,
+so Compose builds images from the current local source and reuses cached layers
+when possible. It also updates an already running stack when images change.
+Existing database volumes are retained. The user must checkout and pull the
+desired branch manually; existing shortcuts work without reinstallation.
 PROD startup is allowed only when the same checkout is on approved `main`.
-No automatic checkout, image rebuild, credential creation or Windows login
-startup is performed. If the repository moves, remove/rename the old
+No automatic Git checkout/pull, credential creation or Windows login startup
+is performed.
+If the repository moves, remove/rename the old
 shortcuts and run the installer from the new location.
+
+### Automatic PROD pre-build backup
+
+`Chronix` and direct `start-prod.ps1 -Build` require a successful backup
+before Compose is allowed to build or recreate application containers.
+For a new installation without the named PROD volume or any PROD containers,
+there is no database to back up. Otherwise the script requires the expected
+volume and exactly one existing PostgreSQL container mounted to that volume.
+If stopped, it starts only that original database container and waits up to
+180 seconds for health, without recreating it. The existing backup routine
+checks the database, role, PostgreSQL major version, schema and archive;
+the completed bundle is then checked for identity, size and SHA-256.
+Any failed check, database health failure or backup failure aborts the upgrade.
+If existing data has lost its original container, recover the stack manually;
+do not remove the volume or regenerate credentials to bypass the guard.
+
+Close PROD browser activity before upgrading so no new writes occur after the
+backup snapshot. Backup is deliberately attempted even when the local source
+has not changed; no automatic retention/deletion is performed. The private
+`.backups/chronix-prod-*` bundles accumulate; monitor available disk space and
+keep independent protected copies. A stopped database started for backup may
+remain running if the upgrade fails; use `stop-prod` to stop it safely if needed.
+A verified bundle is not an automatic restore or rollback; follow isolated
+recovery instructions if an upgrade fails after the backup.
 
 For Stop, the same launcher calls only the matching `stop-dev.ps1` or
 `stop-prod.ps1` wrapper. It never starts Docker Desktop to stop a stack,
@@ -226,15 +256,25 @@ running, wait for it to finish before clicking another shortcut.
 | S01 | Run `test-shortcuts.ps1` | Offline PASS; real temporary links, correct mode and icon, no Desktop changes | |
 | S02 | Run installer and inspect Desktop | Chronix, start-dev, stop-prod, stop-dev with Chronix icon; managed old shortcut names removed safely | |
 | S03 | With valid DEV credentials and Docker Desktop closed, double-click start-dev | Docker Desktop starts, DEV becomes ready, default browser opens DEV | |
-| S04 | Double-click start-dev again | Existing stack reused, existing data visible; browser opens without rebuilding | |
+| S04 | Double-click start-dev again without source changes | Compose builds using cached layers where possible, existing data remains visible, browser opens | |
 | S05 | Double-click Chronix while on TECHR-46 | Clear release-branch error, no PROD startup or browser launch | |
-| S06 | After approved main release and PROD credential setup, double-click Chronix | PROD becomes ready, browser opens PROD | |
+| S06 | After approved main release and PROD credential setup, double-click Chronix | For existing PROD, a verified new backup appears before build; PROD becomes ready, browser opens PROD | |
 | S07 | With DEV running and a disposable DEV profile visible, double-click stop-dev; refresh the DEV page, then double-click start-dev again | DEV is unavailable after stop, Docker Desktop and gateway remain running, original profile is visible after restart | |
 | S08 | After approved PROD release, with both separate stacks running, double-click stop-prod | Only PROD stops; DEV remains available, no volume or browser tab is removed. Restart PROD to resume use. | |
+| S09 | With valid DEV credentials, checkout/pull a branch containing a visible UI change and the updated launcher; double-click start-dev (also works while DEV is running) | Updated frontend is visible, matching DEV backend is started, and existing DEV data remains | |
+| S10 | Run `test-prod-upgrade.ps1` | Offline PASS; backup precedes build, first startup works, missing/incorrect/failed database or backup blocks upgrade | |
+| S11 | After approved main release, note existing PROD data, stop-prod, then double-click Chronix | Original DB starts, verified backup is created, new app loads and existing data remains; no test writes to PROD | |
+| S12 | After next PR to main, pull on main, close PROD browser activity and double-click Chronix | A new verified PROD backup is created before build; new release is visible and DEV remains independent | |
 
 The four renamed Windows shell links, managed old-name migration and unrelated link protection were verified in a temporary directory and
 the PROD launcher rejected TECHR-46 before Docker access. Actual Desktop
 installation and Docker/browser launch remain owner checks.
+
+The follow-up automatic build change passed the offline launcher dispatch check
+using temporary wrappers (`dev:True`, `prod:True`), Windows shortcut tests,
+offline lifecycle tests and PROD upgrade orchestration tests with simulated
+Docker and backups. Live source-change, pre-build backup and data-retention
+checks remain pending (S04, S06, S07, S09, S11, S12).
 
 ## Checks performed (2026-12-20)
 

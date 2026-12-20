@@ -9,11 +9,32 @@ $devStopPath = Join-Path $test 'stop-dev.lnk'
 $oldDevPath = Join-Path $test 'Chronix-dev.lnk'
 $oldProdStopPath = Join-Path $test 'Chronix-stop.lnk'
 $oldDevStopPath = Join-Path $test 'Chronix-dev-stop.lnk'
+$dispatchPath = Join-Path $test 'check-start-dispatch.ps1'
+$stubDevPath = Join-Path $test 'start-dev.ps1'
+$stubProdPath = Join-Path $test 'start-prod.ps1'
 try {
     $installer = Join-Path $PSScriptRoot 'install-shortcuts.ps1'
-    # Simulate links installed by the previous four-shortcut installer.
     $shell = New-Object -ComObject WScript.Shell
     $launcher = Join-Path $PSScriptRoot 'open-chronix.ps1'
+    # Exercise the launcher's actual start dispatch with temporary wrappers,
+    # without starting Docker, opening a browser or using real credentials.
+    $tokens = $null
+    $parseErrors = $null
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($launcher, [ref]$tokens, [ref]$parseErrors)
+    if ($parseErrors.Count -gt 0) { throw 'Launcher has PowerShell syntax errors.' }
+    $dispatch = @($ast.FindAll({ param($node)
+        $node -is [System.Management.Automation.Language.CommandAst] -and
+        $node.CommandElements[0].Extent.Text -ceq '"$PSScriptRoot/start-$Environment.ps1"'
+    }, $true))
+    if ($dispatch.Count -ne 1) { throw 'Expected exactly one launcher start dispatch.' }
+    Set-Content -LiteralPath $dispatchPath -Value @('param([string]$Environment)', $dispatch[0].Extent.Text) -Encoding UTF8
+    Set-Content -LiteralPath $stubDevPath -Value @('param([switch]$Build)', "'dev:' + `$Build.IsPresent") -Encoding UTF8
+    Set-Content -LiteralPath $stubProdPath -Value @('param([switch]$Build)', "'prod:' + `$Build.IsPresent") -Encoding UTF8
+    if ((& $dispatchPath -Environment dev) -cne 'dev:True' -or (& $dispatchPath -Environment prod) -cne 'prod:True') {
+        throw 'Both desktop shortcuts must request a rebuild.'
+    }
+    Write-Host 'PASS: both desktop start shortcuts request -Build.'
+    # Simulate links installed by the previous four-shortcut installer.
     foreach ($item in @(@{Path=$prodPath; Mode='prod'; Action=''}, @{Path=$oldDevPath; Mode='dev'; Action=''}, @{Path=$oldProdStopPath; Mode='prod'; Action=' -Action Stop'}, @{Path=$oldDevStopPath; Mode='dev'; Action=' -Action Stop'})) {
         $old = $shell.CreateShortcut($item.Path)
         $old.TargetPath = (Get-Command powershell.exe -ErrorAction Stop).Source
@@ -58,6 +79,6 @@ try {
         (Get-FileHash -LiteralPath $devStopPath).Hash -ne $originalDevStop) { throw 'Unrelated shortcut protection failed.' }
     Write-Host 'PASS: four renamed Windows shortcuts, managed old-name migration, correct Start/Stop targets and icons, repeat install and unrelated shortcut protection.'
 } finally {
-    foreach ($file in @($prodPath,$devPath,$prodStopPath,$devStopPath,$oldDevPath,$oldProdStopPath,$oldDevStopPath)) { if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file } }
+    foreach ($file in @($prodPath,$devPath,$prodStopPath,$devStopPath,$oldDevPath,$oldProdStopPath,$oldDevStopPath,$dispatchPath,$stubDevPath,$stubProdPath)) { if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file } }
     Remove-Item -LiteralPath $test
 }

@@ -72,7 +72,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop-dev.ps1
 Isolated PROD startup requires the approved `main` release and its existing
 `.env.compose.prod` credentials. Use `start-prod.ps1` / `stop-prod.ps1` with
 the same command pattern. Add `-Build` to a start script after source changes;
-back up PROD before an upgrade. See [daily startup, first-time setup and manual
+PROD `-Build` automatically creates and verifies a backup of the existing
+database before upgrading. See [daily startup, first-time setup and manual
 checks](backend/docs/TECHR_46_BACKUP_RECOVERY.md#4-daily-compose-lifecycle).
 
 For one-click startup and shutdown on Windows, install the four desktop shortcuts once:
@@ -83,7 +84,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-shortc
 
 Double-click **start-dev** or **Chronix** to start Docker Desktop if needed,
 start the matching stack, and open the default browser after verification.
-PROD still requires an approved `main` release and original PROD credentials.
+Both Start shortcuts build from the current local checkout on every launch,
+reusing Docker build cache where possible. Pull or checkout changes yourself;
+the shortcuts do not change Git branches or pull code. Existing shortcuts do
+not need to be reinstalled. **Chronix** requires an approved `main` release
+and original PROD credentials. Before every PROD build with existing data,
+it automatically backs up and validates the database bundle in `.backups/`.
+If backup fails, the upgrade stops. Even unchanged PROD launches make a backup;
+keep independent protected copies and manage disk space manually.
 Double-click **stop-dev** or **stop-prod** to stop only the matching
 stack while preserving all data and the shared gateway. Repeat the installer
 to add Stop links and migrate the previously installed Chronix shortcut names.
