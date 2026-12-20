@@ -134,6 +134,108 @@ random project. Retry cleanup only for the test project identified by the
 script. After the smoke test, start your normal stacks again to use the
 regular URLs. No native database connection is needed.
 
+## 4. Daily Compose lifecycle
+
+Use Docker Desktop with Linux containers, existing `.env.compose.dev` (and
+`.env.compose.prod` only after approved `main` release), and the one-time
+Windows hosts setup in [TECHR-42](TECHR_42_LOCAL_URLS.md). If an env file
+is missing, recover the original credentials for an existing volume. Only
+for a new stack use the [first-time password setup](TECHR_44_DOCKER_COMPOSE.md).
+No credential generation, Windows startup registration or database migration
+from a native installation is performed by the daily scripts.
+
+From the repository root, run the desired command:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop-dev.ps1
+# Approved main release only for PROD startup:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-prod.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop-prod.ps1
+~~~
+
+Start uses the fixed Compose project, creates/validates the ingress networks,
+waits for the stack, checks the actual backend identity, stops only the managed
+legacy Node proxy, starts the shared gateway and verifies its route. Use
+http://chronix-dev/ (direct http://localhost:5173/) or http://chronix/ (direct
+http://localhost:4173/). If port 80 is occupied by an unrelated process, resolve
+it manually. If Docker reports a missing credential file, do not generate a
+replacement for an existing volume. `-Build` is optional on both start scripts
+after source changes; back up real data before PROD upgrades. Start does not
+pull or rebuild existing images by default. Stop uses Compose `stop` only,
+preserving volumes, containers and the shared gateway so another environment
+can remain running. To stop only the shared gateway when both are stopped:
+
+~~~powershell
+docker compose -f compose.gateway.yaml stop
+~~~
+
+| ID | Manual check | Expected | Owner Pass/Fail |
+| --- | --- | --- | --- |
+| L01 | Run `test-lifecycle.ps1` with the same PowerShell command pattern | Offline PASS, no Docker calls | |
+| L02 | On TECHR-46, run start-prod.ps1 | Refuses non-main branch before Docker access | |
+| L03 | Start Docker Desktop, run start-dev.ps1, then open DEV short and direct URLs | DEV loads; `actuator/info` reports dev / chronix_dev / chronix_dev_app | |
+| L04 | Note an existing disposable DEV account, run stop-dev.ps1, then start-dev.ps1 again | Account remains; DEV is unavailable only while stopped; shared gateway is retained | |
+| L05 | After approved main release and first-time PROD setup, run start-prod.ps1 and stop-prod.ps1, without creating test accounts in PROD | PROD loads while running, stops without volume removal or DEV interruption | |
+
+Offline command-plan, safety guard, and ingress metadata checks passed.
+Live daily lifecycle is pending separate owner verification; previous
+recovery acceptance does not independently verify these new wrappers.
+
+### One-click Windows desktop shortcuts
+
+Run once from the repository root as the normal Windows user:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-shortcuts.ps1
+~~~
+
+This creates `Chronix.lnk` (PROD start), `start-dev.lnk` (DEV start),
+`stop-prod.lnk` (PROD stop), and `stop-dev.lnk` (DEV stop) in the current
+user's actual Desktop folder. All use the existing Chronix frontend logo
+rendered to `scripts/assets/chronix.ico`. The installer can be repeated for
+the same checkout, including upgrading an existing two-shortcut setup. After
+all new links are created, automatically remove the previous names
+`Chronix-dev`, `Chronix-stop`, and `Chronix-dev-stop` only if their target and
+arguments match the links installed by this checkout. Unrelated existing
+shortcuts are not overwritten or removed. Delete only these four
+shortcut files to uninstall; no app data is affected.
+
+For Start, the launcher checks the release branch and credentials before it starts
+Docker Desktop. It supports the per-user and system Docker Desktop installs,
+requires the local Linux engine, waits for readiness, calls the daily start
+wrapper and opens the default browser only after stack and gateway checks.
+It uses the direct loopback URL if the short hostname is not mapped locally.
+The console closes on success and remains available on failure. Simultaneous
+shortcut launches are serialized (the second asks the user to retry).
+The shortcuts point to this checkout: DEV uses its current source and images;
+PROD startup is allowed only when the same checkout is on approved `main`.
+No automatic checkout, image rebuild, credential creation or Windows login
+startup is performed. If the repository moves, remove/rename the old
+shortcuts and run the installer from the new location.
+
+For Stop, the same launcher calls only the matching `stop-dev.ps1` or
+`stop-prod.ps1` wrapper. It never starts Docker Desktop to stop a stack,
+never opens or closes a browser tab, and never removes volumes or the shared
+gateway. If Docker is unavailable or the configuration is missing, it reports
+the error and retains the console. If a start or stop shortcut is already
+running, wait for it to finish before clicking another shortcut.
+
+| ID | Manual check | Expected | Owner Pass/Fail |
+| --- | --- | --- | --- |
+| S01 | Run `test-shortcuts.ps1` | Offline PASS; real temporary links, correct mode and icon, no Desktop changes | |
+| S02 | Run installer and inspect Desktop | Chronix, start-dev, stop-prod, stop-dev with Chronix icon; managed old shortcut names removed safely | |
+| S03 | With valid DEV credentials and Docker Desktop closed, double-click start-dev | Docker Desktop starts, DEV becomes ready, default browser opens DEV | |
+| S04 | Double-click start-dev again | Existing stack reused, existing data visible; browser opens without rebuilding | |
+| S05 | Double-click Chronix while on TECHR-46 | Clear release-branch error, no PROD startup or browser launch | |
+| S06 | After approved main release and PROD credential setup, double-click Chronix | PROD becomes ready, browser opens PROD | |
+| S07 | With DEV running and a disposable DEV profile visible, double-click stop-dev; refresh the DEV page, then double-click start-dev again | DEV is unavailable after stop, Docker Desktop and gateway remain running, original profile is visible after restart | |
+| S08 | After approved PROD release, with both separate stacks running, double-click stop-prod | Only PROD stops; DEV remains available, no volume or browser tab is removed. Restart PROD to resume use. | |
+
+The four renamed Windows shell links, managed old-name migration and unrelated link protection were verified in a temporary directory and
+the PROD launcher rejected TECHR-46 before Docker access. Actual Desktop
+installation and Docker/browser launch remain owner checks.
+
 ## Checks performed (2026-12-20)
 
 - PowerShell syntax checks and offline manifest validation passed.

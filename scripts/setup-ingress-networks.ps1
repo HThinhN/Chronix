@@ -8,8 +8,11 @@ foreach ($name in @('chronix-dev-ingress', 'chronix-prod-ingress')) {
     $networks = @(& docker network ls --format '{{.Name}}')
     if ($LASTEXITCODE -ne 0) { throw 'Could not list Docker networks.' }
     if ($name -in $networks) {
-        $identity = & docker network inspect $name --format '{{.Driver}}/{{index .Labels "com.chronix.purpose"}}'
-        if ($LASTEXITCODE -ne 0 -or $identity -ne 'bridge/ingress') {
+        # JSON avoids quoted Go templates being mangled by Windows PowerShell.
+        $json = & docker network inspect $name --format '{{json .}}'
+        if ($LASTEXITCODE -ne 0) { throw "Could not inspect $name." }
+        $identity = $json | ConvertFrom-Json
+        if ($identity.Driver -cne 'bridge' -or $identity.Labels.'com.chronix.purpose' -cne 'ingress') {
             throw "Unexpected existing network $name. Inspect it before proceeding."
         }
         Write-Host "Network already exists: $name"
