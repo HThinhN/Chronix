@@ -1,0 +1,13 @@
+# Allow only the static frontend build inputs; exclude local Vite overrides.
+**
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig*.json
+!public/
+!public/**
+!src/
+!src/**
+**/.env
+**/.env.*
