@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ProfileSummary } from '../../../types/profile'
 import './ProfileMenu.css'
 
@@ -8,12 +8,44 @@ interface ProfileMenuProps {
   onLogout: () => void
 }
 
-export function Identity({ profile }: { profile: ProfileSummary }) {
+export function Identity({ profile, fitName = false }: { profile: ProfileSummary; fitName?: boolean }) {
+  const nameRef = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    const name = nameRef.current
+    if (!fitName || !name) return
+
+    function fit() {
+      if (!name) return
+      name.style.fontSize = ''
+      const available = name.clientWidth
+      if (available <= 0) return
+      const range = document.createRange()
+      range.selectNodeContents(name)
+      const required = range.getBoundingClientRect().width
+      if (required > available) {
+        const base = Number.parseFloat(getComputedStyle(name).fontSize)
+        name.style.fontSize = `${base * (available - 1) / required}px`
+      }
+    }
+
+    fit()
+    const observer = new ResizeObserver(fit)
+    if (name.parentElement) observer.observe(name.parentElement)
+    let active = true
+    void document.fonts.ready.then(() => { if (active) fit() })
+    return () => {
+      active = false
+      observer.disconnect()
+      name.style.fontSize = ''
+    }
+  }, [fitName, profile.name])
+
   return (
     <span className="identity">
       <img src={profile.avatar} alt="" />
       <span>
-        <b title={profile.name}>{profile.name}</b>
+        <b ref={fitName ? nameRef : undefined} title={profile.name}>{profile.name}</b>
         <small className={profile.status}>{profile.status}</small>
       </span>
     </span>

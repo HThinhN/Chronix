@@ -42,7 +42,7 @@ export default function Profile({ profile, onBack, onDelete, onPermanentDelete }
           <button onClick={onBack}>&larr; Back</button>
         </header>
         <div className="profile-details">
-          <Identity profile={profile} />
+          <Identity profile={profile} fitName />
           <dl>
             {rows.map(([label, value, path]) => (
               <div key={label}>
