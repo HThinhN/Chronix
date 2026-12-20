@@ -11,6 +11,7 @@ services:
       CHRONIX_APP_USER: chronix_dev_app
       CHRONIX_APP_PASSWORD: ${CHRONIX_COMPOSE_APP_PASSWORD:?Set a Compose application password}
     volumes:
+      - postgres_dev_data:/var/lib/postgresql
       - ./docker/postgres/01-app-role.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
 
   backend:
@@ -34,3 +35,6 @@ services:
     ports:
       - "127.0.0.1:5173:8080"
     depends_on: [backend]
+
+volumes:
+  postgres_dev_data:
