@@ -33,6 +33,44 @@ function Assert-ChronixLifecycleEnvironment([string]$EnvFile) {
     }
 }
 
+function Invoke-ChronixProdPreBuildBackup {
+    # Only the fixed existing PROD stack can be backed up by this upgrade path.
+    $project = 'chronix-prod'
+    $volume = 'chronix-prod_postgres_prod_data'
+    $volumes = @(Invoke-ChronixDocker volume ls --format '{{.Name}}')
+    $ids = @(Invoke-ChronixDocker ps -a --filter "label=com.docker.compose.project=$project" --filter 'label=com.docker.compose.service=postgres' --format '{{.ID}}')
+    if ($volumes -cnotcontains $volume) {
+        $projectIds = @(Invoke-ChronixDocker ps -a --filter "label=com.docker.compose.project=$project" --format '{{.ID}}')
+        if ($ids.Count -ne 0 -or $projectIds.Count -ne 0) { throw 'PROD containers exist but the expected database volume is missing. Refusing upgrade.' }
+        Write-Host 'First PROD startup: no existing PROD containers or database volume; no database to back up.'
+        return
+    }
+    if ($ids.Count -ne 1) { throw 'Existing PROD database volume requires exactly one existing PostgreSQL container. Recover the original stack before upgrading.' }
+    $id = $ids[0]
+    $mountJson = Invoke-ChronixDocker inspect --format '{{json .Mounts}}' $id
+    Assert-ChronixDatabaseMount $mountJson $project prod
+    $state = Invoke-ChronixDocker inspect --format '{{.State.Status}}' $id
+    if ($state -in @('created','exited')) {
+        # Start the old database container without Compose recreation or new images.
+        Write-Host 'Starting existing PROD PostgreSQL for backup...'
+        Invoke-ChronixDocker start $id | Out-Host
+    } elseif ($state -ne 'running') { throw "Unexpected PROD PostgreSQL state: $state. Refusing upgrade." }
+    $deadline = [DateTime]::UtcNow.AddSeconds(180)
+    do {
+        $health = Invoke-ChronixDocker inspect --format '{{.State.Health.Status}}' $id
+        if ($health -eq 'healthy') { break }
+        if ($health -ne 'starting') { throw "PROD PostgreSQL is not healthy ($health). Refusing upgrade." }
+        if ((Invoke-ChronixDocker inspect --format '{{.State.Status}}' $id) -ne 'running') { throw 'PROD PostgreSQL stopped before backup. Refusing upgrade.' }
+        Start-Sleep -Seconds 2
+    } while ([DateTime]::UtcNow -lt $deadline)
+    if ($health -ne 'healthy') { throw 'Timed out waiting for PROD PostgreSQL. Refusing upgrade.' }
+    Write-Host 'Backing up PROD before build...'
+    $backup = New-ChronixBackup $project prod (Join-Path $ChronixRoot '.backups')
+    Read-ChronixBackup $backup prod | Out-Null
+    Write-Host "Verified PROD backup: $backup"
+    Write-Host 'Contains private data. Keep an independent protected copy.'
+}
+
 function Invoke-ChronixLifecycle([ValidateSet('dev','prod')][string]$Mode, [ValidateSet('Start','Stop')][string]$Action, [switch]$Build) {
     $plan = Get-ChronixLifecyclePlan $Mode
     if ($Action -eq 'Start' -and $Mode -eq 'prod') {
@@ -52,10 +90,13 @@ function Invoke-ChronixLifecycle([ValidateSet('dev','prod')][string]$Mode, [Vali
         Write-Host "$($plan.Project) stopped. Data and shared gateway retained."
         return
     }
+    if ($Mode -eq 'prod' -and $Build) {
+        # Any error aborts before Compose can build/recreate the application.
+        Invoke-ChronixProdPreBuildBackup
+    }
     & "$PSScriptRoot/setup-ingress-networks.ps1" | Out-Host
     $up = @('up','-d','--wait','--wait-timeout','240')
     if ($Build) {
-        if ($Mode -eq 'prod') { Write-Warning 'Back up the existing PROD database before upgrades.' }
         $up += '--build'
     }
     Invoke-ChronixDocker @compose @up | Out-Host
