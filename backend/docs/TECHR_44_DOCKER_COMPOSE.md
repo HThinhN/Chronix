@@ -143,12 +143,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-compose.p
 
 The script uses two random project names, separate generated secret files,
 separate fresh volumes, and fixed local application ports. It checks missing
-credentials, final Compose topology, DB identity and privileges, both Flyway
-migrations, health, HTTP asset loading, environment header mismatch (409),
+credentials, final Compose topology, DB identity and privileges, Flyway
+migrations V1 through V3, health, HTTP asset loading, environment header mismatch (409),
 registration, persistence after down/up, and independent accounts in both
 stacks. It never connects to a native DB. During the pause, use private
 browser windows at localhost:5173 and localhost:4173: each shows a different
-ACTIVE TECHR44 profile. Reload and select it. Verify the DEV tab label and
+ACTIVE T44 profile. Reload and select it. Verify the DEV tab label and
 absence of DEV label in the PROD-shaped stack. Press Enter to remove only
 the random test projects and their volumes; the persistent named DEV/PROD
 stacks are not removed. Without -Interactive, cleanup runs immediately.

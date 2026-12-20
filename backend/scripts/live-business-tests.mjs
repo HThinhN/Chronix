@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { api, preflight, register, range, date, ticket, statement } from './live-test-helpers.mjs'
+import { api, preflight, register, unique, range, date, ticket, statement } from './live-test-helpers.mjs'
 
 await preflight()
 const account = await register('rules')
 const path = '/accounts/' + account.id
 console.log('Disposable profile:', account.name)
-await api('POST', '/accounts', { name: account.name + '-second' }, 409)
+await api('POST', '/accounts', { name: unique('other') }, 409)
 await api('POST', path + '/weeks', range, 409)
 await api('PUT', path + '/archive', range)
 const day = await api('POST', path + '/dates', date, 201)

@@ -107,29 +107,29 @@ try {
             Assert-True ((Request "$url/api/accounts" $(if ($mode -eq 'dev') { 'prod' } else { 'dev' })).Status -eq 409) 'Wrong environment must return 409.'
             Assert-True ((Request "$url/actuator/info").Status -eq 404) 'Actuator must not be proxied.'
         }
-        $name = "TECHR45-$mode-$suffix"
+        $name = "T45-$mode-$($suffix.Substring(0,6))"
         $created = Request "$hostUrl/api/accounts" $mode POST (@{name=$name;avatar='default'} | ConvertTo-Json -Compress)
         Assert-True ($created.Status -in @(200,201) -and ($created.Body | ConvertFrom-Json).name -eq $name) 'Gateway POST failed.'
         Test-Account $hostUrl $mode $name
         Test-Account $direct $mode $name
         Write-Host "PASS: $mode HTML, assets, API, header guard, POST and private diagnostics."
     }
-    Test-Account 'http://chronix-dev' dev "TECHR45-dev-$suffix"
-    Test-Account 'http://chronix' prod "TECHR45-prod-$suffix"
+    Test-Account 'http://chronix-dev' dev "T45-dev-$($suffix.Substring(0,6))"
+    Test-Account 'http://chronix' prod "T45-prod-$($suffix.Substring(0,6))"
     $dev = $stacks['dev']
     Invoke-Docker @dev stop backend
     $unavailable = Request 'http://chronix-dev/api/accounts' dev
     Assert-True ($unavailable.Status -eq 502 -and $unavailable.Environment -eq 'dev') 'Unavailable DEV API must return 502 with its environment.'
-    Test-Account 'http://chronix' prod "TECHR45-prod-$suffix"
+    Test-Account 'http://chronix' prod "T45-prod-$($suffix.Substring(0,6))"
     Invoke-Docker @dev up -d --no-deps --force-recreate --wait --wait-timeout 150 backend
     Start-Sleep -Seconds 6
-    Test-Account 'http://chronix-dev' dev "TECHR45-dev-$suffix"
+    Test-Account 'http://chronix-dev' dev "T45-dev-$($suffix.Substring(0,6))"
     Invoke-Docker @dev stop frontend
     Assert-True ((Request 'http://chronix-dev/').Status -eq 502) 'Stopped DEV frontend must not fall back to PROD.'
-    Test-Account 'http://chronix' prod "TECHR45-prod-$suffix"
+    Test-Account 'http://chronix' prod "T45-prod-$($suffix.Substring(0,6))"
     Invoke-Docker @dev up -d --no-deps --force-recreate --wait --wait-timeout 90 frontend
     Start-Sleep -Seconds 6
-    Test-Account 'http://chronix-dev' dev "TECHR45-dev-$suffix"
+    Test-Account 'http://chronix-dev' dev "T45-dev-$($suffix.Substring(0,6))"
     Write-Host 'PASS: independent outage handling, Docker DNS recovery and retained data.'
     if ($Interactive) {
         Write-Host 'Open http://chronix-dev and http://chronix in private browser windows. Verify the distinct test profiles, tab labels, and same-origin API in Network.'

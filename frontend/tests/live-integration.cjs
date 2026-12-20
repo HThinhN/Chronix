@@ -15,7 +15,7 @@ async function run() {
     return response.json()
   }
   assert(!(await read('/accounts')).some(a => a.status === 'ACTIVE'), 'Test database must have no active account.')
-  const name = 'TECHR40-browser-' + randomUUID().slice(0, 8)
+  const name = 'T40-web-' + randomUUID().slice(0, 7)
   const browser = await chromium.launch({ channel: 'chrome', args: ['--no-proxy-server'] })
   try {
     const page = await browser.newPage()

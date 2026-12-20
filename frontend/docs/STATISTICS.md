@@ -28,7 +28,7 @@ GET /statistics returns totals, distinct nonempty dates, averages and weekly row
 
 ## Validation rules
 
-An empty denominator yields zero. Round averages to the nearest hundredth of an hour. Do not subtract fees from learning time. Profile status affects editing permissions only. A long name can be truncated visually and shown on hover.
+An empty denominator yields zero. Round averages to the nearest hundredth of an hour. Do not subtract fees from learning time. Profile status affects editing permissions only. The shared ranking table displays the first 15 visible characters of each profile name on one line without adding an ellipsis. The Profile column grows to fit the displayed name. On narrow screens, the table scrolls horizontally inside its panel rather than wrapping or clipping the name. The original full name remains unchanged and is available on hover.
 
 ## Edge cases
 
@@ -41,3 +41,4 @@ An empty denominator yields zero. Round averages to the nearest hundredth of an 
 2. Complete Archive. Create Week 01 with a 2 h ticket on 01 Dec 2026 and close it. Add an open Week 02 with 3 h on 07 Dec 2026.
 3. Expect 13 h learned, five active days, eight tickets, two weeks, one closed week, 2.6 h daily average and 2 h weekly average. [Storage](STORAGE.md) should show 3 h.
 4. Daily should show three tickets totaling 4.5 h on 01 Dec. Weekly should show Week 02 first with no fee. Compare Ranking with Login after logout. Expect identical order and values.
+5. In a disposable demo profile, compare a short name, a 15-character name (`WWWWWWWWWWWWWWW`) and a longer name (`ComposeDeveloper`). The Ranking table on Login and Statistics shows up to 15 characters (`ComposeDevelope`) on one line with no ellipsis; the full name appears on hover. Resize to a narrow viewport: scroll the table horizontally if needed; the name stays on one line without covering adjacent columns. The original profile name is not modified.

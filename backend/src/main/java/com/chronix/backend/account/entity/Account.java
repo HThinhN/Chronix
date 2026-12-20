@@ -14,6 +14,7 @@ import java.time.Instant;
 @Entity
 @Table(name = "accounts")
 public class Account {
+    public static final int MAX_NAME_LENGTH = 15;
     // JavaScript trim() also removes Unicode separators and the byte order mark.
     private static final Pattern NAME_EDGES =
             Pattern.compile("\\A[\\s\\p{Z}\\uFEFF]+|[\\s\\p{Z}\\uFEFF]+\\z");
@@ -29,7 +30,11 @@ public class Account {
         if (trimmed.isEmpty()) {
             throw new IllegalArgumentException("Account name cannot be blank.");
         }
-        this.name = Normalizer.normalize(trimmed, Normalizer.Form.NFC);
+        String normalized = Normalizer.normalize(trimmed, Normalizer.Form.NFC);
+        if (normalized.codePointCount(0, normalized.length()) > MAX_NAME_LENGTH) {
+            throw new IllegalArgumentException("Account name must be at most 15 characters.");
+        }
+        this.name = normalized;
     }
 
     @Setter

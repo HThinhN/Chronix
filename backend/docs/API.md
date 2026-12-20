@@ -4,6 +4,8 @@ Open http://127.0.0.1:8080/swagger-ui.html after [setup](../README.md). Select T
 
 All paths below are relative to /api/accounts/{id} unless prefixed with /api. Use numeric IDs returned by the server. Profile selection is local and passwordless. Keep the server on loopback. The normal React client consumes these endpoints; explicit demos do not use the API.
 
+`POST /api/accounts` rejects blank names or names longer than 15 Unicode code points after trimming and NFC normalization with HTTP 400. Exactly 15 characters is valid when the name is unique and no ACTIVE profile exists. For example, `1234567890123456` is rejected; `123456789012345` is valid. The database constraint independently prevents longer stored names.
+
 | Step | Requests | Expected behavior |
 | --- | --- | --- |
 | 5 | POST /api/accounts with `{"name":"River37"}`, GET /api/accounts, GET /api/accounts/{id}, DELETE /api/accounts/{id} | Creation returns 201. Optional avatar defaults to "default". Delete only at the end of a separate run. Deleted accounts remain readable. |

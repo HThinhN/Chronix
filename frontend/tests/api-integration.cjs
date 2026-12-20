@@ -158,6 +158,11 @@ async function test() {
     unavailable = false
     await click('Try again')
     await click('Create profile')
+    await page.locator('#profile-name').fill('1234567890123456')
+    await page.getByText('Profile name must be at most 15 characters.', { exact: true }).waitFor()
+    assert(await button('Create profile').isDisabled())
+    await page.locator('#profile-name').fill('123456789012345')
+    assert(await button('Create profile').isEnabled())
     await page.locator('#profile-name').fill('Delete38')
     await click('Create profile')
     await click('Login')

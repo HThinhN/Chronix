@@ -34,3 +34,21 @@ TECHR-36 keeps the existing reserved-name index and all foreign keys. A DELETED 
 Account.setName trims JavaScript whitespace at both ends, rejects blank names and normalizes Unicode to NFC. The SQL function account_name_key also lowercases the comparison key. The reserved_name index applies across all states. SQL inserts keep the original display text. Internal spaces remain significant.
 
 V2 does not rewrite existing rows. If old names are blank or collide, resolve them with the owner before retrying. Never modify V1 or repair its checksum for this change.
+
+## Account name length (V3, TECHR-41)
+
+New registrations allow at most 15 Unicode code points after trimming and NFC normalization. PostgreSQL independently enforces `account_name_max_length` with `CHECK (char_length(normalize(name, NFC)) <= 15)`. Stored spaces count toward the limit; exactly 15 is allowed. This preserves the existing unique-name and ACTIVE-profile rules.
+
+The owner explicitly approved permanent deletion of existing accounts whose NFC-normalized stored names exceed 15 characters in DEV and PROD, including all statuses. `V3__limit_account_name_length.sql` locks the affected tables, collects only the matching account IDs, deletes their storage transactions, study dates (and cascading tickets), archives, weeks and accounts in foreign-key order, and adds the constraint. Flyway performs these changes atomically. Accounts at or below the limit are untouched. V1/V2 remain unchanged. This is a one-time schema migration, not a new general-purpose deletion API.
+
+Before upgrading, run a read-only query in the intended database and record the affected IDs:
+
+```sql
+SELECT current_database(), current_user;
+SELECT id, name, status, char_length(normalize(name, NFC)) AS name_length
+FROM accounts WHERE char_length(normalize(name, NFC)) > 15;
+```
+
+Back up DEV before its first V3 startup (`scripts/backup-db.ps1 -Environment dev` against the running existing stack), unless the owner explicitly waives this for disposable test data. The owner waived manual backup for the current disposable DEV data in TECHR-41; this does not authorize future deletions or bypass the PROD pre-build backup. Upgrade PROD only through the approved `main` release with the pre-build verified backup (`Chronix` shortcut or `start-prod.ps1 -Build`). Do not test destructive operations against real PROD. Existing backups remain unchanged; old backups restored to an isolated database can contain long names until V3 runs. Recovering deleted history requires restoring an appropriate pre-V3 backup into isolation; do not overwrite the live volume.
+
+Verification on the isolated test database: run Maven tests, including `v3RemovesOnlyLongNamesAndTheirDependencies` and `postgresRejectsSixteenCharacters`. The migration test constructs a separate schema and rolls back its fixtures. After each authorized upgrade, the query above should return no affected accounts. `flyway_schema_history` should show successful V3. Run `SELECT conname FROM pg_constraint WHERE conrelid = 'accounts'::regclass AND conname = 'account_name_max_length';` to confirm enforcement.

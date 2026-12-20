@@ -94,7 +94,7 @@ class BackendApplicationTests {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     void rollsBackFailedPermanentDeletionAndSupportsEmptyProfile() {
         var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
-        String name = "Rollback36-" + java.util.UUID.randomUUID();
+        String name = "RB36-" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         long id = tx.execute(status -> {
             long profile = accountService.register(name, "default").getId();
             var date = LocalDate.of(2026, 12, 1);
@@ -201,6 +201,55 @@ class BackendApplicationTests {
         assertThrows(IllegalArgumentException.class, () -> account.setName(null));
         account.setName("\t Thi\u0323nh  Nguyen\u00a0");
         assertEquals("Thịnh  Nguyen", account.getName());
+    }
+
+    @Test
+    void postgresRejectsSixteenCharacters() {
+        jdbc.update("insert into accounts(name,avatar,status) values ('123456789012345','x','DEAD')");
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("insert into accounts(name,avatar,status) values ('1234567890123456','x','DEAD')"));
+    }
+
+    @Test
+    void v3RemovesOnlyLongNamesAndTheirDependencies() throws Exception {
+        // Separate schema inside the test transaction, never change existing test fixtures.
+        String schema = "techr41_" + java.util.UUID.randomUUID().toString().replace("-", "");
+        jdbc.execute("create schema " + schema);
+        jdbc.execute("set local search_path to " + schema);
+        for (String migration : new String[]{"V1__create_chronix.sql", "V2__improve_account_name_validation.sql"}) {
+            jdbc.execute(new org.springframework.core.io.ClassPathResource("db/migration/" + migration)
+                    .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        jdbc.execute("""
+                insert into accounts(name,avatar,status,deleted_on) values
+                  ('123456789012345','x','DEAD',null),
+                  ('Short','x','DELETED',current_date),
+                  ('1234567890123456','x','ACTIVE',null),
+                  ('LongDeadProfile01','x','DEAD',null),
+                  ('LongDeletedProfile01','x','DELETED',current_date);
+                insert into archives(account_id,start_date,end_date) select id,current_date,current_date from accounts;
+                insert into challenge_weeks(account_id,week_number,start_date,end_date,closed)
+                  select id,1,current_date,current_date,true from accounts;
+                insert into study_dates(archive_id,study_date) select id,current_date from archives;
+                insert into study_dates(week_id,study_date) select id,current_date from challenge_weeks;
+                insert into tickets(study_date_id,name,hours) select id,'SQL',1 from study_dates;
+                insert into storage_transactions(account_id,archive_id,kind,amount)
+                  select account_id,id,'ARCHIVE_CREDIT',1 from archives;
+                insert into storage_transactions(account_id,week_id,kind,amount)
+                  select account_id,id,'WEEKLY_FEE',-10 from challenge_weeks;
+                """);
+        jdbc.execute(new org.springframework.core.io.ClassPathResource("db/migration/V3__limit_account_name_length.sql")
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals(java.util.List.of("123456789012345", "Short"),
+                jdbc.queryForList("select name from accounts order by name", String.class));
+        for (String table : new String[]{"archives", "challenge_weeks"}) {
+            assertEquals(2L, jdbc.queryForObject("select count(*) from " + table, Long.class));
+        }
+        for (String table : new String[]{"study_dates", "tickets", "storage_transactions"}) {
+            assertEquals(4L, jdbc.queryForObject("select count(*) from " + table, Long.class));
+        }
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("update accounts set name = 'NewNameTooLong123' where name = 'Short'"));
     }
 
     @ParameterizedTest

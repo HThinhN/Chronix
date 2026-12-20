@@ -38,12 +38,12 @@ fails mid-flow, inspect its printed test name, then explicitly finish or soft-de
 only that disposable profile through the test UI/Swagger before rerunning.
 Never delete a personal profile or truncate tables. Use one test at a time.
 
-Copy the TECHR40-rules-... profile name printed by the first script. Stop the
+Copy the T40rule-... profile name printed by the first script. Stop the
 test server with Ctrl+C in its own terminal and restart with run-test-server.ps1.
 Then run in the second terminal:
 
 ~~~powershell
-node scripts/live-persistence-tests.mjs TECHR40-rules-REPLACE
+node scripts/live-persistence-tests.mjs T40rule-REPLACE
 ~~~
 
 Replace the final argument with the exact printed name. Expect persisted dates,

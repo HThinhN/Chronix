@@ -150,8 +150,14 @@
   filter: drop-shadow(0 0 6px #00faff77);
 }
 
+.ranking-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 15px;
+}
+
 .statistics table {
-  table-layout: fixed;
+  table-layout: auto;
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -171,8 +177,8 @@
 
 .statistics th, .statistics td { padding: .55em .18em; }
 .statistics thead th { padding-block: .95em; }
-.statistics th:first-child { width: 34%; text-align: left; padding-left: .55em; }
-.statistics th:nth-child(2) { width: 18%; }
+.statistics th:first-child { width: 40%; text-align: left; padding-left: .55em; }
+.statistics th:nth-child(2) { width: 16%; }
 .statistics th:last-child { width: 20%; }
 .statistics tbody tr + tr > * { border-top: 1px solid #73cfff38; }
 .statistics tbody tr[aria-current="true"] { background: #00edff17; }
@@ -181,6 +187,7 @@
   display: flex;
   gap: .38em;
   align-items: center;
+  width: max-content;
 }
 
 .login-person .rank {
@@ -191,9 +198,10 @@
 }
 
 .login-person .profile-name {
-  overflow: hidden;
+  flex: none;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.2;
+  font-size: .9em;
 }
 
 .login-person img {
@@ -250,7 +258,7 @@
   .login-picker label { padding-inline: .6em; }
   .login-picker select { padding-left: .6em; }
 
-  .statistics th:first-child { text-align: center; }
+  .statistics th:first-child { text-align: left; }
   .profile-status { min-width: 0; font-size: 10px; padding-inline: .3em; }
 }
 
@@ -258,10 +266,4 @@
   .login-controls { padding-block: 14px; gap: 12px; }
   .login-avatar { width: min(40%, 24vh); }
   .login-controls form { gap: 10px; }
-}
-
-
-@container (max-width: 420px) {
-  .login-person { flex-wrap: wrap; justify-content: center; }
-  .login-person .profile-name { flex-basis: 100%; text-align: center; }
 }

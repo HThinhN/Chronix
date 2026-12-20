@@ -61,8 +61,8 @@ function Test-Stack([string]$Mode, [string]$Database, [string]$Role, [int]$ApiPo
     Test-Identity
     $privileges = Invoke-Docker @compose exec -T postgres psql -X -U postgres -d postgres -Atqc "SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication FROM pg_roles WHERE rolname='$Role'"
     Assert-True ($privileges -eq 'f') 'Application role has unexpected admin privileges.'
-    $migrations = Invoke-Docker @compose exec -T postgres psql -X -U postgres -d $Database -Atqc "SELECT count(*) FROM flyway_schema_history WHERE success AND version IN ('1','2')"
-    Assert-True ($migrations -eq '2') 'Expected both Flyway migrations.'
+    $migrations = Invoke-Docker @compose exec -T postgres psql -X -U postgres -d $Database -Atqc "SELECT count(*) FROM flyway_schema_history WHERE success AND version IN ('1','2','3')"
+    Assert-True ($migrations -eq '3') 'Expected Flyway migrations V1 through V3.'
     $page = Invoke-WebRequest $ui -UseBasicParsing -TimeoutSec 10
     Assert-True ($page.Content -match '<div id="root">' -and $page.Content -match 'src="(/assets/[^"]+\.js)"') 'Built React entry point missing.'
     $asset = $Matches[1]
@@ -79,7 +79,7 @@ function Test-Stack([string]$Mode, [string]$Database, [string]$Role, [int]$ApiPo
         if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 409) { $rejected = $true } else { throw }
     }
     Assert-True $rejected 'Expected HTTP 409 for a mismatched environment.'
-    $name = "TECHR44-$Mode-$suffix"
+    $name = "T44-$Mode-$($suffix.Substring(0,6))"
     $created = Invoke-RestMethod "$api/api/accounts" -Method Post -Headers $headers -ContentType 'application/json' -Body (@{name=$name; avatar='default'} | ConvertTo-Json -Compress) -TimeoutSec 10
     Assert-True ($created.name -eq $name -and $created.status -eq 'ACTIVE') 'Registration failed.'
 
@@ -128,7 +128,7 @@ try {
     foreach ($mode in @('dev', 'prod')) {
         $api = if ($mode -eq 'dev') { $devApi } else { $prodApi }
         $accounts = @((Invoke-RestMethod "$api/api/accounts" -Headers @{'X-Chronix-Environment'=$mode}) | ForEach-Object { $_ })
-        Assert-True ($accounts.Count -eq 1 -and $accounts[0].name -eq "TECHR44-$mode-$suffix") 'DEV and PROD-shaped data are not isolated.'
+        Assert-True ($accounts.Count -eq 1 -and $accounts[0].name -eq "T44-$mode-$($suffix.Substring(0,6))") 'DEV and PROD-shaped data are not isolated.'
     }
     Write-Host 'PASS: separate DEV and disposable PROD-shaped data.'
     if ($Interactive) {
