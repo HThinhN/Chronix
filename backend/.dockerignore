@@ -1,0 +1,18 @@
+# Allow only the files needed by the Maven build.
+**
+!.mvn/
+!.mvn/wrapper/
+!.mvn/wrapper/maven-wrapper.properties
+!mvnw
+!pom.xml
+!src/
+!src/main/
+!src/main/**
+!src/test/
+!src/test/**
+# Exclude local configuration even if placed under src.
+**/.env
+**/.env.*
+**/application-local.properties
+**/application-local.yml
+**/application-local.yaml

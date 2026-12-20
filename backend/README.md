@@ -54,3 +54,11 @@ See the [schema and constraints](docs/DATABASE.md). Ticket 2 adds controllers, s
 
 Before release, follow the [TECHR-40 isolated integration test guide](docs/PHASE_5_4_TESTING.md).
 It uses chronix_test on backend port 8081 and requires real PostgreSQL verification.
+
+## Phase 6.1 container image
+
+The backend Dockerfile builds the executable JAR with Java 21 and Maven Wrapper,
+then runs on a non-root Java 21 runtime. Configure the database URL, credentials
+and matching Spring profile at runtime, not at image build. See
+[TECHR-43 image build and smoke tests](docs/TECHR_43_DOCKER_IMAGES.md).
+Native setup above remains unchanged.

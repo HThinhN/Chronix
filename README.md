@@ -54,6 +54,6 @@ Without the proxy, use http://chronix-dev.localhost:5173 or http://chronix.local
 Clear obsolete VITE_API_BASE_URL overrides before starting Vite or building
 the PROD frontend; the selected mode supplies the correct default API origin.
 
-The planned Deployment phase will use Docker Compose for frontend, backend
-and PostgreSQL startup and persistent data management. Docker is not implemented
-in TECHR-39.
+The Deployment phase will use Docker Compose for frontend, backend and PostgreSQL startup and persistent data management.
+
+Phase 6.1 adds [standalone Docker images and isolated smoke checks](backend/docs/TECHR_43_DOCKER_IMAGES.md). Docker Compose, persistent database setup and containerized API routing remain later stages. Existing native commands and short URLs remain supported.
