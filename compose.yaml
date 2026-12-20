@@ -1,0 +1,24 @@
+# Local DEV stack. PROD requires the explicit compose.prod.yaml override.
+name: chronix-dev
+
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8082"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/chronix_dev
+      SPRING_DATASOURCE_USERNAME: chronix_dev_app
+      SPRING_DATASOURCE_PASSWORD: ${CHRONIX_COMPOSE_APP_PASSWORD:?Set a Compose application password}
+    ports:
+      - "127.0.0.1:8082:8082"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        CHRONIX_MODE: development
+    ports:
+      - "127.0.0.1:5173:8080"
+    depends_on: [backend]
