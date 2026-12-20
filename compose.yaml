@@ -51,6 +51,10 @@ services:
       context: ./frontend
       args:
         CHRONIX_MODE: development
+        CHRONIX_API_ROUTING: same-origin
+    environment:
+      CHRONIX_BACKEND_PORT: '8082'
+      CHRONIX_ENVIRONMENT: dev
     ports:
       - "127.0.0.1:5173:8080"
     depends_on:

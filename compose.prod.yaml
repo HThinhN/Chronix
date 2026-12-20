@@ -21,6 +21,9 @@ services:
     build:
       args:
         CHRONIX_MODE: production
+    environment:
+      CHRONIX_BACKEND_PORT: '8080'
+      CHRONIX_ENVIRONMENT: prod
     ports: !override
       - "127.0.0.1:4173:8080"
 

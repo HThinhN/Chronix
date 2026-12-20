@@ -1,0 +1,11 @@
+# Optional gateway attachment for PROD; use with compose.prod.yaml.
+services:
+  frontend:
+    networks:
+      ingress:
+        aliases:
+          - chronix-prod-ui
+networks:
+  ingress:
+    external: true
+    name: ${CHRONIX_PROD_INGRESS_NETWORK:-chronix-prod-ingress}
