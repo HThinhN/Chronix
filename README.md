@@ -57,3 +57,5 @@ the PROD frontend; the selected mode supplies the correct default API origin.
 The Deployment phase will use Docker Compose for frontend, backend and PostgreSQL startup and persistent data management.
 
 Phase 6.1 adds [standalone Docker images and isolated smoke checks](backend/docs/TECHR_43_DOCKER_IMAGES.md). Phase 6.2 adds [Docker Compose, isolated DEV/PROD stacks and persistent PostgreSQL](backend/docs/TECHR_44_DOCKER_COMPOSE.md). Phase 6.3 adds [Nginx same-origin API routing and a local hostname gateway](backend/docs/TECHR_45_NGINX_GATEWAY.md). Use the container gateway instead of the Node proxy with Compose (both bind port 80). Existing native commands and direct URLs remain supported.
+
+Phase 6.4 adds [PostgreSQL backup, isolated recovery and deployment acceptance](backend/docs/TECHR_46_BACKUP_RECOVERY.md). Back up before upgrades; recovery never overwrites the named DEV/PROD volumes.

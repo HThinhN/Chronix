@@ -76,3 +76,5 @@ chronix_test; no existing records are automatically migrated.
 Compose supports same-origin API access and optional short hostnames through
 [TECHR-45 Nginx gateway](docs/TECHR_45_NGINX_GATEWAY.md). Backend diagnostic
 ports remain loopback-only; no database or Java business logic changes.
+
+See [TECHR-46 backup and recovery](docs/TECHR_46_BACKUP_RECOVERY.md) for Compose PostgreSQL logical backups, isolated restore and deployment verification. Native PostgreSQL data is not covered by this workflow.

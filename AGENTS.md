@@ -136,3 +136,9 @@ For each substantial task, such as a feature, project phase, or major document r
 - Retain existing volumes and credentials. Use scripts/test-gateway.ps1 for
   disposable isolated acceptance testing; no writes to persistent or native DBs.
   Never remove persistent volumes or claim live verification without Docker.
+
+## Phase 6.4 backup and recovery (TECHR-46)
+
+- Follow backend/docs/TECHR_46_BACKUP_RECOVERY.md. Use scripts/backup-db.ps1 for the running named Compose stack before upgrades. Keep complete .backups bundles private and copy them to protected independent storage.
+- Restore only via scripts/restore-db.ps1 into a new isolated recovery volume; never overwrite DEV/PROD or native data. A recovery cutover needs separate explicit owner approval. Do not restore untrusted dumps.
+- Run scripts/test-backup-validation.ps1 and scripts/test-recovery.ps1 for offline and disposable live checks. Only the exact random smoke projects may be automatically removed with down --volumes. Pending owner/live verification must be reported, not assumed.
