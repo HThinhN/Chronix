@@ -43,3 +43,12 @@ assets using unprivileged Nginx. Choose development (default), production or
 e2e with the CHRONIX_MODE build argument; this is not a live Vite development
 server. See [TECHR-43 image build and smoke tests](../backend/docs/TECHR_43_DOCKER_IMAGES.md).
 The existing API origins, short URL handling, and native commands are unchanged.
+
+## Phase 6.2 Docker Compose
+
+The built frontend runs with its matching backend and PostgreSQL in the
+[TECHR-44 Compose stack](../backend/docs/TECHR_44_DOCKER_COMPOSE.md).
+DEV still uses port 5173 and the API on 8082; PROD uses 4173 and 8080.
+The optional short URLs remain available through the existing local proxy.
+Rebuild the frontend image after changes; Compose does not provide Vite
+hot reload. Native Vite and preview commands remain available.

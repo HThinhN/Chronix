@@ -62,3 +62,11 @@ then runs on a non-root Java 21 runtime. Configure the database URL, credentials
 and matching Spring profile at runtime, not at image build. See
 [TECHR-43 image build and smoke tests](docs/TECHR_43_DOCKER_IMAGES.md).
 Native setup above remains unchanged.
+
+## Phase 6.2 Docker Compose
+
+For one-command DEV startup, separate Docker PROD credentials, persistent
+volumes and isolated acceptance tests, follow
+[TECHR-44 Docker Compose](docs/TECHR_44_DOCKER_COMPOSE.md).
+The Compose database is independent of native chronix, chronix_dev and
+chronix_test; no existing records are automatically migrated.

@@ -56,4 +56,4 @@ the PROD frontend; the selected mode supplies the correct default API origin.
 
 The Deployment phase will use Docker Compose for frontend, backend and PostgreSQL startup and persistent data management.
 
-Phase 6.1 adds [standalone Docker images and isolated smoke checks](backend/docs/TECHR_43_DOCKER_IMAGES.md). Docker Compose, persistent database setup and containerized API routing remain later stages. Existing native commands and short URLs remain supported.
+Phase 6.1 adds [standalone Docker images and isolated smoke checks](backend/docs/TECHR_43_DOCKER_IMAGES.md). Phase 6.2 adds [Docker Compose, isolated DEV/PROD stacks and persistent PostgreSQL](backend/docs/TECHR_44_DOCKER_COMPOSE.md). Shared containerized API routing remains a later stage. Existing native commands and short URLs remain supported.
