@@ -5,6 +5,7 @@ import type { Profile } from '../../types/profile'
 import { useAction } from '../../api/useAction'
 import { avatars } from '../../assets/avatars'
 import { createId } from '../../utils/createId'
+import { MAX_PROFILE_NAME_LENGTH, normalizeProfileName, profileNameLength } from '../../utils/profileName'
 import './Register.css'
 
 interface RegisterProps {
@@ -14,12 +15,13 @@ interface RegisterProps {
 }
 
 function nameKey(value: string) {
-  return value.trim().normalize('NFC').toLowerCase()
+  return normalizeProfileName(value).toLowerCase()
 }
 
 function validateName(name: string, history: Profile[]) {
   const key = nameKey(name)
   if (!key) return 'Enter a profile name.'
+  if (profileNameLength(name) > MAX_PROFILE_NAME_LENGTH) return `Profile name must be at most ${MAX_PROFILE_NAME_LENGTH} characters.`
   if (history.some(profile => nameKey(profile.name) === key)) {
     return 'This name is already taken. Names remain reserved until a profile is permanently deleted.'
   }
@@ -64,7 +66,7 @@ export default function Register({ history, onCancel, onCreate }: RegisterProps)
     event.preventDefault()
     setTouched(true)
     if (error || loading || action.pending) return
-    void action.run(() => onCreate({ id: createId(), name: name.trim(), avatar, status: 'ACTIVE' }))
+    void action.run(() => onCreate({ id: createId(), name: normalizeProfileName(name), avatar, status: 'ACTIVE' }))
   }
 
   return (
@@ -104,7 +106,7 @@ export default function Register({ history, onCancel, onCreate }: RegisterProps)
           <p className="field-error" role="alert">{uploadError}</p>
         </fieldset>
         <Input id="profile-name" label="Profile name" value={name} disabled={action.pending} required
-          autoComplete="off" placeholder="Enter profile name"
+          autoComplete="off" placeholder="Enter profile name (max 15 characters)"
           onChange={event => {
             setName(event.target.value)
             setTouched(true)

@@ -20,14 +20,14 @@ At most one profile is ACTIVE. Existing terminal profiles reserve their names un
 
 ## Data flow
 
-1. Register trims the name and supplies an avatar. POST /api/accounts creates the profile and returns its database ID; reload the directory and select it on Login.
+1. Register trims and NFC-normalizes the name, validates the 15-character limit and supplies an avatar. POST /api/accounts creates the profile and returns its database ID; reload the directory and select it on Login.
 2. Login retrieves the selected account, reports and related records from the backend. Workspace opens Archive until completion, then Challenge for active users.
 3. Confirming deletion sends DELETE /api/accounts/{id}; the backend marks it DELETED, records the Vietnam-local deletion date and the client reloads Login. The nested study records remain intact.
 4. A DELETED profile has a separate Permanently Delete Account action. Cancel closes the confirmation; Delete Permanently sends DELETE /api/accounts/{id}/permanent. After 204, reload the directory and ranking, clear profile detail, and select an existing profile (ACTIVE preferred) on Login or show First Launch when empty. The demo removes the selected record from its own browser namespace, without API calls.
 
 ## Validation rules
 
-- Compare trimmed, NFC-normalized, lowercased names across all states. Reject blank names and duplicates. The ranking table may shorten a name visually. Registration has no ten-character rule.
+- Compare trimmed, NFC-normalized, lowercased names across all states. Reject blank names, duplicates and names longer than 15 Unicode code points after normalization. The form disables submission and shows a validation error rather than silently shortening a name. Exactly 15 is allowed. PostgreSQL and the API independently enforce the limit. Ranking keeps the name on one line.
 - Avatar uploads accept PNG, JPEG and WebP. The browser center-crops a square and scales it to 384 by 384. Submission waits for decoding.
 - The UI disables study editing for terminal profiles; the API independently enforces ACTIVE, uniqueness and record ownership. Permanent deletion independently requires DELETED. Local profile selection is not authenticated.
 
@@ -42,3 +42,4 @@ Nova and Orion are only sample profiles in explicit demos. Normal Login lists da
 3. Try registering ` river38 `. Expect a duplicate warning. Register `River38 Two` instead. Expect exactly one ACTIVE profile.
 4. Select River38 again and log in. Verify history is readable and edit actions are unavailable. See [Challenge](CHALLENGE.md) for the DEAD path.
 5. Follow the isolated [TECHR-36 verification](../../backend/docs/TECHR_36_PERMANENT_DELETION.md) for cancellation, irreversible removal, name reuse and server errors. Never use a personal profile for destructive tests.
+6. In a disposable environment with no ACTIVE profile, enter `1234567890123456` and expect an error and disabled Create profile. Remove the last digit; the 15-character name can be registered if unique. Verify Login and Statistics show it without ellipsis or wrapping.
