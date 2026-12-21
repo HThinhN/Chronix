@@ -60,7 +60,7 @@ export default function ApiSession() {
   if (fatal || !profiles) return <ApiStatus error={fatal} onRetry={() => window.location.reload()} />
   const canRegister = !profiles.some(profile => profile.status === 'ACTIVE')
   if (screen === 'workspace' && detail) return <div className="app">
-    <Workspace key={detail.id} profiles={profiles} profile={detail} openProfile={false}
+    <Workspace key={detail.id} profiles={profiles} profile={detail} openProfile={false} persistedPortal
       onArchive={async (next, studyChange) => {
         const id = detail.id
         if (studyChange) {

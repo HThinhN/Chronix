@@ -14,9 +14,10 @@ import './Workspace.css'
 const sections = ['Archive', 'Challenge', 'Storage', 'Statistics'] as const
 type Section = typeof sections[number] | 'Profile'
 
-export default function Workspace({ profiles, profile, onWeeks, onArchive, openProfile, onDelete, onPermanentDelete, onLogout }: {
+export default function Workspace({ profiles, profile, onWeeks, onArchive, openProfile, onDelete, onPermanentDelete, onLogout, persistedPortal = false }: {
   onWeeks: (weeks: Week[], index: number, change?: StudyChange) => void | CloseOutcome | Promise<void | CloseOutcome>
   onArchive: (archive: Archive, change?: StudyChange) => void | Promise<void>
+  persistedPortal?: boolean
   openProfile: boolean
   onDelete: () => void | Promise<void>
   onPermanentDelete: () => void | Promise<void>
@@ -45,7 +46,7 @@ export default function Workspace({ profiles, profile, onWeeks, onArchive, openP
         }} />
       </Header>
       {section === 'Profile' ? (
-        <Profile profile={profile} onBack={() => setSection(previous)} onDelete={onDelete} onPermanentDelete={onPermanentDelete} />
+        <Profile key={profile.id} profile={profile} persistedPortal={persistedPortal} onBack={() => setSection(previous)} onDelete={onDelete} onPermanentDelete={onPermanentDelete} />
       ) : section === 'Archive' ? (
         <ArchivePage archive={profile.archive} editable={profile.status === 'ACTIVE'} update={onArchive}
           balance={balance}

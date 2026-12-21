@@ -15,7 +15,7 @@ export function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Unexpected error. Please try again.'
 }
 
-export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+async function requestResponse(path: string, method = 'GET', body?: BodyInit, json = false): Promise<Response> {
   if (!originMatchesEnvironment) {
     throw new ApiError(409, 'Chronix environment mismatch. Check the frontend API origin.')
   }
@@ -23,8 +23,8 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
   try {
     response = await fetch(origin + '/api' + path, {
       method,
-      headers: { 'X-Chronix-Environment': environment, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { 'X-Chronix-Environment': environment, ...(json ? { 'Content-Type': 'application/json' } : {}) },
+      body,
       signal: AbortSignal.timeout(15000),
     })
   } catch {
@@ -35,9 +35,14 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
   }
   if (!response.ok) {
     const problem = await response.json().catch(() => null)
-    const fallback = ({ 400: 'Invalid input.', 403: 'Profile is read-only.', 404: 'Record not found.', 409: 'The requested change conflicts with existing data.' } as Record<number, string>)[response.status]
+    const fallback = ({ 400: 'Invalid input.', 403: 'Profile is read-only.', 404: 'Record not found.', 409: 'The requested change conflicts with existing data.', 413: 'Avatar must be at most 8 MiB.' } as Record<number, string>)[response.status]
     throw new ApiError(response.status, problem?.detail || fallback || 'The server could not complete the request.')
   }
+  return response
+}
+
+export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const response = await requestResponse(path, method, body === undefined ? undefined : JSON.stringify(body), body !== undefined)
   if (response.status === 204) return undefined as T
   // Preserve the original decimal digits when the browser supports JSON source text.
   return JSON.parse(await response.text(), (key: string, value: unknown, context?: { source?: string }) =>
@@ -50,6 +55,29 @@ const week = (id: string, weekId: string) => account(id) + '/weeks/' + encodeURI
 const periodDates = (id: string, weekId?: string) => account(id) + '/dates' + (weekId ? '?weekId=' + encodeURIComponent(weekId) : '')
 
 export const api = {
+  portalAvatar: async (id: string): Promise<Blob | undefined> => {
+    try {
+      const response = await requestResponse(account(id) + '/avatar')
+      const blob = await response.blob()
+      if (!['image/gif', 'image/png', 'image/jpeg', 'image/webp'].includes(blob.type) || !blob.size) {
+        throw new ApiError(502, 'Invalid portal image returned by Chronix.')
+      }
+      return blob
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return undefined
+      throw error
+    }
+  },
+  savePortalAvatar: async (id: string, file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    const response = await requestResponse(account(id) + '/avatar', 'PUT', form)
+    if (response.status !== 204) throw new ApiError(502, 'Avatar save could not be confirmed.')
+  },
+  removePortalAvatar: async (id: string) => {
+    const response = await requestResponse(account(id) + '/avatar', 'DELETE')
+    if (response.status !== 204) throw new ApiError(502, 'Avatar removal could not be confirmed.')
+  },
   accounts: () => request<AccountDto[]>('/accounts'),
   account: (id: string) => request<AccountDto>(account(id)),
   register: (body: { name: string; avatar: string }) => request<AccountDto>('/accounts', 'POST', body),

@@ -22,5 +22,5 @@ export function useAction() {
       setPending(false)
     }
   }
-  return { pending, error, run }
+  return { pending, error, run, clearError: () => setError('') }
 }

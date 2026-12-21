@@ -1,6 +1,6 @@
 # Business API · TECHR-37
 
-Open http://127.0.0.1:8080/swagger-ui.html after [setup](../README.md). Select Try it out, supply path IDs and JSON, then Execute. Use an isolated development database. Requests persist. Soft deletion retains names and history. Use a fresh name for each run. The rollback test below avoids manual database changes.
+Open http://127.0.0.1:8082/swagger-ui.html after [setup](../README.md). Verify DEV identity at /actuator/info before making writes; never use PROD for these checks. Select Try it out, supply path IDs and JSON, then Execute. Use an isolated development database. Requests persist. Soft deletion retains names and history. Use a fresh name for each run. The rollback test below avoids manual database changes.
 
 All paths below are relative to /api/accounts/{id} unless prefixed with /api. Use numeric IDs returned by the server. Profile selection is local and passwordless. Keep the server on loopback. The normal React client consumes these endpoints; explicit demos do not use the API.
 
@@ -23,3 +23,8 @@ TECHR-36 adds `DELETE /api/accounts/{id}/permanent`: returns 204 only for a DELE
 Controllers bind requests. Services lock the profile before writes. JPA repositories persist the changes. Ledger requires an existing write transaction. Reports reads grouped ticket hours and ordered weeks from one repeatable-read snapshot. Weekly rows show ending balances newest first. Ranking includes every status, ordered by learning time, active days and then profile ID.
 
 Run `.\mvnw.cmd "-Dtest=BackendApplicationTests#ledgerMatchesReportsAfterCorrectionsAndRepeatedClose" test` from backend for an isolated transactional workflow with rollback. It additionally removes the edited date before closing the empty week, so its final balance is -12.
+
+TECHR-49 adds GET, PUT (multipart file), and DELETE /api/accounts/{id}/avatar.
+This optional portal image is independent of accounts.avatar. All existing
+profiles can read it; only ACTIVE profiles can upload, replace, or remove it.
+See [portal avatar API and isolated tests](TECHR_49_PORTAL_AVATAR.md).

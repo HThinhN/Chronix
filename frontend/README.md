@@ -60,3 +60,7 @@ Compose builds use the current browser origin for API requests and route
 http://chronix-dev and http://chronix instead of the native Node proxy.
 Direct localhost URLs and native Vite behavior remain supported. See
 [TECHR-45 setup and checks](../backend/docs/TECHR_45_NGINX_GATEWAY.md).
+
+## TECHR-48 profile redesign
+
+See [Profile](docs/PROFILE.md#techr-48--profile-redesign-frontend-only) for the two-panel layout, avatar GIF preview and review checklist. In a fresh private window use /?demo=profile without backend access. Previewing a GIF does not persist it. In normal API sessions, TECHR-50 adds Save Avatar and Remove Avatar for the separate Portal image; the main avatar remains unchanged. See [saved Avatar Portal](docs/PROFILE.md#techr-50---saved-avatar-portal) for DEV acceptance and browser contract tests.
