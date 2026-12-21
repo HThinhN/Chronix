@@ -253,3 +253,5 @@
 .profile-card .avatar-dialog .avatar-error { color: #ff8b9b; }
 .profile-card .avatar-dialog .avatar-dialog-actions { justify-content: flex-end; flex-wrap: wrap; }
 .profile-card .avatar-dialog-actions button { flex: 0 1 auto; }
+
+.profile-avatar-label .avatar-error { color: #ff8b9b; }

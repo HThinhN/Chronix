@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { AVATAR_TYPES, validateAvatarBytes, validateAvatarDimensions, validateAvatarSize } from './avatarValidation'
 
 interface AvatarDialogProps {
+  persistedPortal?: boolean
   currentAvatar: string
   onClose: () => void
   onPreview: (file: File) => void
 }
 
-export default function AvatarDialog({ currentAvatar, onClose, onPreview }: AvatarDialogProps) {
+export default function AvatarDialog({ currentAvatar, onClose, onPreview, persistedPortal = false }: AvatarDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const lifecycle = useRef({ revision: 0, url: null as string | null })
@@ -79,7 +80,7 @@ export default function AvatarDialog({ currentAvatar, onClose, onPreview }: Avat
         </div>
       </div>
       {error && <p className="avatar-error" role="alert">{error}</p>}
-      <p className="avatar-preview-note">Preview only. Saving to your account will be available after API integration.</p>
+      <p className="avatar-preview-note">{persistedPortal ? 'Preview in the portal, then save to your account. Your main avatar stays unchanged.' : 'Demo preview only. No changes are saved.'}</p>
       <div className="avatar-dialog-actions">
         <button type="button" onClick={() => { dialog.current?.close(); onClose() }}>Cancel</button>
         <button className="avatar-primary" type="button" disabled={!selection || loading}
