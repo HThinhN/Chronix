@@ -42,26 +42,37 @@ export default function Profile({ profile, onBack, onDelete, onPermanentDelete }
           <button onClick={onBack}>&larr; Back</button>
         </header>
         <div className="profile-details">
-          <Identity profile={profile} fitName />
-          <dl>
-            {rows.map(([label, value, path]) => (
-              <div key={label}>
-                <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>{label}</dt>
-                <dd>{value ?? 'Not available'}</dd>
-              </div>
-            ))}
-          </dl>
+          <section className="profile-panel profile-avatar-panel" aria-labelledby="avatar-heading">
+            <h2 id="avatar-heading" className="profile-panel-heading">Avatar Portal</h2>
+            <div className="profile-avatar-stage">
+              <img className="profile-avatar-image" src={profile.avatar} alt={profile.name} />
+            </div>
+          </section>
+          <section className="profile-panel profile-information" aria-labelledby="info-heading">
+            <h2 id="info-heading" className="profile-panel-heading">Profile Information</h2>
+            <div className="profile-information-body">
+              <Identity profile={profile} fitName />
+              <dl>
+                {rows.map(([label, value, path]) => (
+                  <div key={label}>
+                    <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>{label}</dt>
+                    <dd>{value ?? 'Not available'}</dd>
+                  </div>
+                ))}
+              </dl>
+              <footer>
+                {active ? <p>After deletion, you can still log in to view your history.</p> :
+                  <p>{deleted ? 'Profile deleted.' : 'Challenge failed.'} Read-only mode. <span>View history only</span></p>}
+                <button className="danger" disabled={!active && !deleted} onClick={() => {
+                  dialog.current?.showModal()
+                  cancelButton.current?.focus()
+                }}>
+                  <Trash />{deleted ? 'Permanently Delete Account' : 'Delete Account'}
+                </button>
+              </footer>
+            </div>
+          </section>
         </div>
-        <footer>
-          {active ? <p>After deletion, you can still log in to view your history.</p> :
-            <p>{deleted ? 'Profile deleted.' : 'Challenge failed.'} Read-only mode. <span>View history only</span></p>}
-          <button className="danger" disabled={!active && !deleted} onClick={() => {
-            dialog.current?.showModal()
-            cancelButton.current?.focus()
-          }}>
-            <Trash />{deleted ? 'Permanently Delete Account' : 'Delete Account'}
-          </button>
-        </footer>
         {(active || deleted) && (
           <dialog onCancel={event => { if (action.pending) event.preventDefault() }} ref={dialog} aria-labelledby="delete-heading" aria-describedby="delete-question">
             <Trash />
