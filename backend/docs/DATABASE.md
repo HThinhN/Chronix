@@ -1,9 +1,10 @@
 # Database dictionary
 
-Every table uses a generated BIGINT id. References use scalar IDs in Java and foreign keys in PostgreSQL. Timestamps are instants. Display in Asia/Ho_Chi_Minh. Business dates have no time component.
+Business tables use generated BIGINT ids; account_avatars uses its account_id as the primary key. References use scalar IDs in Java and foreign keys in PostgreSQL. Timestamps are instants. Display in Asia/Ho_Chi_Minh. Business dates have no time component.
 
 ```mermaid
 erDiagram
+    accounts ||--o| account_avatars : displays
     accounts ||--o| archives : owns
     accounts ||--o{ challenge_weeks : opens
     archives |o--o{ study_dates : contains
@@ -17,6 +18,7 @@ erDiagram
 | Table | Fields and invariants |
 |---|---|
 | accounts | name reserved across existing states until permanent deletion, avatar, status (one ACTIVE globally), deleted_on only for DELETED, created_at |
+| account_avatars | optional account_id primary key/foreign key, content_type, image_data (BYTEA, 1-8,388,608 bytes), updated_at; cascade only when the account is permanently removed |
 | archives | unique account_id, start_date, end_date, manual completed flag |
 | challenge_weeks | account_id, positive week_number per account, start_date, end_date, closed flag, at most one open per account |
 | study_dates | study_date unique within exactly one archive_id or week_id, no calendar range checks |
@@ -52,3 +54,13 @@ FROM accounts WHERE char_length(normalize(name, NFC)) > 15;
 Back up DEV before its first V3 startup (`scripts/backup-db.ps1 -Environment dev` against the running existing stack), unless the owner explicitly waives this for disposable test data. The owner waived manual backup for the current disposable DEV data in TECHR-41; this does not authorize future deletions or bypass the PROD pre-build backup. Upgrade PROD only through the approved `main` release with the pre-build verified backup (`Chronix` shortcut or `start-prod.ps1 -Build`). Do not test destructive operations against real PROD. Existing backups remain unchanged; old backups restored to an isolated database can contain long names until V3 runs. Recovering deleted history requires restoring an appropriate pre-V3 backup into isolation; do not overwrite the live volume.
 
 Verification on the isolated test database: run Maven tests, including `v3RemovesOnlyLongNamesAndTheirDependencies` and `postgresRejectsSixteenCharacters`. The migration test constructs a separate schema and rolls back its fixtures. After each authorized upgrade, the query above should return no affected accounts. `flyway_schema_history` should show successful V3. Run `SELECT conname FROM pg_constraint WHERE conrelid = 'accounts'::regclass AND conname = 'account_name_max_length';` to confirm enforcement.
+
+## Portal avatar (V4, TECHR-49)
+
+V4 only creates the new account_avatars table. It does not update existing data,
+modify accounts.avatar, or copy any previous images. Existing profiles start
+without a portal-specific image; their original avatar remains available as the
+frontend fallback. The shared primary key enforces at most one image per
+account. Soft deletion and DEAD status retain the image; permanent account
+deletion cascades only to that account's image. Keep V1-V3 unchanged. See
+[TECHR-49](TECHR_49_PORTAL_AVATAR.md) for contract and migration verification.

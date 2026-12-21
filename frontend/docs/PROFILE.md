@@ -62,3 +62,10 @@ Open the frontend through Vite or DEV. Use an isolated demo (fresh private windo
 4. Open Change Avatar and Cancel or press Escape. No change. Close while preview is loading; late results must not apply.
 5. Log out (via header menu), select Orion (DEAD) and Nova (DELETED) in a fresh demo. Change Avatar is disabled. DEAD cannot delete its account; DELETED retains Permanently Delete Account. Cancel the confirmation without deleting.
 6. Run npm.cmd run lint, npm.cmd run build and node --experimental-strip-types --test tests/avatar-validation.test.mjs from frontend. Backend persistence, Register GIF support, real upload and header/ranking synchronization are reserved for subsequent tickets.
+
+## TECHR-49 - backend foundation
+
+The optional persisted portal image is now separate from accounts.avatar.
+The frontend preview behavior above is unchanged in this ticket; API wiring,
+saved-image fallback and remove controls are reserved for the integration ticket.
+See [API contract](../../backend/docs/TECHR_49_PORTAL_AVATAR.md).

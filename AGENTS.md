@@ -152,3 +152,16 @@ For each substantial task, such as a feature, project phase, or major document r
 - The account character itself is the avatar, not a separate pet. Avatar Portal and Profile Information use the approved two-panel layout; Learning details can collapse without hiding primary metrics.
 - The Change Avatar dialog validates and previews PNG, JPEG, WebP and GIF files locally (8 MiB, 1024 x 1024, 200 GIF frames). It must not persist or mutate profile data until the later API/database integration. DEAD and DELETED cannot change the avatar; existing deletion rules remain.
 - Verify with the isolated /?demo=profile flow and the checklist in frontend/docs/PROFILE.md. Run frontend lint, build and avatar-validation tests; report any browser checks that remain unverified.
+
+## TECHR-49 portal avatar persistence (backend scope)
+
+- Keep accounts.avatar (Login/Header/Statistics) unchanged; V4 creates only
+  the optional account_avatars row. Never run ticket tests or upgrades on PROD.
+- GET /api/accounts/{id}/avatar returns original image bytes or 404. PUT accepts
+  multipart file, DELETE removes the optional image idempotently. Only ACTIVE
+  profiles can write; DEAD/DELETED can read. Permanent account deletion cascades.
+- Validate actual image format and decode, 8 MiB, 1024 x 1024, at most 200
+  frames. Preserve GIF bytes and use a separate endpoint to avoid loading image
+  bytes in directory/ranking responses. See backend/docs/TECHR_49_PORTAL_AVATAR.md.
+- Frontend persistence remains a later ticket. Use only TEST for Maven tests and
+  disposable DEV profiles for manual API checks; no production data access.

@@ -78,3 +78,9 @@ Compose supports same-origin API access and optional short hostnames through
 ports remain loopback-only; no database or Java business logic changes.
 
 See [TECHR-46 backup and recovery](docs/TECHR_46_BACKUP_RECOVERY.md) for Compose PostgreSQL logical backups, isolated restore and deployment verification. Native PostgreSQL data is not covered by this workflow.
+
+## TECHR-49 portal avatar persistence
+
+See [TECHR-49](docs/TECHR_49_PORTAL_AVATAR.md) for additive V4 migration,
+multipart uploads, image constraints, and isolated manual/API tests. The
+existing frontend still previews images locally until the integration ticket.
