@@ -20,7 +20,7 @@ migration is needed. Do not edit V1-V3.
 All paths are /api/accounts/{id}/avatar, independent of the existing
 /api/accounts/{id} JSON. No Base64 image payload in list or ranking. The
 client can use GET for a portal image and fall back to the original avatar
-on absence; the integration ticket will handle loading and errors.
+on absence; TECHR-50 handles loading and errors in Profile.
 
 | Method | Request | Response |
 | --- | --- | --- |
@@ -92,5 +92,5 @@ $file to the absolute local GIF path:
     (Get-FileHash $file).Hash -eq (Get-FileHash $download).Hash
 
 Expect 204 then True. Delete only the temporary downloaded copy if desired.
-The Profile UI still previews unsaved files in TECHR-48; it intentionally
-does not call these APIs until the next ticket.
+TECHR-50 connects these APIs to the Profile UI. See
+[frontend integration and acceptance](../../frontend/docs/PROFILE.md#techr-50---saved-avatar-portal).

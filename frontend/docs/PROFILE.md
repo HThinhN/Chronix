@@ -29,7 +29,7 @@ At most one profile is ACTIVE. Existing terminal profiles reserve their names un
 
 - Compare trimmed, NFC-normalized, lowercased names across all states. Reject blank names, duplicates and names longer than 15 Unicode code points after normalization. The form disables submission and shows a validation error rather than silently shortening a name. Exactly 15 is allowed. PostgreSQL and the API independently enforce the limit. Ranking keeps the name on one line.
 - The Profile page displays the full name on a single line, without ellipsis. It measures the rendered text and reduces the name font size only when needed to fit the available width. The account avatar lives in a separate Avatar Portal panel; on small screens the panels stack vertically. Status and statistics keep their own font size.
-- Register still accepts PNG, JPEG and WebP. It center-crops a square and scales it to 384 by 384. TECHR-48 adds a separate Profile preview dialog for PNG, JPEG, WebP and GIF without cropping or flattening animation. The preview limits are 8 MiB, 1024 × 1024 pixels and 200 GIF frames. It is session-only, does not change the account avatar or storage, and is discarded when leaving Profile.
+- Register still accepts PNG, JPEG and WebP. It center-crops a square and scales it to 384 by 384. The Profile has a separate preview dialog for PNG, JPEG, WebP and GIF without cropping or flattening animation. The preview limits are 8 MiB, 1024 × 1024 pixels and 200 GIF frames. Unsaved previews are session-only and discarded when leaving Profile. In normal API sessions, Save Avatar persists only the separate portal image.
 - The UI disables study editing for terminal profiles; the API independently enforces ACTIVE, uniqueness and record ownership. Permanent deletion independently requires DELETED. Local profile selection is not authenticated.
 
 ## Edge cases
@@ -48,9 +48,9 @@ Nova and Orion are only sample profiles in explicit demos. Normal Login lists da
 
 ## TECHR-48 — Profile redesign (frontend only)
 
-The approved layout has an Avatar Portal and Profile Information panel (approximately 55:45 on desktop; stacked on narrow screens). The avatar represents the account itself, not a separate pet. Existing built-in avatars render within the portal. The saved avatar is unchanged until backend integration is implemented. Active days and total learning time always appear; the native Learning details disclosure contains week/deletion date and Storage balance. Reduced-motion preferences disable the decorative portal animation, not uploaded GIF playback.
+The approved layout has an Avatar Portal and Profile Information panel (approximately 55:45 on desktop; stacked on narrow screens). The avatar represents the account itself, not a separate pet. Existing built-in avatars render within the portal. The main account avatar is unchanged by the portal. Active days and total learning time always appear; the native Learning details disclosure contains week/deletion date and Storage balance. Reduced-motion preferences disable the decorative portal animation, not uploaded GIF playback.
 
-[AvatarPortal](../src/pages/Profile/AvatarPortal.tsx) displays the image with contain sizing, decorative CSS rings and a fallback icon. [AvatarDialog](../src/pages/Profile/AvatarDialog.tsx) validates a local file via [avatarValidation](../src/pages/Profile/avatarValidation.ts), decodes it and creates a temporary object URL; the browser renders the GIF directly. Preview in Portal creates a separate temporary URL; Discard Preview and leaving Profile release it. No API or browser-storage writes occur. Change Avatar is disabled for DEAD/DELETED. Existing Delete Account and Permanently Delete Account actions are unchanged.
+[AvatarPortal](../src/pages/Profile/AvatarPortal.tsx) displays the image with contain sizing, decorative CSS rings and a fallback icon. [AvatarDialog](../src/pages/Profile/AvatarDialog.tsx) validates a local file via [avatarValidation](../src/pages/Profile/avatarValidation.ts), decodes it and creates a temporary object URL; the browser renders the GIF directly. Preview in Portal creates a separate temporary URL; Discard Preview and leaving Profile release it. Previewing itself never writes to API or browser storage. Explicit demo sessions remain preview-only. Change Avatar is disabled for DEAD/DELETED. Existing Delete Account and Permanently Delete Account actions are unchanged.
 
 ### Review checklist
 
@@ -61,11 +61,82 @@ Open the frontend through Vite or DEV. Use an isolated demo (fresh private windo
 3. Try a TXT file renamed to GIF, a zero-byte or corrupted GIF, a file larger than 8 MiB, and images over 1024 pixels or GIFs over 200 frames. Expect an error, no new preview, and the previous saved avatar unchanged. Valid boundary files remain eligible, subject to browser decoding.
 4. Open Change Avatar and Cancel or press Escape. No change. Close while preview is loading; late results must not apply.
 5. Log out (via header menu), select Orion (DEAD) and Nova (DELETED) in a fresh demo. Change Avatar is disabled. DEAD cannot delete its account; DELETED retains Permanently Delete Account. Cancel the confirmation without deleting.
-6. Run npm.cmd run lint, npm.cmd run build and node --experimental-strip-types --test tests/avatar-validation.test.mjs from frontend. Backend persistence, Register GIF support, real upload and header/ranking synchronization are reserved for subsequent tickets.
+6. Run npm.cmd run lint, npm.cmd run build and node --experimental-strip-types --test tests/avatar-validation.test.mjs from frontend. Register continues to accept static images; portal changes never synchronize to the header/ranking avatar.
 
 ## TECHR-49 - backend foundation
 
 The optional persisted portal image is now separate from accounts.avatar.
-The frontend preview behavior above is unchanged in this ticket; API wiring,
-saved-image fallback and remove controls are reserved for the integration ticket.
+TECHR-49 provided backend storage; TECHR-50 connects it to the Profile UI.
 See [API contract](../../backend/docs/TECHR_49_PORTAL_AVATAR.md).
+
+
+## TECHR-50 - Saved Avatar Portal
+
+Normal API sessions load the optional image only when Profile opens. The same
+API environment validation used by JSON requests also applies to binary GET,
+multipart PUT and DELETE. GET 404 after environment validation means no saved
+portal image; the original account avatar is displayed. Other failures show an
+error and Retry, with portal mutations disabled until a successful load.
+
+- **Change Avatar** selects and validates a local image with the existing limits
+  (PNG, JPEG, WebP or GIF; 8 MiB; 1024 x 1024; 200 GIF frames). **Preview in Portal**
+  displays a temporary object URL. **Discard Preview**, Cancel and leaving the
+  Profile discard unsaved changes.
+- **Save Avatar** sends the original File as the multipart `file` part. The
+  browser supplies the multipart boundary. After HTTP 204, the UI reloads the
+  binary image and releases the unsaved preview. Original GIF bytes are preserved.
+  If an upload is rejected, the preview remains unsaved and the previous stored
+  image is unaffected. A timeout, environment conflict or server failure may mean
+  a write already committed; the preview is cleared and GET reconciles state before
+  another write. The error is displayed instead of claiming success.
+- **Remove Avatar** appears only when an ACTIVE API profile has a saved portal
+  image and no unsaved preview. Confirm Remove to delete only the portal row;
+  Cancel makes no request. After 204 and GET 404, the main avatar is visible again.
+- Read-only DEAD/DELETED profiles can view their saved Portal but cannot change
+  or remove it. Header, Login, ranking and learning records retain existing data.
+  API mode never persists portal files to localStorage; demo mode remains local
+  preview only. Blob URLs are revoked upon replacement, reload or unmount.
+
+### DEV manual acceptance
+
+Use a disposable DEV profile, not PROD or the automated TEST database. From
+repository root start DEV using the existing start-dev shortcut (builds the
+current local branch); open `http://chronix-dev/`. If using native development,
+start the backend with dev profile and use `http://localhost:5173/`; verify backend
+identity at `http://127.0.0.1:8082/actuator/info` first. If an existing ACTIVE DEV
+profile is valuable, do not delete it to create a test account.
+
+1. Log in to an ACTIVE disposable profile with no portal image; open Profile.
+   Expect the existing main avatar and Change Avatar. Open the picker, choose
+   a valid GIF, preview, discard. The main avatar returns; no save occurred.
+2. Preview a valid GIF again, click Save Avatar. Expect Avatar saved and the
+   animated image. Navigate Back then Profile, log out/in, and refresh/login:
+   the same portal image loads. Header, Login, Statistics and study data remain
+   unchanged. Replace the GIF with another valid image and repeat the reload.
+3. Choose an invalid image (TXT renamed GIF), over 8 MiB, over 1024 pixels or
+   more than 200 frames. Expect a validation error and no change to saved image.
+   Valid exact limits are permitted if browser/server decoding succeeds.
+4. Remove Avatar then Cancel: no change. Confirm Remove: account avatar returns
+   and remains after login/reload. The account and learning history still exist.
+5. For a disposable DELETED or DEAD profile with a saved image, log in and open
+   Profile; image visible, Change Avatar disabled, no Remove/Save action. Never
+   delete a personal account for this check. Existing deletion rules remain.
+6. With browser DevTools offline or a blocked avatar GET, re-open Profile from
+   the workspace: loading fails, Retry shown, Change disabled. Restore connection
+   and Retry; stored image returns. A server-rejected save must not claim success.
+7. Open `/?demo=profile` in a fresh private window: preview/discard remains available;
+   Save/Remove are absent and no backend avatar requests occur. Close private window.
+8. Clean up the disposable ACTIVE profile by removing its portal image if desired.
+   Only soft-delete/permanently delete a disposable account if explicitly intended;
+   never reset DEV, TEST or PROD as part of this ticket.
+
+### Automated checks
+
+From frontend, run `npm.cmd run lint`, `npm.cmd run build`, and
+`node --experimental-strip-types --test tests/*.test.mjs`. For browser contract
+checks run `npm.cmd exec -- vite build --mode e2e` then
+`node tests/portal-integration.cjs` (Node 22+, Windows Edge by default; set
+`CHRONIX_TEST_BROWSER` to an installed Chromium browser executable if needed).
+The test replaces fetch with an in-memory fixture and never calls a real API.
+Run `npm.cmd run build` afterwards to restore the normal production build output.
+Real DEV/database persistence and animated playback still require manual acceptance.

@@ -163,5 +163,19 @@ For each substantial task, such as a feature, project phase, or major document r
 - Validate actual image format and decode, 8 MiB, 1024 x 1024, at most 200
   frames. Preserve GIF bytes and use a separate endpoint to avoid loading image
   bytes in directory/ranking responses. See backend/docs/TECHR_49_PORTAL_AVATAR.md.
-- Frontend persistence remains a later ticket. Use only TEST for Maven tests and
+- TECHR-50 connects frontend persistence. Use only TEST for Maven tests and
   disposable DEV profiles for manual API checks; no production data access.
+
+
+## TECHR-50 portal frontend integration
+
+- API sessions fetch the separate portal image only on Profile entry. Use the
+  shared environment-checked request path for GET binary, PUT multipart and
+  DELETE. Treat only verified 404 as absence; errors must not masquerade as it.
+- Preview is unsaved until Save Avatar confirms 204. Reload from the server after
+  confirmed or uncertain writes; on an uncertain write clear the preview so the
+  owner can inspect the actual result. Remove requires confirmation and removes
+  only the portal image. ACTIVE can write; DEAD/DELETED can read. Keep demo
+  preview-only, main avatar/history unchanged, and revoke temporary object URLs.
+- Follow frontend/docs/PROFILE.md. Run lint, build, unit and isolated browser
+  contract tests; use disposable DEV data for real acceptance and never PROD.
