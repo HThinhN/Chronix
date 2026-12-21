@@ -4,6 +4,7 @@ import { useAction } from '../../api/useAction'
 import { useRef } from 'react'
 import { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
 import type { ProfileSummary } from '../../types/profile'
+import AvatarPortal from './AvatarPortal'
 import './Profile.css'
 
 const calendar = 'M2 5H22V22H2ZM2 10H22M7 2V7M17 2V7'
@@ -44,9 +45,7 @@ export default function Profile({ profile, onBack, onDelete, onPermanentDelete }
         <div className="profile-details">
           <section className="profile-panel profile-avatar-panel" aria-labelledby="avatar-heading">
             <h2 id="avatar-heading" className="profile-panel-heading">Avatar Portal</h2>
-            <div className="profile-avatar-stage">
-              <img className="profile-avatar-image" src={profile.avatar} alt={profile.name} />
-            </div>
+            <AvatarPortal avatar={profile.avatar} name={profile.name} />
           </section>
           <section className="profile-panel profile-information" aria-labelledby="info-heading">
             <h2 id="info-heading" className="profile-panel-heading">Profile Information</h2>
