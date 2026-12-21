@@ -8,7 +8,7 @@ interface ProfileMenuProps {
   onLogout: () => void
 }
 
-export function Identity({ profile, fitName = false }: { profile: ProfileSummary; fitName?: boolean }) {
+export function Identity({ profile, fitName = false, showAvatar = true }: { profile: ProfileSummary; fitName?: boolean; showAvatar?: boolean }) {
   const nameRef = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -43,7 +43,7 @@ export function Identity({ profile, fitName = false }: { profile: ProfileSummary
 
   return (
     <span className="identity">
-      <img src={profile.avatar} alt="" />
+      {showAvatar && <img src={profile.avatar} alt="" />}
       <span>
         <b ref={fitName ? nameRef : undefined} title={profile.name}>{profile.name}</b>
         <small className={profile.status}>{profile.status}</small>
