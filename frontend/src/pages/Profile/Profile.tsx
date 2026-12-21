@@ -1,10 +1,11 @@
 import { hours } from '../../types/study'
 import { formatHours } from '../../utils/formatHours'
 import { useAction } from '../../api/useAction'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Identity } from '../../components/layout/ProfileMenu/ProfileMenu'
 import type { ProfileSummary } from '../../types/profile'
 import AvatarPortal from './AvatarPortal'
+import AvatarDialog from './AvatarDialog'
 import './Profile.css'
 
 function Trash() {
@@ -20,6 +21,14 @@ export default function Profile({ profile, onBack, onDelete, onPermanentDelete }
   onPermanentDelete: () => void | Promise<void>
 }) {
   const action = useAction()
+  const [avatarOpen, setAvatarOpen] = useState(false)
+  const [preview, setPreview] = useState<{ url: string, fileName: string }>()
+  const changeButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url) }, [preview])
+  function closeAvatar() {
+    setAvatarOpen(false)
+    changeButton.current?.focus()
+  }
   const dialog = useRef<HTMLDialogElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
   const active = profile.status === 'ACTIVE'
@@ -42,7 +51,18 @@ export default function Profile({ profile, onBack, onDelete, onPermanentDelete }
         <div className="profile-details">
           <section className="profile-panel profile-avatar-panel" aria-labelledby="avatar-heading">
             <h2 id="avatar-heading" className="profile-panel-heading">Avatar Portal</h2>
-            <AvatarPortal avatar={profile.avatar} name={profile.name} />
+            <AvatarPortal avatar={active && preview ? preview.url : profile.avatar} name={profile.name} />
+            <div className="profile-avatar-footer">
+              <div className="profile-avatar-label">
+                <strong>{active && preview ? 'Avatar preview' : 'Account avatar'}</strong>
+                {active && preview && <small role="status">{preview.fileName} · Not saved</small>}
+              </div>
+              <div className="profile-avatar-actions">
+                {active && preview && <button type="button" onClick={() => setPreview(undefined)}>Discard Preview</button>}
+                <button ref={changeButton} type="button" className="avatar-primary" disabled={!active}
+                  onClick={() => setAvatarOpen(true)}>Change Avatar</button>
+              </div>
+            </div>
           </section>
           <section className="profile-panel profile-information" aria-labelledby="info-heading">
             <h2 id="info-heading" className="profile-panel-heading">Profile Information</h2>
@@ -80,6 +100,11 @@ export default function Profile({ profile, onBack, onDelete, onPermanentDelete }
             </div>
           </section>
         </div>
+        {active && avatarOpen && <AvatarDialog currentAvatar={preview?.url ?? profile.avatar} onClose={closeAvatar}
+          onPreview={file => {
+            setPreview({ url: URL.createObjectURL(file), fileName: file.name })
+            closeAvatar()
+          }} />}
         {(active || deleted) && (
           <dialog onCancel={event => { if (action.pending) event.preventDefault() }} ref={dialog} aria-labelledby="delete-heading" aria-describedby="delete-question">
             <Trash />

@@ -37,7 +37,7 @@ async function test() {
             const metrics = document.querySelector('.profile-details dl').getBoundingClientRect()
             return range.getClientRects().length === 1 && text.left >= box.left - 1
               && text.right <= box.right + 1 && text.right <= identity.right + 1
-              && (window.innerWidth <= 800 || text.right <= metrics.left)
+              && text.bottom <= metrics.top
               && getComputedStyle(element).textOverflow !== 'ellipsis'
           }, undefined, { timeout: 3000 })
           assert.equal(await label.textContent(), name, `Name changed at ${width}px`)
