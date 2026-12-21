@@ -7,9 +7,6 @@ import type { ProfileSummary } from '../../types/profile'
 import AvatarPortal from './AvatarPortal'
 import './Profile.css'
 
-const calendar = 'M2 5H22V22H2ZM2 10H22M7 2V7M17 2V7'
-const layers = 'M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17'
-
 function Trash() {
   return <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M2 6H22M5 6L6 22H18L19 6M9 6V2H15V6M10 10V18M14 10V18" />
@@ -28,11 +25,11 @@ export default function Profile({ profile, onBack, onDelete, onPermanentDelete }
   const active = profile.status === 'ACTIVE'
   const deleted = profile.status === 'DELETED'
   const rows = [
-    ['Active days', profile.activeDays, calendar],
-    ['Total learning time', profile.learningUnits == null ? formatHours(profile.learningMinutes) : hours(profile.learningUnits), layers],
+    ['Active days', profile.activeDays],
+    ['Total learning time', profile.learningUnits == null ? formatHours(profile.learningMinutes) : hours(profile.learningUnits)],
     [deleted ? 'Deleted on' : active ? 'Current week' : 'Last week',
-      deleted ? profile.deletedOn : profile.week, calendar],
-    ['Storage balance', profile.balance != null ? hours(profile.balance) : profile.balanceMinutes == null ? null : formatHours(profile.balanceMinutes), layers],
+      deleted ? profile.deletedOn : profile.week],
+    ['Storage balance', profile.balance != null ? hours(profile.balance) : profile.balanceMinutes == null ? null : formatHours(profile.balanceMinutes)],
   ] as const
 
   return (
@@ -50,15 +47,26 @@ export default function Profile({ profile, onBack, onDelete, onPermanentDelete }
           <section className="profile-panel profile-information" aria-labelledby="info-heading">
             <h2 id="info-heading" className="profile-panel-heading">Profile Information</h2>
             <div className="profile-information-body">
-              <Identity profile={profile} fitName />
-              <dl>
-                {rows.map(([label, value, path]) => (
+              <Identity profile={profile} fitName showAvatar={false} />
+              <dl className="profile-stats">
+                {rows.slice(0, 2).map(([label, value]) => (
                   <div key={label}>
-                    <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>{label}</dt>
+                    <dt>{label}</dt>
                     <dd>{value ?? 'Not available'}</dd>
                   </div>
                 ))}
               </dl>
+              <details className="profile-learning" open>
+                <summary>Learning details <span className="profile-chevron" aria-hidden="true" /></summary>
+                <dl className="profile-learning-rows">
+                  {rows.slice(2).map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value ?? 'Not available'}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
               <footer>
                 {active ? <p>After deletion, you can still log in to view your history.</p> :
                   <p>{deleted ? 'Profile deleted.' : 'Challenge failed.'} Read-only mode. <span>View history only</span></p>}

@@ -143,3 +143,73 @@
   .profile-avatar-image { height: 300px; }
   .profile-information-body { padding: 1em; }
 }
+
+.profile-information .identity { font-size: clamp(28px, 2.6vw, 46px); }
+.profile-information .identity small { font-size: .43em; }
+.profile-card .profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8em;
+}
+.profile-card .profile-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: .45em;
+  min-width: 0;
+  padding: 1em;
+  border: 1px solid #386584;
+  border-radius: .7em;
+  background: linear-gradient(145deg, #153751, #091d31);
+}
+.profile-card .profile-stats dt { color: #abccdd; font-size: .85em; }
+.profile-card .profile-stats dd {
+  color: #4eeaff;
+  font-size: clamp(22px, 2vw, 34px);
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.profile-learning {
+  border: 1px solid #38627e;
+  border-radius: .7em;
+  overflow: hidden;
+  background: #0b2036;
+}
+.profile-learning summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  cursor: pointer;
+  color: #e7f4fc;
+  padding: 1em;
+  font-weight: 650;
+  background: #183b5455;
+}
+.profile-learning summary::-webkit-details-marker { display: none; }
+.profile-learning summary:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.profile-chevron {
+  width: .65em;
+  height: .65em;
+  border-right: 2px solid #60e8f4;
+  border-bottom: 2px solid #60e8f4;
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+}
+.profile-learning[open] .profile-chevron { transform: rotate(225deg); }
+.profile-card .profile-learning-rows { padding: 0 1em; }
+.profile-card .profile-learning-rows div {
+  border-bottom: 0;
+  border-top: 1px solid #2e4f67;
+  padding: .9em 0;
+}
+.profile-card .profile-learning-rows dt { color: #b4cada; }
+@media (max-width: 380px) {
+  .profile-card .profile-stats { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-chevron { transition: none; }
+}
