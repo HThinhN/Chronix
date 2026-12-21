@@ -211,6 +211,53 @@ class BackendApplicationTests {
     }
 
     @Test
+    void v4PreservesExistingProfilesAndStudyHistory() throws Exception {
+        String schema = "techr49_" + java.util.UUID.randomUUID().toString().replace("-", "");
+        jdbc.execute("create schema " + schema);
+        jdbc.execute("set local search_path to " + schema);
+        for (String migration : new String[]{"V1__create_chronix.sql", "V2__improve_account_name_validation.sql",
+                "V3__limit_account_name_length.sql"}) {
+            jdbc.execute(new org.springframework.core.io.ClassPathResource("db/migration/" + migration)
+                    .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        jdbc.execute("""
+                insert into accounts(name,avatar,status,deleted_on) values
+                    ('KeepActive','original','ACTIVE',null),
+                    ('KeepDead','original-dead','DEAD',null),
+                    ('KeepDeleted','original-deleted','DELETED',current_date);
+                insert into archives(account_id,start_date,end_date) select id,current_date,current_date from accounts;
+                insert into challenge_weeks(account_id,week_number,start_date,end_date,closed)
+                    select id,1,current_date,current_date,true from accounts;
+                insert into study_dates(archive_id,study_date) select id,current_date from archives;
+                insert into tickets(study_date_id,name,hours) select id,'SQL',1 from study_dates;
+                insert into storage_transactions(account_id,archive_id,kind,amount)
+                    select account_id,id,'ARCHIVE_CREDIT',1 from archives;
+                """);
+        var tables = java.util.List.of("accounts", "archives", "challenge_weeks", "study_dates", "tickets", "storage_transactions");
+        var before = new java.util.HashMap<String, java.util.List<java.util.Map<String,Object>>>();
+        for (String table : tables) before.put(table, jdbc.queryForList("select * from " + table + " order by id"));
+        jdbc.execute(new org.springframework.core.io.ClassPathResource("db/migration/V4__create_account_avatars.sql")
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+        for (String table : tables) assertEquals(before.get(table), jdbc.queryForList("select * from " + table + " order by id"));
+        assertEquals(0L, jdbc.queryForObject("select count(*) from account_avatars", Long.class));
+    }
+
+    @Test
+    void avatarSchemaEnforcesSizeAndCascadesOnAccountRemoval() {
+        long id = register("Avatar49").getId();
+        jdbc.update("insert into account_avatars(account_id,content_type,image_data) values (?, 'image/gif', ?)",
+                id, new byte[]{1});
+        accountService.delete(id);
+        entityManager.flush();
+        assertEquals(1L, jdbc.queryForObject("select count(*) from account_avatars where account_id=?", Long.class, id));
+        accountService.permanentlyDelete(id);
+        assertEquals(0L, jdbc.queryForObject("select count(*) from account_avatars where account_id=?", Long.class, id));
+        long next = register("Next49").getId();
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("insert into account_avatars(account_id,content_type,image_data) values (?, 'image/gif', ?)",
+                        next, new byte[8388609]));
+    }
+    @Test
     void v3RemovesOnlyLongNamesAndTheirDependencies() throws Exception {
         // Separate schema inside the test transaction, never change existing test fixtures.
         String schema = "techr41_" + java.util.UUID.randomUUID().toString().replace("-", "");
