@@ -210,6 +210,24 @@ class BackendApplicationTests {
                 jdbc.update("insert into accounts(name,avatar,status) values ('1234567890123456','x','DEAD')"));
     }
 
+    @Autowired com.chronix.backend.account.Avatars avatars;
+
+    @Test
+    void avatarPersistsReplacesAndRemovesWithoutChangingOriginal() throws Exception {
+        long id = register("Portal49").getId();
+        byte[] first = AvatarApiTests.gif(2, 10);
+        byte[] second = AvatarApiTests.gif(3, 20);
+        assertEquals(0L, jdbc.queryForObject("select count(*) from account_avatars where account_id=?", Long.class, id));
+        avatars.put(id, AvatarApiTests.file(first, "image/gif"));
+        assertArrayEquals(first, avatars.get(id).data());
+        avatars.put(id, AvatarApiTests.file(second, "image/gif"));
+        assertArrayEquals(second, avatars.get(id).data());
+        assertEquals(1L, jdbc.queryForObject("select count(*) from account_avatars where account_id=?", Long.class, id));
+        assertEquals("default", accountService.get(id).getAvatar());
+        avatars.remove(id);
+        avatars.remove(id);
+        assertEquals(0L, jdbc.queryForObject("select count(*) from account_avatars where account_id=?", Long.class, id));
+    }
     @Test
     void v4PreservesExistingProfilesAndStudyHistory() throws Exception {
         String schema = "techr49_" + java.util.UUID.randomUUID().toString().replace("-", "");
