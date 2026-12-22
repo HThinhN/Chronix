@@ -13,7 +13,7 @@ import java.util.Locale;
 import static org.springframework.http.HttpStatus.*;
 
 public final class AvatarValidation {
-    public static final int MAX_BYTES = 8 * 1024 * 1024;
+    public static final int MAX_BYTES = 10 * 1024 * 1024;
     public static final int MAX_DIMENSION = 1024;
     public static final int MAX_GIF_FRAMES = 200;
 
@@ -21,10 +21,10 @@ public final class AvatarValidation {
 
     public static AvatarRepository.Image validate(MultipartFile file) {
         if (file.isEmpty()) throw invalid("Choose a non-empty image.");
-        if (file.getSize() > MAX_BYTES) throw new ResponseStatusException(PAYLOAD_TOO_LARGE, "Avatar must be at most 8 MiB.");
+        if (file.getSize() > MAX_BYTES) throw new ResponseStatusException(PAYLOAD_TOO_LARGE, "Avatar must be at most 10 MiB.");
         try {
             byte[] data = file.getBytes();
-            if (data.length > MAX_BYTES) throw new ResponseStatusException(PAYLOAD_TOO_LARGE, "Avatar must be at most 8 MiB.");
+            if (data.length > MAX_BYTES) throw new ResponseStatusException(PAYLOAD_TOO_LARGE, "Avatar must be at most 10 MiB.");
             String type = inspect(data);
             String declared = file.getContentType();
             if (declared != null && !declared.isBlank() && !"application/octet-stream".equals(declared)
