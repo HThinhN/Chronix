@@ -68,7 +68,7 @@ export default function AvatarDialog({ currentAvatar, onClose, onPreview, persis
         <img src={selection?.url ?? currentAvatar} alt="Avatar preview" />
         <div>
           <strong>{selection?.file.name ?? 'Current avatar'}</strong>
-          <small>PNG, JPEG, WebP or GIF · Up to 8 MiB</small>
+          <small>PNG, JPEG, WebP or GIF · Up to 10 MiB</small>
           <input ref={input} type="file" accept={AVATAR_TYPES.join(',')} hidden onChange={event => {
             const file = event.target.files?.[0]
             event.target.value = ''

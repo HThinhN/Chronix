@@ -1,11 +1,11 @@
-export const MAX_AVATAR_BYTES = 8 * 1024 * 1024
+export const MAX_AVATAR_BYTES = 10 * 1024 * 1024
 export const MAX_AVATAR_DIMENSION = 1024
 export const MAX_GIF_FRAMES = 200
 export const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 
 export function validateAvatarSize(size: number) {
   if (!size) throw new Error('Choose a non-empty image.')
-  if (size > MAX_AVATAR_BYTES) throw new Error('Avatar must be at most 8 MiB.')
+  if (size > MAX_AVATAR_BYTES) throw new Error('Avatar must be at most 10 MiB.')
 }
 
 export function validateAvatarDimensions(width: number, height: number) {

@@ -150,7 +150,7 @@ For each substantial task, such as a feature, project phase, or major document r
 ## TECHR-48 profile redesign (frontend scope)
 
 - The account character itself is the avatar, not a separate pet. Avatar Portal and Profile Information use the approved two-panel layout; Learning details can collapse without hiding primary metrics.
-- The Change Avatar dialog validates and previews PNG, JPEG, WebP and GIF files locally (8 MiB, 1024 x 1024, 200 GIF frames). It must not persist or mutate profile data until the later API/database integration. DEAD and DELETED cannot change the avatar; existing deletion rules remain.
+- The Change Avatar dialog validates and previews PNG, JPEG, WebP and GIF files locally (originally 8 MiB; now 10 MiB, 1024 x 1024, 200 GIF frames). It must not persist or mutate profile data until the later API/database integration. DEAD and DELETED cannot change the avatar; existing deletion rules remain.
 - Verify with the isolated /?demo=profile flow and the checklist in frontend/docs/PROFILE.md. Run frontend lint, build and avatar-validation tests; report any browser checks that remain unverified.
 
 ## TECHR-49 portal avatar persistence (backend scope)
@@ -160,7 +160,7 @@ For each substantial task, such as a feature, project phase, or major document r
 - GET /api/accounts/{id}/avatar returns original image bytes or 404. PUT accepts
   multipart file, DELETE removes the optional image idempotently. Only ACTIVE
   profiles can write; DEAD/DELETED can read. Permanent account deletion cascades.
-- Validate actual image format and decode, 8 MiB, 1024 x 1024, at most 200
+- Validate actual image format and decode, 10 MiB, 1024 x 1024, at most 200
   frames. Preserve GIF bytes and use a separate endpoint to avoid loading image
   bytes in directory/ranking responses. See backend/docs/TECHR_49_PORTAL_AVATAR.md.
 - TECHR-50 connects frontend persistence. Use only TEST for Maven tests and
@@ -179,3 +179,7 @@ For each substantial task, such as a feature, project phase, or major document r
   preview-only, main avatar/history unchanged, and revoke temporary object URLs.
 - Follow frontend/docs/PROFILE.md. Run lint, build, unit and isolated browser
   contract tests; use disposable DEV data for real acceptance and never PROD.
+- TECHR-50 follow-up: maximum Portal image is 10 MiB (10485760 bytes) for all
+  supported formats. V5 relaxes only the database size constraint; never edit V4.
+  Multipart and both Nginx request limits allow 11 MiB for overhead. The 1024 x
+  1024 and 200-frame limits remain unchanged.
