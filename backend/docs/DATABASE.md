@@ -18,7 +18,7 @@ erDiagram
 | Table | Fields and invariants |
 |---|---|
 | accounts | name reserved across existing states until permanent deletion, avatar, status (one ACTIVE globally), deleted_on only for DELETED, created_at |
-| account_avatars | optional account_id primary key/foreign key, content_type, image_data (BYTEA, 1-8,388,608 bytes), updated_at; cascade only when the account is permanently removed |
+| account_avatars | optional account_id primary key/foreign key, content_type, image_data (BYTEA, 1-10,485,760 bytes), updated_at; cascade only when the account is permanently removed |
 | archives | unique account_id, start_date, end_date, manual completed flag |
 | challenge_weeks | account_id, positive week_number per account, start_date, end_date, closed flag, at most one open per account |
 | study_dates | study_date unique within exactly one archive_id or week_id, no calendar range checks |

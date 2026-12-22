@@ -229,7 +229,7 @@ class BackendApplicationTests {
         assertEquals(0L, jdbc.queryForObject("select count(*) from account_avatars where account_id=?", Long.class, id));
     }
     @Test
-    void v4PreservesExistingProfilesAndStudyHistory() throws Exception {
+    void v4AndV5PreserveExistingProfilesAndStudyHistory() throws Exception {
         String schema = "techr49_" + java.util.UUID.randomUUID().toString().replace("-", "");
         jdbc.execute("create schema " + schema);
         jdbc.execute("set local search_path to " + schema);
@@ -258,6 +258,13 @@ class BackendApplicationTests {
                 .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
         for (String table : tables) assertEquals(before.get(table), jdbc.queryForList("select * from " + table + " order by id"));
         assertEquals(0L, jdbc.queryForObject("select count(*) from account_avatars", Long.class));
+        long id = jdbc.queryForObject("select id from accounts where name='KeepActive'", Long.class);
+        byte[] existing = AvatarApiTests.gif(2, 10);
+        jdbc.update("insert into account_avatars(account_id,content_type,image_data) values (?, 'image/gif', ?)", id, existing);
+        jdbc.execute(new org.springframework.core.io.ClassPathResource("db/migration/V5__increase_portal_avatar_size.sql")
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+        assertArrayEquals(existing, jdbc.queryForObject("select image_data from account_avatars where account_id=?", byte[].class, id));
+        for (String table : tables) assertEquals(before.get(table), jdbc.queryForList("select * from " + table + " order by id"));
     }
 
     @Test
@@ -271,9 +278,11 @@ class BackendApplicationTests {
         accountService.permanentlyDelete(id);
         assertEquals(0L, jdbc.queryForObject("select count(*) from account_avatars where account_id=?", Long.class, id));
         long next = register("Next49").getId();
+        byte[] boundary = new byte[10485760];
+        jdbc.update("insert into account_avatars(account_id,content_type,image_data) values (?, 'image/gif', ?)", next, boundary);
+        assertEquals(10485760, jdbc.queryForObject("select octet_length(image_data) from account_avatars where account_id=?", Integer.class, next));
         assertThrows(DataIntegrityViolationException.class, () ->
-                jdbc.update("insert into account_avatars(account_id,content_type,image_data) values (?, 'image/gif', ?)",
-                        next, new byte[8388609]));
+                jdbc.update("update account_avatars set image_data=? where account_id=?", new byte[10485761], next));
     }
     @Test
     void v3RemovesOnlyLongNamesAndTheirDependencies() throws Exception {

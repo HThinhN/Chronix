@@ -35,7 +35,7 @@ async function requestResponse(path: string, method = 'GET', body?: BodyInit, js
   }
   if (!response.ok) {
     const problem = await response.json().catch(() => null)
-    const fallback = ({ 400: 'Invalid input.', 403: 'Profile is read-only.', 404: 'Record not found.', 409: 'The requested change conflicts with existing data.', 413: 'Avatar must be at most 8 MiB.' } as Record<number, string>)[response.status]
+    const fallback = ({ 400: 'Invalid input.', 403: 'Profile is read-only.', 404: 'Record not found.', 409: 'The requested change conflicts with existing data.', 413: 'Avatar must be at most 10 MiB.' } as Record<number, string>)[response.status]
     throw new ApiError(response.status, problem?.detail || fallback || 'The server could not complete the request.')
   }
   return response

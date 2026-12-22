@@ -29,7 +29,7 @@ At most one profile is ACTIVE. Existing terminal profiles reserve their names un
 
 - Compare trimmed, NFC-normalized, lowercased names across all states. Reject blank names, duplicates and names longer than 15 Unicode code points after normalization. The form disables submission and shows a validation error rather than silently shortening a name. Exactly 15 is allowed. PostgreSQL and the API independently enforce the limit. Ranking keeps the name on one line.
 - The Profile page displays the full name on a single line, without ellipsis. It measures the rendered text and reduces the name font size only when needed to fit the available width. The account avatar lives in a separate Avatar Portal panel; on small screens the panels stack vertically. Status and statistics keep their own font size.
-- Register still accepts PNG, JPEG and WebP. It center-crops a square and scales it to 384 by 384. The Profile has a separate preview dialog for PNG, JPEG, WebP and GIF without cropping or flattening animation. The preview limits are 8 MiB, 1024 × 1024 pixels and 200 GIF frames. Unsaved previews are session-only and discarded when leaving Profile. In normal API sessions, Save Avatar persists only the separate portal image.
+- Register still accepts PNG, JPEG and WebP. It center-crops a square and scales it to 384 by 384. The Profile has a separate preview dialog for PNG, JPEG, WebP and GIF without cropping or flattening animation. The preview limits are 10 MiB, 1024 × 1024 pixels and 200 GIF frames. Unsaved previews are session-only and discarded when leaving Profile. In normal API sessions, Save Avatar persists only the separate portal image.
 - The UI disables study editing for terminal profiles; the API independently enforces ACTIVE, uniqueness and record ownership. Permanent deletion independently requires DELETED. Local profile selection is not authenticated.
 
 ## Edge cases
@@ -58,7 +58,7 @@ Open the frontend through Vite or DEV. Use an isolated demo (fresh private windo
 
 1. Verify the two panels, account name and status, always-visible metrics and Learning details toggle. Resize to 390 and 320 pixels; panels stack without clipping.
 2. Click Change Avatar, select a local transparent GIF (for example Ashura.gif). Preview in Portal must show animated content in full; the footer marks it Not saved. The global header retains the saved avatar. Discard Preview restores the original; selecting again and returning using Back also discards it.
-3. Try a TXT file renamed to GIF, a zero-byte or corrupted GIF, a file larger than 8 MiB, and images over 1024 pixels or GIFs over 200 frames. Expect an error, no new preview, and the previous saved avatar unchanged. Valid boundary files remain eligible, subject to browser decoding.
+3. Try a TXT file renamed to GIF, a zero-byte or corrupted GIF, a file larger than 10 MiB, and images over 1024 pixels or GIFs over 200 frames. Expect an error, no new preview, and the previous saved avatar unchanged. Valid boundary files remain eligible, subject to browser decoding.
 4. Open Change Avatar and Cancel or press Escape. No change. Close while preview is loading; late results must not apply.
 5. Log out (via header menu), select Orion (DEAD) and Nova (DELETED) in a fresh demo. Change Avatar is disabled. DEAD cannot delete its account; DELETED retains Permanently Delete Account. Cancel the confirmation without deleting.
 6. Run npm.cmd run lint, npm.cmd run build and node --experimental-strip-types --test tests/avatar-validation.test.mjs from frontend. Register continues to accept static images; portal changes never synchronize to the header/ranking avatar.
@@ -79,7 +79,7 @@ portal image; the original account avatar is displayed. Other failures show an
 error and Retry, with portal mutations disabled until a successful load.
 
 - **Change Avatar** selects and validates a local image with the existing limits
-  (PNG, JPEG, WebP or GIF; 8 MiB; 1024 x 1024; 200 GIF frames). **Preview in Portal**
+  (PNG, JPEG, WebP or GIF; 10 MiB; 1024 x 1024; 200 GIF frames). **Preview in Portal**
   displays a temporary object URL. **Discard Preview**, Cancel and leaving the
   Profile discard unsaved changes.
 - **Save Avatar** sends the original File as the multipart `file` part. The
@@ -113,7 +113,7 @@ profile is valuable, do not delete it to create a test account.
    animated image. Navigate Back then Profile, log out/in, and refresh/login:
    the same portal image loads. Header, Login, Statistics and study data remain
    unchanged. Replace the GIF with another valid image and repeat the reload.
-3. Choose an invalid image (TXT renamed GIF), over 8 MiB, over 1024 pixels or
+3. Choose an invalid image (TXT renamed GIF), over 10 MiB, over 1024 pixels or
    more than 200 frames. Expect a validation error and no change to saved image.
    Valid exact limits are permitted if browser/server decoding succeeds.
 4. Remove Avatar then Cancel: no change. Confirm Remove: account avatar returns
@@ -140,3 +140,24 @@ checks run `npm.cmd exec -- vite build --mode e2e` then
 The test replaces fetch with an in-memory fixture and never calls a real API.
 Run `npm.cmd run build` afterwards to restore the normal production build output.
 Real DEV/database persistence and animated playback still require manual acceptance.
+
+### TECHR-50 follow-up: 10 MiB uploads
+
+Maximum Portal file size is 10,485,760 bytes for all four supported formats.
+The dimensions and frame limits are unchanged. Flyway V5 expands only the
+existing size constraint. Spring and both Nginx layers accept 11 MiB requests
+for multipart overhead. Restart/rebuild DEV before testing. If the independently
+running shared gateway still uses its old configuration, stop PROD first (if
+running), then from the repository root run:
+
+    docker compose -f compose.gateway.yaml restart gateway
+
+This restarts only the gateway, not either database; never remove volumes.
+Alternatively, test through the direct Compose DEV URL http://localhost:5173/
+without restarting the shared gateway. Test through http://chronix-dev/ after
+restarting the gateway to verify the full path. In a disposable DEV account,
+preview and save a valid GIF larger than 8 MiB but no larger than 10 MiB;
+refresh/re-enter Profile and confirm it still animates. Try a valid GIF over
+10 MiB and expect rejection before upload, with the saved image unchanged.
+After confirming that the original account avatar is unchanged, remove only
+the disposable portal image if desired. Do not test against PROD.

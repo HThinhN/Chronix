@@ -69,6 +69,32 @@ class AvatarApiTests {
     }
 
     @Test
+    void acceptsGifExactlyAtTenMiBAndRejectsOneByteMore() throws Exception {
+        assertEquals(10485760, AvatarValidation.MAX_BYTES);
+        byte[] original = gif(2, 10);
+        // Insert legal GIF comment extensions before the trailer to create an exact-size fixture.
+        var out = new ByteArrayOutputStream(AvatarValidation.MAX_BYTES);
+        out.write(original, 0, original.length - 1);
+        int remaining = AvatarValidation.MAX_BYTES - original.length;
+        while (remaining > 0) {
+            int size = Math.min(remaining, 259);
+            if (remaining - size > 0 && remaining - size < 5) size -= 5 - (remaining - size);
+            out.write(0x21);
+            out.write(0xfe);
+            out.write(size - 4);
+            out.write(new byte[size - 4]);
+            out.write(0);
+            remaining -= size;
+        }
+        out.write(0x3b);
+        byte[] exact = out.toByteArray();
+        assertEquals(10485760, exact.length);
+        assertArrayEquals(exact, AvatarValidation.validate(file(exact, "image/gif")).data());
+        assertEquals(413, assertThrows(ResponseStatusException.class, () -> AvatarValidation.validate(
+                file(java.util.Arrays.copyOf(exact, exact.length + 1), "image/gif"))).getStatusCode().value());
+    }
+
+    @Test
     void uploadReadAndRemoveRespectProfileStatusAndPreserveBytes() throws Exception {
         var repo = mock(AccountRepository.class);
         var images = mock(AvatarRepository.class);

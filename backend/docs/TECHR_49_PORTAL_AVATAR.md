@@ -13,7 +13,7 @@ Do not run this ticket on PROD. Use native TEST for the automated suite and
 disposable DEV profiles for manual requests. Preserve the existing PROD
 main-only startup and verified backup guard. In a later approved production
 release the only V4 change is creating an empty table. No reset or data
-migration is needed. Do not edit V1-V3.
+migration is needed. Do not edit V1-V4. The TECHR-50 follow-up uses V5 to expand the image size constraint without changing any existing avatar bytes or account data.
 
 ## API contract
 
@@ -29,13 +29,12 @@ on absence; TECHR-50 handles loading and errors in Profile.
 | DELETE | no body | 204 even if already absent; 403 for DEAD/DELETED, 404 for missing account |
 
 Content is decoded server-side through Java ImageIO (PNG, JPEG, GIF) and
-the TwelveMonkeys WebP provider. Maximum file size 8,388,608 bytes, width
-and height 1024 pixels, 200 frames. Multipart request limit is 9 MiB.
+the TwelveMonkeys WebP provider. Maximum file size 10,485,760 bytes, width
+and height 1024 pixels, 200 frames. Multipart request limit is 11 MiB.
 GIF original bytes and animation are preserved; no cropping or flattening.
 The Content-Type is derived from the decoder, not the filename or client
 header. The profile lock serializes writes with account status changes.
-The repository uses parameterized SQL and BYTEA. Existing 10m Nginx request
-limits accommodate the upload; live Docker integration remains later work.
+The repository uses parameterized SQL and BYTEA. Both Nginx request limits are 11m to accommodate multipart overhead.
 
 ## Automated verification
 
@@ -65,12 +64,12 @@ DEV profile is available. Close any existing native DEV backend before starting.
    {"name":"Portal49Test","avatar":"default"} (use a unique name if needed).
    Record the returned id. GET /api/accounts/{id}/avatar must return 404.
 3. PUT /api/accounts/{id}/avatar: Try it out, enter id, select a valid GIF
-   from disk under 8 MiB and 1024 x 1024 and <=200 frames. Execute: 204.
+   from disk under 10 MiB and 1024 x 1024 and <=200 frames. Execute: 204.
    GET the same path: 200, image/gif, original binary. GET /api/accounts/{id}
    still shows avatar "default". Restart native DEV if desired and GET again.
 4. Replace using another valid GIF or PNG/JPEG/WebP. GET returns the latest
    image. Upload a TXT renamed .gif, empty file, 1025-pixel image, or GIF with
-   201 frames: 400. Upload an image >8 MiB: 413. GET still returns the last
+   201 frames: 400. Upload an image >10 MiB: 413. GET still returns the last
    valid upload. Do not use a real profile.
 5. DELETE /api/accounts/{id}/avatar twice: 204 both times. GET returns 404;
    original avatar still equals "default". Upload a valid GIF again.

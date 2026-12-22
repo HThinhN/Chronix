@@ -6,9 +6,11 @@ const header = [71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 0, 0, 0]
 const frame = [0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0]
 const gif = count => Uint8Array.from([...header, ...Array.from({ length: count }, () => frame).flat(), 0x3b])
 
-test('accepts nonempty files up to exactly 8 MiB', () => {
+test('accepts nonempty files up to exactly 10 MiB', () => {
+  assert.equal(MAX_AVATAR_BYTES, 10485760)
+  validateAvatarSize(8 * 1024 * 1024 + 1)
   validateAvatarSize(MAX_AVATAR_BYTES)
-  assert.throws(() => validateAvatarSize(MAX_AVATAR_BYTES + 1), /8 MiB/)
+  assert.throws(() => validateAvatarSize(MAX_AVATAR_BYTES + 1), /10 MiB/)
   assert.throws(() => validateAvatarSize(0), /non-empty/)
 })
 
